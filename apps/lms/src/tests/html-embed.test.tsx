@@ -99,7 +99,7 @@ describe("HTML block editor", () => {
     expect(screen.queryByText("Upload widget")).toBeNull()
     const input = screen.getByLabelText("Embed link")
     await user.type(input, "https://evil.example/x")
-    expect(screen.getByText(/Only Scratch, YouTube/)).toBeTruthy()
+    expect(await screen.findByText(/Ask an admin to approve https:\/\/evil\.example/)).toBeTruthy()
     await user.clear(input)
     await user.type(input, "https://scratch.mit.edu/projects/10015059/")
     expect(screen.getByText("Scratch link recognised")).toBeTruthy()

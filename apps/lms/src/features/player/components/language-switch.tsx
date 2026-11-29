@@ -1,41 +1,68 @@
 "use client"
 
 import { useT } from "@ihsp/i18n"
-import { cn } from "@ihsp/ui"
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icons, cn } from "@ihsp/ui"
 
-/** The content language of a course for the learner: one button per offered language; hidden for a single language. */
+const FLAGS: Record<string, string> = { uz: "🇺🇿", ru: "🇷🇺", en: "🇬🇧" }
+
+function Flag({ code }: { code: string }) {
+  return (
+    <span aria-hidden className="text-lg leading-none">
+      {FLAGS[code] ?? code.toUpperCase()}
+    </span>
+  )
+}
+
+/**
+ * The content language of a course for the learner: a compact dropdown (flag and language name) of the languages the
+ * course has; hidden for a single language. Used in the top bar and at the top of the phone drawer.
+ */
 export function LanguageSwitch({
   languages,
   value,
   source,
   onChange,
+  className,
 }: {
   languages: readonly string[]
   value: string | undefined
   /** The source language of the course: picking it clears the `?lang=` parameter. */
   source: string
   onChange: (lang: string | undefined) => void
+  className?: string
 }) {
   const t = useT("player")
   if (languages.length < 2) return null
   const active = value ?? source
   return (
-    <div role="group" aria-label={t("contentLanguage")} className="flex items-center gap-0.5 px-1">
-      {languages.map((code) => (
-        <button
-          key={code}
-          type="button"
-          aria-pressed={code === active}
-          aria-label={t(`languages.${code}`)}
-          onClick={() => onChange(code === source ? undefined : code)}
-          className={cn(
-            "min-h-11 min-w-11 rounded-md px-2 text-xs font-semibold uppercase outline-none focus-visible:ring-2 focus-visible:ring-(--stepik-green) md:min-h-8 md:min-w-8",
-            code === active ? "bg-white/20" : "opacity-70 hover:opacity-100",
-          )}
+    <div className={cn("px-1", className)}>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              aria-label={`${t("contentLanguage")}: ${t(`languages.${active}`)}`}
+              className="min-h-11 min-w-11 gap-1.5 px-2 md:min-h-9"
+            />
+          }
         >
-          {code}
-        </button>
-      ))}
+          <Flag code={active} />
+          <Icons.chevronDown aria-hidden className="size-4 opacity-70" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-44">
+          {languages.map((code) => (
+            <DropdownMenuItem
+              key={code}
+              aria-current={code === active ? "true" : undefined}
+              className={cn("min-h-11 gap-2 md:min-h-8", code === active && "font-semibold")}
+              onClick={() => onChange(code === source ? undefined : code)}
+            >
+              <Flag code={code} />
+              {t(`languages.${code}`)}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   )
 }

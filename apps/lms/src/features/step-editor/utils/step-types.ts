@@ -22,11 +22,6 @@ export type StepTypeId =
   | "h5p"
   | "flashcards"
   | "test"
-  | "choice"
-  | "sorting"
-  | "matching"
-  | "table"
-  | "blanks"
   | "string"
   | "number"
   | "random_number"
@@ -46,6 +41,20 @@ export type StepType = {
   icon: keyof typeof Icons
   create: () => Block
 }
+
+/** The subtypes of the single "Test" entry: each makes a test block whose one question has this type. */
+export const TEST_SUBTYPES: readonly {
+  id: QuestionType
+  icon: keyof typeof Icons
+  create: () => Block
+}[] = [
+  { id: "single", icon: "checks", create: () => task("single")() },
+  { id: "multiple", icon: "checks", create: () => task("multiple")() },
+  { id: "sorting", icon: "gripVertical", create: () => task("sorting")() },
+  { id: "matching", icon: "links", create: () => task("matching")() },
+  { id: "table", icon: "kanban", create: () => task("table")() },
+  { id: "blanks", icon: "edit", create: () => task("blanks")() },
+]
 
 /** A test block with one question of the type: the "step type" an author picks, like Stepik's. */
 function task(type: QuestionType): () => Block {
@@ -73,17 +82,7 @@ export const STEP_TYPES: readonly StepType[] = [
     icon: "flashcards",
     create: newFlashcardsBlock,
   },
-  { id: "test", group: "materials", icon: "forms", create: newTestBlock },
-  { id: "choice", group: "tests", icon: "checks", create: task("single") },
-  {
-    id: "sorting",
-    group: "tests",
-    icon: "gripVertical",
-    create: task("sorting"),
-  },
-  { id: "matching", group: "tests", icon: "links", create: task("matching") },
-  { id: "table", group: "tests", icon: "kanban", create: task("table") },
-  { id: "blanks", group: "tests", icon: "edit", create: task("blanks") },
+  { id: "test", group: "tests", icon: "forms", create: task("single") },
   { id: "string", group: "answers", icon: "post", create: task("text") },
   { id: "number", group: "answers", icon: "grades", create: task("number") },
   {

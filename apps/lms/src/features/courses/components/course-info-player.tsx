@@ -1,6 +1,6 @@
 "use client"
 
-import { useT } from "@ihsp/i18n"
+import { useLocale, useT } from "@ihsp/i18n"
 import { useSession } from "@ihsp/auth"
 import { PageLoading } from "@ihsp/features-core"
 import { StateView } from "@ihsp/ui"
@@ -17,6 +17,7 @@ import { courseProgress } from "../../shared/utils/course-progress"
 import { hrefs } from "../../shared/utils/hrefs"
 import { CourseOutline } from "./course-outline"
 import { CoursePartnersSection } from "../../certificates/components/course-partners-section"
+import { LandingRewards } from "../../landing/components/landing-rewards"
 
 /**
  * `/course/<id>/info/`: the course description, syllabus and staff as a page of the lesson player. The sidebar stays and
@@ -29,7 +30,11 @@ export function CourseInfoPlayer({ courseId, preview }: { courseId: string; prev
   const tCourse = useT("course")
   const guest = useSession().status === "anonymous"
   const around = useStepOutline({ courseId, slug: null, preview })
-  const landing = useQuery({ ...reads.landing(guest, around.slug ?? "", preview), enabled: around.slug !== null })
+  const locale = useLocale()
+  const landing = useQuery({
+    ...reads.landing(guest, around.slug ?? "", preview, locale),
+    enabled: around.slug !== null,
+  })
   const course = around.course
   const info = landing.data
 
@@ -77,7 +82,10 @@ export function CourseInfoPlayer({ courseId, preview }: { courseId: string; prev
             </h1>
             <section className="flex flex-col gap-3">
               {info ? (
-                <LandingAbout landing={info} />
+                <>
+                  <LandingAbout landing={info} />
+                  <LandingRewards landing={info} />
+                </>
               ) : (
                 <p className="text-sm leading-relaxed break-words whitespace-pre-line">{course?.description}</p>
               )}

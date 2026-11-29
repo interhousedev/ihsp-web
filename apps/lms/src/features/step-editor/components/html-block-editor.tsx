@@ -27,7 +27,13 @@ import {
   Switch,
 } from "@ihsp/ui"
 import { type ChangeEvent, type DragEvent, useEffect, useId, useRef, useState } from "react"
-import { EMBED_PROVIDERS, checkEmbedUrl } from "../../player/utils/embed-providers"
+import {
+  EMBED_PROVIDERS,
+  checkEmbedUrl,
+  isScratchEditorUrl,
+  turbowarpPlayerUrl,
+} from "../../player/utils/embed-providers"
+import { useApprovedOrigins } from "../../player/hooks/use-frame-gate"
 import { HtmlBlock as HtmlPlayer } from "../../player/components/html-block"
 
 const MIN_HEIGHT = 200
@@ -153,7 +159,10 @@ export function HtmlBlockEditor({
   const uploading = state.phase === "uploading"
   const saved = block.package_id !== "" && !block.id.startsWith("tmp-")
   const embedMode = block.source === "embed"
-  const check = checkEmbedUrl(block.embed_url)
+  const approved = useApprovedOrigins()
+  const check = checkEmbedUrl(block.embed_url, approved)
+  const scratchEditor = check.ok && isScratchEditorUrl(block.embed_url)
+  const playerUrl = scratchEditor ? turbowarpPlayerUrl(block.embed_url) : null
   const embedSaved = embedMode && check.ok && !block.id.startsWith("tmp-")
   const preview: LearningHtmlBlock = {
     ...block,
@@ -225,13 +234,38 @@ export function HtmlBlockEditor({
             {problem
               ? t(`html.embed${problem[0]!.toUpperCase()}${problem.slice(1)}`, {
                   provider: providerLabel,
+                  origin: check.ok ? "" : (check.origin ?? ""),
                 })
               : check.ok
                 ? t("html.embedDetected", { provider: providerLabel })
                 : t("html.embedHint")}
           </FieldDescription>
-          {check.ok && check.provider.id === "scratch" ? (
-            <FieldDescription>{t("html.scratchEditorNote")}</FieldDescription>
+          {scratchEditor ? (
+            <div className="flex flex-col gap-2" data-scratch-editor-note>
+              <FieldDescription>{t("html.scratchEditorNote")}</FieldDescription>
+              <div className="flex flex-wrap gap-2">
+                {playerUrl ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 md:min-h-8"
+                    onClick={() => onChange({ ...block, embed_url: playerUrl })}
+                  >
+                    {t("html.useTurbowarp")}
+                  </Button>
+                ) : null}
+                <a
+                  href={block.embed_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline md:min-h-8"
+                >
+                  {t("html.openInNewTab")}
+                </a>
+              </div>
+            </div>
+          ) : check.ok && check.provider.id === "scratch" ? (
+            <FieldDescription>{t("html.scratchPlayerNote")}</FieldDescription>
           ) : null}
         </Field>
       ) : (

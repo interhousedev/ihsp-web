@@ -124,6 +124,14 @@ export function requiredProgress(
   return { answered: required.filter((item) => answered.has(item.id)).length, total: required.length }
 }
 
+/** How many required questions have no answer yet (they hold back "Next step" and "Finish"). */
+export function unansweredRequired(
+  items: readonly Pick<Checkpoint, "id" | "kind" | "required">[],
+  answers: Readonly<Record<string, unknown>>,
+): number {
+  return items.filter((item) => isRequired(item) && !(item.id in answers)).length
+}
+
 export type Cue = { start: number; end: number; text: string }
 
 function cueSeconds(text: string): number | null {
@@ -154,6 +162,16 @@ export function parseVtt(source: string): Cue[] {
     if (start !== null && end !== null && text) cues.push({ start, end, text })
   }
   return cues
+}
+
+/** The cue shown at a time (the last one started when cues overlap), or null between cues. */
+export function activeCue(cues: readonly Cue[], seconds: number): Cue | null {
+  let found: Cue | null = null
+  for (const cue of cues) {
+    if (cue.start > seconds) break
+    if (seconds < cue.end) found = cue
+  }
+  return found
 }
 
 /** The caption language to show: the author's default, else the interface language, else the first track. */

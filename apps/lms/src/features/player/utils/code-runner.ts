@@ -97,6 +97,8 @@ export type RunResult = {
   missingRuntime: boolean
   truncated: boolean
   tests: TestOutcome[]
+  /** The program's stdout of this run (capped like the console), filled in by the runner hook. */
+  stdout?: string
 }
 
 export const EMPTY_RESULT: RunResult = {
@@ -132,6 +134,35 @@ export type RunnerMessage =
   | { kind: "output"; id: string; stream: "stdout" | "stderr"; text: string }
   | { kind: "compiled"; id: string; wasm: Uint8Array | null; error: string | null }
   | ({ kind: "result"; id: string } & RunResult)
+  | { kind: "warmed"; id: string; ok: boolean; error: string | null }
+
+/** Asks the frame to download and start a runtime ahead of the first run (no learner code is involved). */
+export type WarmRequest = {
+  type: typeof CODE_MESSAGE
+  kind: "warm"
+  id: string
+  runtime: RunnableRuntime
+  asset: RuntimeAsset
+}
+
+/** Asks the frame to end the request in progress (its runtime worker is terminated and started again). */
+export type StopRequest = { type: typeof CODE_MESSAGE; kind: "stop" }
+
+export function warmRequest(id: string, runtime: RunnableRuntime, asset: RuntimeAsset): WarmRequest {
+  return { type: CODE_MESSAGE, kind: "warm", id, runtime, asset }
+}
+
+export const STOP_REQUEST: StopRequest = { type: CODE_MESSAGE, kind: "stop" }
+
+/**
+ * The identity of a loaded runtime: its package and its versioned location (`/v1/lms/runtimes/<name>/<version>/`).
+ * C and C++ share clang. A new version is a new key, so it is loaded again instead of reusing the old worker; the
+ * files themselves stay in the browser's HTTP cache under their versioned, immutable URLs.
+ */
+export function runtimeKey(runtime: RunnableRuntime, asset: RuntimeAsset | null): string {
+  const name = RUNTIME_PACKAGE[runtime]
+  return name === null || asset === null ? runtime : `${name}|${asset.base}${asset.entry}`
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
@@ -194,6 +225,13 @@ export function parseRunnerMessage(
   switch (data.kind) {
     case "status":
       return data.status === "loading" || data.status === "running" ? { kind: "status", id, status: data.status } : null
+    case "warmed":
+      return {
+        kind: "warmed",
+        id,
+        ok: data.ok === true,
+        error: shortString(data.error, MAX_MESSAGE) ? data.error : null,
+      }
     case "output":
       if ((data.stream !== "stdout" && data.stream !== "stderr") || !shortString(data.text, OUTPUT_CAP)) return null
       return { kind: "output", id, stream: data.stream, text: data.text }
@@ -259,4 +297,69 @@ export function scoreOf(result: RunResult, testIds: string[]): { scorePct: numbe
   const count = testIds.filter((id) => passing.has(id)).length
   const scorePct = Math.round((count / testIds.length) * 10_000) / 100
   return { scorePct, passed: count === testIds.length }
+}
+
+/** Statuses a grade request is retried on once: the gateway or the grading pool was briefly unavailable. */
+const RETRY_STATUSES = new Set([502, 503, 504])
+/** The longest Retry-After a grade waits for by itself; a longer one is shown to the learner instead. */
+export const MAX_AUTO_WAIT_S = 10
+
+type GradeError = { status?: number; type?: string; params?: Record<string, unknown> }
+
+function retryAfterSeconds(error: GradeError): number | undefined {
+  const value = error.params?.retry_after
+  return typeof value === "number" && value > 0 ? value : undefined
+}
+
+/**
+ * Sends a grade with an `Idempotency-Key` and retries it once with the same key: on a network error or a
+ * 502/503/504 (after Retry-After or a short backoff), and on a 429 whose Retry-After is short. Any other 4xx is
+ * final. The server replays the first grade for a repeated key, so a retry never counts a second attempt.
+ */
+export async function gradeWithRetry<T>(
+  send: (headers: Record<string, string>) => Promise<T>,
+  options: { key?: string; sleep?: (ms: number) => Promise<void>; backoffMs?: number } = {},
+): Promise<T> {
+  const headers = { "Idempotency-Key": options.key ?? crypto.randomUUID() }
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)))
+  try {
+    return await send(headers)
+  } catch (cause) {
+    const error = (cause ?? {}) as GradeError
+    const network = error.type === "network/unreachable"
+    const wait = retryAfterSeconds(error)
+    const transient = network || (error.status !== undefined && RETRY_STATUSES.has(error.status))
+    const shortLimit = error.status === 429 && wait !== undefined && wait <= MAX_AUTO_WAIT_S
+    if (!transient && !shortLimit) throw cause
+    if (wait !== undefined && wait > MAX_AUTO_WAIT_S) throw cause
+    await sleep(wait !== undefined ? wait * 1000 : (options.backoffMs ?? 1000))
+    return send(headers)
+  }
+}
+
+/**
+ * A client-side throttle of the Run button (runs in the browser cost nothing on the server, but a held key must
+ * not start a run per keystroke): at most `limit` runs per `windowMs` and one per `gapMs`. `take()` answers 0 and
+ * counts the run, or the milliseconds to wait.
+ */
+export function createRunThrottle(
+  options: { limit?: number; windowMs?: number; gapMs?: number; now?: () => number } = {},
+) {
+  const limit = options.limit ?? 10
+  const windowMs = options.windowMs ?? 30_000
+  const gapMs = options.gapMs ?? 1000
+  const now = options.now ?? Date.now
+  const starts: number[] = []
+  return {
+    take(): number {
+      const at = now()
+      while (starts.length > 0 && at - starts[0] >= windowMs) starts.shift()
+      const last = starts[starts.length - 1]
+      const gapWait = last === undefined ? 0 : last + gapMs - at
+      const windowWait = starts.length >= limit ? starts[0] + windowMs - at : 0
+      const wait = Math.max(gapWait, windowWait, 0)
+      if (wait === 0) starts.push(at)
+      return wait
+    },
+  }
 }

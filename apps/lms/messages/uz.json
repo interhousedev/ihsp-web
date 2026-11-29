@@ -1,4 +1,35 @@
 {
+  "courseRewards": {
+    "title": "Nishonlar va sertifikatlar",
+    "badges": "Nishonlar",
+    "tiers": "Sertifikat darajalari",
+    "tierFrom": "{label} - {pct}% dan",
+    "tierCompletion": "{label} - kursni yakunlaganlik uchun",
+    "tierOptional": " + barcha qoʻshimcha boʻlimlar",
+    "about": "Kurs haqida"
+  },
+  "blockVariants": {
+    "title": "Bloklar butunligicha",
+    "fieldsHeading": "Alohida matnlar",
+    "missing": "Blok tarjimasi yoʻq",
+    "stale": "Asl matn oʻzgargan",
+    "current": "Dolzarb",
+    "draft": "Qoralama",
+    "reviewed": "Tekshirilgan",
+    "ai": "SI",
+    "human": "Inson",
+    "translateWhole": "Blokni butunligicha tarjima qilish",
+    "translateWholeHint": "Asl blokning nusxasi toʻliq tarjima uchun ochiladi; uning alohida matnlari yashiriladi.",
+    "gradedNote": "Javoblar, toʻgʻri variantlar va baholash har doim asl blokdan olinadi; bu yerdagi oʻzgarishlari saqlanmaydi.",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda…",
+    "saved": "Blok tarjimasi saqlandi",
+    "cancel": "Oʻzgarishlarni bekor qilish",
+    "markReviewed": "Tekshirilgan deb belgilash",
+    "delete": "Tarjimani oʻchirish",
+    "deleteTitle": "Blokning butun tarjimasi oʻchirilsinmi?",
+    "deleteDescription": "Oʻquvchilar yana bu blokning alohida matnlari tarjimalarini koʻradi."
+  },
   "translations": {
     "title": "Tarjimalar",
     "language": "Til",
@@ -457,6 +488,12 @@
       "openInNewTab": "Yangi oynada ochish",
       "openInScratch": "Scratchʼda ochish"
     },
+    "embed": {
+      "external": "Tashqi sahifa",
+      "notApproved": "{origin} tasdiqlangan saytlar roʻyxatida yoʻq, shuning uchun oʻquvchilar havolani koʻradi. Administratordan {origin} saytini tasdiqlashni soʻrang.",
+      "scratchEditor": "Scratch oʻz muharririni boshqa saytlarda koʻrsatishga ruxsat bermaydi, shuning uchun oʻquvchilar havolani koʻradi. TurboWarp muharririni joylash mumkin.",
+      "openTurbowarp": "TurboWarp muharririda ochish"
+    },
     "tutor": {
       "open": "Tyutordan soʻrash",
       "title": "AI tyutor",
@@ -471,6 +508,9 @@
       "send": "Yuborish",
       "limitReached": "Bugungi tyutor savollaringiz tugadi. Ertaga qayting."
     },
+    "captions": "Subtitrlar",
+    "captionsLang": "Subtitrlar tili",
+    "requiredPending": "Davom etish uchun videodagi majburiy savollarga javob bering (qoldi: {count}).",
     "captionsEmbedUnsupported": "Dars subtitrlari faqat ichki pleerda koʻrsatiladi. YouTube yoki Vimeo pleerining oʻz subtitrlaridan foydalaning.",
     "code": {
       "validate": {
@@ -685,27 +725,7 @@
         },
         "test": {
           "title": "Test",
-          "description": "Urinishlar va oʻtish balli bilan bir nechta savol"
-        },
-        "choice": {
-          "title": "Tanlovli topshiriq",
-          "description": "Bitta yoki bir nechta toʻgʻri variantni tanlash"
-        },
-        "sorting": {
-          "title": "Saralash",
-          "description": "Elementlarni toʻgʻri tartibga qoʻyish"
-        },
-        "matching": {
-          "title": "Moslashtirish",
-          "description": "Ikki roʻyxat elementlarini moslashtirish"
-        },
-        "table": {
-          "title": "Jadval",
-          "description": "Jadvalning toʻgʻri kataklarini belgilash"
-        },
-        "blanks": {
-          "title": "Boʻsh joylarni toʻldirish",
-          "description": "Matndagi boʻsh joylarni toʻldirish"
+          "description": "Tanlov, saralash, moslashtirish, jadval yoki boʻsh joylar"
         },
         "string": {
           "title": "Satr",
@@ -755,6 +775,16 @@
           "title": "HTML vidjet",
           "description": "Yuklangan interaktiv HTML sahifa"
         }
+      },
+      "subtypesTitle": "Test turini tanlang",
+      "back": "Orqaga",
+      "subtypes": {
+        "single": { "title": "Tanlov: bitta javob", "description": "Bitta toʻgʻri variantni tanlash" },
+        "multiple": { "title": "Tanlov: bir nechta javob", "description": "Barcha toʻgʻri variantlarni tanlash" },
+        "sorting": { "title": "Saralash", "description": "Elementlarni toʻgʻri tartibga qoʻyish" },
+        "matching": { "title": "Moslashtirish", "description": "Ikki roʻyxat elementlarini moslashtirish" },
+        "table": { "title": "Jadval", "description": "Jadvalning toʻgʻri kataklarini belgilash" },
+        "blanks": { "title": "Boʻsh joylarni toʻldirish", "description": "Matndagi boʻsh joylarni toʻldirish" }
       }
     },
     "video": {
@@ -925,14 +955,18 @@
       "sourceUpload": "Yuklash",
       "sourceEmbed": "Joylash havolasi",
       "embedUrl": "Joylash havolasi",
-      "embedHint": "Scratch loyihasi, YouTube yoki Vimeo videosi, GeoGebra materiali yoki Desmos grafigi havolasi.",
+      "embedHint": "Scratch yoki TurboWarp loyihasi, YouTube yoki Vimeo videosi, GeoGebra materiali, Desmos grafigi yoki tasdiqlangan sayt havolasi.",
       "embedDetected": "{provider} havolasi aniqlandi",
       "embedEmpty": "Joylash uchun havolani kiriting.",
       "embedMalformed": "Bu havolaga oʻxshamaydi.",
       "embedNotHttps": "Port va loginsiz oddiy https havola kerak.",
-      "embedUnknownHost": "Faqat Scratch, YouTube, Vimeo, GeoGebra va Desmos havolalarini joylash mumkin.",
+      "embedUnknownHost": "Faqat Scratch, TurboWarp, YouTube, Vimeo, GeoGebra, Desmos va tasdiqlangan https saytlarni joylash mumkin.",
+      "embedNotApproved": "{origin} joylash uchun tasdiqlanmagan. Administratordan {origin} saytini tasdiqlashni soʻrang; ungacha oʻquvchilar havolani koʻradi.",
       "embedBadPath": "Bu {provider} havolasini joylab boʻlmaydi: loyiha, video yoki material sahifasi kerak.",
-      "scratchEditorNote": "Scratch muharririni dars ichida koʻrsatib boʻlmaydi: oʻquvchilar loyiha pleyerini va Scratchʼda ochish havolasini koʻradi.",
+      "scratchEditorNote": "Scratch va TurboWarp oʻz muharrirlarini darsda koʻrsatishga ruxsat bermaydi: oʻquvchilar havolani koʻradi. Uning oʻrniga ishga tushiriladigan loyihani joylang.",
+      "scratchPlayerNote": "Oʻquvchilar loyiha pleyerini va Scratchʼda ochish havolasini koʻradi.",
+      "useTurbowarp": "Ishga tushiriladigan loyihani joylash",
+      "openInNewTab": "Yangi oynada ochish",
       "allowedSources": "Vidjet koʻrsatishi mumkin boʻlgan saytlar",
       "allowedSourcesHint": "Yuklangan vidjet oʻz freymlarida joylashi mumkin boʻlgan saytlarni belgilang. Boshqasi bloklanadi."
     },
@@ -1015,7 +1049,15 @@
     "linkApply": "Qoʻllash",
     "linkCancel": "Bekor qilish",
     "linkInvalid": "https://, http:// yoki mailto: bilan boshlanadigan manzilni kiriting",
-    "placeholder": "Dars matnini yozing…"
+    "placeholder": "Dars matnini yozing…",
+    "embed": "Sahifa joylash",
+    "embedUrl": "Sahifa manzili yoki joylash kodi",
+    "embedApply": "Qoʻshish",
+    "embedCancel": "Bekor qilish",
+    "embedInvalid": "https manzil yoki <iframe> kodini kiriting.",
+    "embedNotApproved": "{origin} tasdiqlanmagan: oʻquvchilar havolani koʻradi. Administratordan {origin} saytini tasdiqlashni soʻrang.",
+    "embedScratchEditor": "Scratch va TurboWarp oʻz muharrirlarini darsda koʻrsatishga ruxsat bermaydi: oʻquvchilar havolani koʻradi.",
+    "embedUseTurbowarp": "Ishga tushiriladigan loyihani joylash"
   },
   "markdownEditor": {
     "write": "Matn",
@@ -1815,11 +1857,21 @@
   },
   "guest": {
     "signIn": "Kirish",
+    "continueAsGuest": "Mehmon sifatida davom etish",
+    "deviceNotice": "Taraqqiyot faqat shu qurilmada (brauzer xotirasida) saqlanadi.",
     "catalog": "Kurslar",
-    "courseCta": "Kursga yozilish, testlarni topshirish va natijalarni saqlash uchun tizimga kiring.",
+    "courseCta": "Progressni saqlash va sertifikatlar olish uchun tizimga kiring.",
     "testCta": "Bu testni topshirish uchun tizimga kiring.",
     "cardsCta": "Bu kartochkalar bilan mashq qilish uchun tizimga kiring.",
     "mediaCta": "Bu materialni ochish uchun tizimga kiring."
+  },
+  "guestPlay": {
+    "noticeTitle": "Siz mehmon sifatida oʻqiyapsiz",
+    "notice": "Taraqqiyotingiz faqat shu qurilmadagi shu brauzerda saqlanadi. Brauzer maʼlumotlari tozalansa, u yoʻqoladi. Uni hisobingizda saqlash uchun tizimga kiring.",
+    "dismiss": "Tushunarli",
+    "signInToSubmit": "Bu topshiriqni yuborish uchun tizimga kiring: uni oʻqituvchi yoki sunʼiy intellekt tekshiradi, buning uchun hisob kerak.",
+    "rateLimited": "Hozir urinishlar juda koʻp. Bir daqiqadan keyin qayta urinib koʻring.",
+    "notSaved": "Brauzer taraqqiyotni saqlay olmadi: u faqat sahifa yopilguncha saqlanadi."
   },
   "access": {
     "courseTitle": "Kirish",
@@ -1943,7 +1995,10 @@
       "sound": "Ovoz",
       "empty": "Bu dars boʻsh.",
       "continue": "Davom etish",
-      "back": "Orqaga",
+      "blocks": "Dars qismlari",
+      "block": "{total} tadan {number}-qism",
+      "blockLocked": "{total} tadan {number}-qism, yopiq",
+      "loading": "Dars yuklanmoqda…",
       "gotIt": "Tushunarli",
       "pending": "Darsni yakunlash uchun topshiriqni bajaring.",
       "toTask": "Topshiriqqa oʻtish",
@@ -2162,6 +2217,7 @@
     "output": "Natija",
     "tests": "Testlar",
     "loading": "Muhit yuklanmoqda…",
+    "warming": "Muhit fonda tayyorlanmoqda…",
     "running": "Bajarilmoqda…",
     "timedOut": "Vaqt tugadi: dastur toʻxtatildi.",
     "stop": "Toʻxtatish",
@@ -2180,7 +2236,19 @@
     "hiddenResult": "Yashirin test {n}",
     "tooLarge": "Dastur yuborish uchun juda katta.",
     "tooManyRuns": "Juda koʻp yuborish. Bir daqiqa kuting va qayta urinib koʻring.",
+    "tooManyRunsWait": "Juda koʻp ishga tushirish. {seconds} soniya kuting va qayta urinib koʻring.",
     "webFiles": "Sahifa fayllari",
+    "language": "Til",
+    "testcase": "Test holatlari",
+    "testResult": "Natija",
+    "caseN": "{n}-holat",
+    "addCase": "Test holati qoʻshish",
+    "removeCase": "Test holatini oʻchirish",
+    "caseInput": "Kirish",
+    "expectedOutput": "Kutilgan natija",
+    "actualOutput": "Sizning natijangiz",
+    "noCaseResults": "Barcha test holatlarini tekshirish uchun «Ishga tushirish»ni bosing.",
+    "caseError": "Xato",
     "runtimeLabels": {
       "javascript": "JavaScript",
       "sql": "SQL",
@@ -2225,6 +2293,30 @@
     "hidden": "Yashirin",
     "removeTest": "Testni oʻchirish",
     "addTest": "Test qoʻshish",
+    "languages": "Tillar",
+    "languagesHint": "Oʻquvchilarga boshqa tillarni tanlashga ruxsat bering. Har birining oʻz boshlangʻich kodi, yechimi va testlari bor. Yuqoridagi muhit — standart til.",
+    "languageTabs": "Tahrirlanayotgan til",
+    "languageDefault": "standart",
+    "bulkOpen": "Bir nechta test qoʻshish",
+    "bulkTitle": "Bir nechta test qoʻshish",
+    "bulkCancel": "Bekor qilish",
+    "bulkAdd": "{count} ta test qoʻshish",
+    "bulkLabel": "Testlar",
+    "bulkHint": "\"input\", \"expected\" va ixtiyoriy \"hidden\" bilan obyektlar JSON massivi yoki bloklar: kiritish, === qatori, kutilgan chiqish; holatlar --- qatori bilan ajratiladi. Holatning birinchi qatoriga # hidden yozsangiz, u yashirin boʻladi.",
+    "bulkPlaceholder": "1 2\n===\n3\n---\n# hidden\n5 5\n===\n10",
+    "bulkParsed": "Topilgan testlar: {count}.",
+    "bulkTooMany": "Juda koʻp: bu blokka yana {room} ta test qoʻshish mumkin.",
+    "bulkLine": "{line}-qator",
+    "bulkErrors": {
+      "invalidJson": "Yaroqsiz JSON: {detail}",
+      "notArray": "JSON massiv boʻlishi kerak.",
+      "notObject": "Har bir holat obyekt boʻlishi kerak.",
+      "badInput": "\"input\" satr boʻlishi kerak.",
+      "badExpected": "\"expected\" satr boʻlishi kerak.",
+      "badHidden": "\"hidden\" true yoki false boʻlishi kerak.",
+      "missingSeparator": "Kiritish va kutilgan chiqish orasida === qatori yoʻq.",
+      "emptyExpected": "Kutilgan chiqish boʻsh."
+    },
     "runSolution": "Yechimni testlar bilan tekshirish",
     "solutionPasses": "Yechim barcha testlardan oʻtadi.",
     "solutionFails": "Yechim {score}% toʻplaydi.",
@@ -2233,7 +2325,7 @@
       "python": "Python: ixtiyoriy assert ifodalari talaba kodidan keyin bajariladi, masalan assert add(2, 3) == 5",
       "javascript": "JavaScript: ixtiyoriy assert(shart, xabar), masalan assert(add(2, 3) === 5, \"2 + 3\")",
       "sql": "SQL: natijasi talabaning oxirgi soʻrovi natijasiga teng boʻlishi kerak boʻlgan soʻrov",
-      "stdio": "Dastur kirishni stdin orqali oladi; uning stdout kutilgan chiqishga teng boʻlishi kerak (oxiridagi boʻshliqlar eʼtiborga olinmaydi)."
+      "stdio": "Dastur kirishni stdin orqali oladi; uning stdout kutilgan chiqishga teng boʻlishi kerak (oxiridagi boʻshliqlar eʼtiborga olinmaydi). SQL uchun faqat natija qatorlarini sarlavhasiz yozing, katakchalarni \" | \" bilan ajrating."
     }
   },
   "engagement": {
@@ -2361,7 +2453,22 @@
     "calculators": {
       "none": "Kalkulyatorsiz",
       "scientific": "Muhandislik",
-      "graphing": "Grafik"
+      "graphing": "Grafik",
+      "desmos": "Desmos"
+    },
+    "passage": "Matn",
+    "passageLabel": "{number}-savol matni",
+    "settings": {
+      "title": "Topshirish qoidalari",
+      "presetTitle": "Topshirish qoidalari (shablon belgilagan)",
+      "breakMinutes": "Boʻlimlar orasidagi tanaffus, daq",
+      "results": "Imtihondan keyingi natijalar",
+      "resultsOptions": { "full": "Ballar va tahlil", "score": "Faqat ballar", "none": "Yashirin" },
+      "maxAttempts": "Urinishlar",
+      "allow_back": "Orqaga qaytish mumkin",
+      "shuffle_questions": "Savollarni aralashtirish",
+      "shuffle_options": "Javob variantlarini aralashtirish",
+      "noBackHint": "Modulning keyingi savoliga javob berilgach, savol yopiladi."
     },
     "presetHint": "SAT yoki AP tanlansa, boʻlimlar rasmiy tuzilma bilan almashtiriladi (SAT: Reading and Writing 2 × 32 daq, Math 2 × 35 daq).",
     "scaled": "Shkalalangan ballar",
@@ -2370,6 +2477,14 @@
     "directions": "Koʻrsatmalar",
     "referenceSheet": "Maʼlumotnoma",
     "sectionDefault": "{number}-boʻlim",
+    "moduleDefault": "{number}-modul",
+    "moduleHarder": "2-modul (qiyinroq)",
+    "moduleEasier": "2-modul (osonroq)",
+    "sectionsCap": "Boʻlimlar: {count} / {max}",
+    "modulesCap": "Modullar: {count} / {max}",
+    "templateParams": "Shablon parametrlari",
+    "templateParamsHint": "Administrator ushbu imtihon turi uchun sozlagan imtihon sahifasi shablonining sozlamalari.",
+    "templateLoadFailed": "Imtihon shabloni parametrlarini yuklab boʻlmadi.",
     "addSection": "Boʻlim qoʻshish",
     "sectionTitle": "{number}-boʻlim nomi",
     "adaptive": "Moslashuvchan (2-modul 1-modul natijasiga koʻra qiyinroq yoki osonroq)",
@@ -2383,6 +2498,20 @@
     "addQuestion": "Savol qoʻshish"
   },
   "examPlayer": {
+    "navCurrent": "Joriy",
+    "navUnanswered": "Javobsiz",
+    "navForReview": "Tekshirish uchun",
+    "navQuestion": "{n}-savol",
+    "navAnswered": "javob berilgan",
+    "navUnansweredState": "javobsiz",
+    "navMarkedState": "tekshirish uchun belgilangan",
+    "navClose": "Navigatorni yopish",
+    "navGoToReview": "Tekshiruv sahifasiga o‘tish",
+    "navCheckWork": "Ishingizni tekshiring",
+    "navUnansweredCount": "Javobsiz: {n}",
+    "navMarkedCount": "Tekshirish uchun belgilangan: {n}",
+    "navSubmit": "Yuborish",
+    "templateFrame": "Savol",
     "exam": "Imtihon",
     "calculator": "Kalkulyator",
     "close": "Yopish",
@@ -2406,8 +2535,22 @@
     "show": "Koʻrsatish",
     "hide": "Yashirish",
     "tools": "Asboblar",
-    "annotate": "Izoh",
-    "annotateHint": "Savoldagi matnni belgilang va «Izoh» tugmasini bosing",
+    "fullScreen": "Toʻliq ekran",
+    "exitFullScreen": "Toʻliq ekrandan chiqish",
+    "highlightsNotes": "Belgilar va izohlar",
+    "noHighlights": "Hali belgilar yoʻq. Belgilash uchun savoldagi matnni tanlang.",
+    "removeHighlight": "Belgini oʻchirish",
+    "highlightTools": "Belgilash",
+    "colorYellow": "Sariq belgi",
+    "colorBlue": "Koʻk belgi",
+    "colorPink": "Pushti belgi",
+    "underline": "Tagiga chizish",
+    "addNote": "Izoh qoʻshish",
+    "editNote": "Izohni tahrirlash",
+    "questionShort": "{number}-savol",
+    "more": "Yana",
+    "help": "Yordam",
+    "helpBody": "Savolga javob bering va «Keyingi» tugmasini bosing. «Koʻrib chiqish uchun belgilash» savolni belgilaydi, ABC vositasi variantlarni chizib tashlaydi. «X/N savol» tugmasi savollar roʻyxatini ochadi. Javoblar avtomatik saqlanadi.",
     "reference": "Maʼlumotnoma",
     "lineReader": "Oʻqish chizgʻichi",
     "fiveMinutes": "Modul tugashiga 5 daqiqa qoldi.",
@@ -2445,6 +2588,7 @@
     "moduleDone": "Tugatilgan modullar: {done}.",
     "startModule": "{number}-modulni boshlash ({minutes} daq)",
     "onceNote": "Imtihonni bir marta topshirish mumkin. Har bir modul vaqtli; vaqt tugasa, modul yopiladi.",
+    "attemptsNote": "Imtihonni {count} martagacha topshirish mumkin; eng yaxshi natija hisoblanadi. Har bir modul vaqtli; vaqt tugasa, modul yopiladi.",
     "begin": "Imtihonni boshlash",
     "overview": "Boʻlimlar: {sections}, taxminan {minutes} daqiqa",
     "sectionModules": "{count} × {minutes} daq",
@@ -2455,7 +2599,21 @@
     "late": "kechikib",
     "correct": "Toʻgʻri",
     "incorrect": "Notoʻgʻri",
-    "correctAnswer": "Toʻgʻri javob"
+    "correctAnswer": "Toʻgʻri javob",
+    "passage": "Matn",
+    "backLocked": "Bu imtihonda orqaga qaytib boʻlmaydi.",
+    "locked": "Yopiq",
+    "breakEnds": "Tanaffus {time} dan keyin tugaydi",
+    "resumeNow": "Hozir davom etish",
+    "resultsHidden": "Javoblaringiz yuborildi. Bu imtihon natijalari koʻrsatilmaydi.",
+    "attemptOf": "{max} tadan {attempt}-urinish",
+    "best": "Eng yaxshi natija: {max} dan {score}",
+    "retake": "Qayta topshirish ({left} ta qoldi)",
+    "desmos": "Desmos",
+    "desmosTitle": "Desmos grafik kalkulyatori",
+    "desmosCollapse": "Kalkulyatorni yigʻish",
+    "desmosExpand": "Kalkulyatorni yoyish",
+    "desmosClose": "Kalkulyatorni yopish"
   },
   "duo": {
     "lesson": {

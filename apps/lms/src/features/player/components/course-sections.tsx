@@ -3,7 +3,7 @@
 import { NotebookWorkspace, useOpenCourseNotebook } from "@ihsp/features-core"
 import type { CoursePage } from "@ihsp/api"
 import { useSession } from "@ihsp/auth"
-import { useT } from "@ihsp/i18n"
+import { useLocale, useT } from "@ihsp/i18n"
 import { Alert, AlertDescription, Button, Skeleton } from "@ihsp/ui"
 import { useQuery } from "@tanstack/react-query"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
@@ -12,6 +12,7 @@ import { CourseOutline } from "../../courses/components/course-outline"
 import { ProgressTab, UpdatesTab } from "../../courses/components/course-page"
 import { CoursePromoCard } from "../../courses/components/course-promo-card"
 import { LandingAbout } from "../../landing/components/landing-page"
+import { LandingRewards } from "../../landing/components/landing-rewards"
 import { reads } from "../../shared/hooks/use-guest"
 import { StaffList } from "../../shared/components/staff-list"
 import { SectionMenu } from "../../shared/components/section-menu"
@@ -36,7 +37,7 @@ export function CourseSections({ course, lesson }: { course: CoursePage | null; 
   const active = tab !== null && tab !== LESSON && available.includes(tab) ? tab : LESSON
 
   const landing = useQuery({
-    ...reads.landing(useSession().status === "anonymous", course?.slug ?? ""),
+    ...reads.landing(useSession().status === "anonymous", course?.slug ?? "", false, useLocale()),
     enabled: course !== null && active === "about",
   })
 
@@ -90,7 +91,10 @@ export function CourseSections({ course, lesson }: { course: CoursePage | null; 
               {active === "about" ? (
                 <>
                   {landing.data ? (
-                    <LandingAbout landing={landing.data} />
+                    <>
+                      <LandingAbout landing={landing.data} />
+                      <LandingRewards landing={landing.data} />
+                    </>
                   ) : (
                     <p className="text-sm leading-relaxed break-words whitespace-pre-line">{course.description}</p>
                   )}

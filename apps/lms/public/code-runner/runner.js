@@ -6,11 +6,17 @@
 //   c, cpp   YoWASP clang (gen/bundle.js) -> wasm32-wasi, run by the minimal WASI shim below
 //   r        WebR (webr.mjs)                  haskell  xeus-haskell (bin/xhaskell.js), a pilot
 //   javascript needs nothing: a fresh worker per run.
+// One frame serves every code block of the tab: a runtime is started once (on `warm` or the first run) and reused
+// by every run; each run starts from a clean program state (Python and JavaScript namespaces, a new SQLite
+// database, R's global environment cleared). Haskell definitions of earlier runs stay in the kernel (pilot).
 //
 // Protocol (window.postMessage, every message has `type: "ihsp-code"`):
 //   frame -> parent  {kind: "hello"}                                     the frame is listening
 //   parent -> frame  {kind: "run", id, runtime, asset, code, stdin, tests, timeLimitMs}
 //   parent -> frame  {kind: "compile", id, runtime: "c" | "cpp", asset, code}
+//   parent -> frame  {kind: "warm", id, runtime, asset}                 load a runtime ahead of the first run
+//   parent -> frame  {kind: "stop"}                                      end the request in progress
+//   frame -> parent  {kind: "warmed", id, ok, error}
 //   frame -> parent  {kind: "status", id, status: "loading" | "running"}
 //   frame -> parent  {kind: "output", id, stream: "stdout" | "stderr", text}
 //   frame -> parent  {kind: "result", id, error, timedOut, truncated, tests: [{id, passed, message}]}
@@ -23,7 +29,8 @@
 //
 // Limits: every execution has the time limit (1..60 s, not counting the runtime download) and is enforced by
 // terminating its worker; output is capped at 64 KB per execution; a crashing worker ends the run with an error.
-// Stop is done by the parent, which destroys this frame. Before learner code runs, the worker removes fetch,
+// Stop ends the request in progress and terminates the worker running it; a persistent runtime is started again
+// in the background for the next run. Before learner code runs, the worker removes fetch,
 // XMLHttpRequest, WebSocket, EventSource, importScripts, nested workers and its own postMessage; the page policy
 // (runner.html) allows no other origin anyway. Compiling C/C++ keeps fetch (clang loads its sysroot) but runs no
 // learner code: the module it produces runs in a fresh locked-down worker.
@@ -150,7 +157,7 @@
 
   function pythonWorker(cfg, lockdown, makeOutput) {
     const RUNNER = `
-import json, sys, traceback
+import contextlib, io, json, sys, traceback
 
 def _ihsp_format(error):
     tb = error.__traceback__
@@ -174,7 +181,9 @@ def _ihsp_run(code, tests_json):
             results.append({"id": test["id"], "passed": False, "message": ""})
             continue
         try:
-            exec(compile(test["code"], "test.py", "exec"), dict(ns))
+            # The output of a test script is not the learner's: keep it out of the Run output.
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                exec(compile(test["code"], "test.py", "exec"), dict(ns))
             results.append({"id": test["id"], "passed": True, "message": ""})
         except AssertionError as exc:
             results.append({"id": test["id"], "passed": False, "message": str(exc)[:500]})
@@ -198,6 +207,9 @@ del pyodide, _name
     let stdin = null
     const start = async () => {
       try {
+        // Pyodide refuses classic workers (it probes importScripts) and an opaque origin cannot start module
+        // workers. Nothing here needs importScripts: hide it so Pyodide loads as in a module worker, via import().
+        self.importScripts = undefined
         const { loadPyodide } = await import(cfg.base + cfg.entry)
         const pyodide = await loadPyodide({ indexURL: cfg.base, packages: [] })
         const decoder = { stdout: new TextDecoder(), stderr: new TextDecoder() }
@@ -219,6 +231,9 @@ del pyodide, _name
         })
         pyodide.runPython(RUNNER)
         run = pyodide.globals.get("_ihsp_run")
+        // A first run imports and compiles what the runner needs: do it while loading, so the
+        // time limit of the learner's first run measures the program only.
+        run("pass", "[]")
         post = lockdown(self)
         output = makeOutput(post, cfg.cap)
         post({ kind: "ready" })
@@ -305,7 +320,12 @@ del pyodide, _name
     let output = null
     const PRELUDE =
       '.ihsp_in <- file("/tmp/ihsp-stdin", open = "r")\n' +
-      'readline <- function(prompt = "") { cat(prompt); x <- readLines(.ihsp_in, n = 1L); if (length(x) == 0L) "" else x }\n'
+      'readline <- function(prompt = "") { cat(prompt); x <- readLines(.ihsp_in, n = 1L, warn = FALSE); if (length(x) == 0L) "" else x }\n' +
+      // The usual ways of reading standard input in R scripts: file("stdin"), stdin() and readLines("stdin").
+      'stdin <- function() .ihsp_in\n' +
+      'file <- function(description = "", ...) if (identical(description, "stdin")) .ihsp_in else base::file(description, ...)\n' +
+      'readLines <- function(con = stdin(), ...) base::readLines(if (identical(con, "stdin")) .ihsp_in else con, ...)\n' +
+      'close <- function(con, ...) if (identical(con, .ihsp_in)) invisible(NULL) else base::close(con, ...)\n'
     const start = async () => {
       try {
         // An opaque origin cannot start a worker from a URL: hand WebR a blob: copy of its worker script.
@@ -314,6 +334,14 @@ del pyodide, _name
         const NativeWorker = self.Worker
         self.Worker = function (url, options) {
           return new NativeWorker(String(url).endsWith("webr-worker.js") ? scriptUrl : url, options)
+        }
+        // WebR resolves URLs against location.origin, which is "null" here (opaque origin): every URL it builds is
+        // absolute, so drop that base instead of letting the URL constructor throw.
+        const NativeURL = self.URL
+        self.URL = class extends NativeURL {
+          constructor(url, base) {
+            super(url, base === "null" ? undefined : base)
+          }
         }
         const mod = await import(cfg.base + cfg.entry)
         const channelType = mod.ChannelType ? mod.ChannelType.PostMessage : undefined
@@ -332,9 +360,13 @@ del pyodide, _name
       let error = null
       let shelter = null
       try {
-        await webR.FS.writeFile("/tmp/ihsp-stdin", new TextEncoder().encode(message.stdin))
+        // A final newline, so readLines() does not warn about an incomplete last line.
+        const input = message.stdin && !message.stdin.endsWith("\n") ? message.stdin + "\n" : message.stdin
+        await webR.FS.writeFile("/tmp/ihsp-stdin", new TextEncoder().encode(input))
         shelter = await new webR.Shelter()
-        const result = await shelter.captureR(PRELUDE + message.code + "\ninvisible(close(.ihsp_in))", {
+        // Every run starts from an empty global environment: objects of an earlier run (or block) are gone.
+        const reset = "rm(list = ls(envir = globalenv(), all.names = TRUE), envir = globalenv())\n"
+        const result = await shelter.captureR(reset + PRELUDE + message.code + "\ninvisible(base::close(.ihsp_in))", {
           withAutoprint: true,
           captureStreams: true,
           captureConditions: false,
@@ -388,7 +420,27 @@ del pyodide, _name
         const factory = self.createXeusModule || self.createModule || self.Module
         if (typeof factory !== "function") throw new Error("the loader exports no module factory")
         const loader = new URL(cfg.entry, cfg.base).href
-        const Module = await factory({ locateFile: (file) => new URL(file, loader).href })
+        // A side module the package does not ship (bin/libxeus.so comes from another emscripten-forge
+        // package) makes Emscripten wait forever: report the first file that fails to load instead.
+        const nativeFetch = self.fetch.bind(self)
+        const missing = new Promise((_, reject) => {
+          self.fetch = async (input, init) => {
+            const url = String(input && input.url ? input.url : input)
+            try {
+              const response = await nativeFetch(input, init)
+              if (!response.ok) reject(new Error("missing file " + url.slice(cfg.base.length)))
+              return response
+            } catch (error) {
+              reject(new Error("missing file " + url.slice(cfg.base.length)))
+              throw error
+            }
+          }
+        })
+        const Module = await Promise.race([
+          factory({ locateFile: (file) => new URL(file, loader).href }),
+          missing,
+        ])
+        self.fetch = nativeFetch
         if (typeof Module.xkernel !== "function") throw new Error("the module has no xeus kernel")
         const kernel = new Module.xkernel()
         server = kernel.get_server()
@@ -479,7 +531,8 @@ del pyodide, _name
       }
       const args = [
         cpp ? "clang++" : "clang",
-        "--target=wasm32-wasi",
+        // The YoWASP sysroot ships headers and libraries only for wasm32-wasip1 (not the legacy wasm32-wasi).
+        "--target=wasm32-wasip1",
         "-O2",
         "-fno-exceptions",
         file,
@@ -700,20 +753,23 @@ del pyodide, _name
 
   const shared = `${lockdown}\n${makeOutput}\n`
 
-  function blobWorker(source, module) {
+  // Always a classic worker: Chromium refuses to start a module worker from a blob: URL of this opaque-origin frame
+  // (an error event without a message). ES module loaders (YoWASP clang) are loaded with import(), which classic
+  // workers support.
+  function blobWorker(source) {
     const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }))
-    const worker = new Worker(url, module ? { type: "module" } : undefined)
+    const worker = new Worker(url)
     URL.revokeObjectURL(url)
     return worker
   }
 
-  // Loaded runtimes: the body, whether it is an ES module loader, and whether it compiles instead of running.
+  // Runtime bodies by package (the PACKAGES names ensureLoaded is called with).
   const BODIES = {
-    python: { body: pythonWorker, module: true },
-    sql: { body: sqlWorker, module: false },
-    r: { body: rWorker, module: true },
-    haskell: { body: haskellWorker, module: false },
-    clang: { body: clangWorker, module: true },
+    pyodide: pythonWorker,
+    sqljs: sqlWorker,
+    webr: rWorker,
+    "xeus-haskell": haskellWorker,
+    clang: clangWorker,
   }
 
   /** Persistent workers by package: {key, worker, ready}. A worker is dropped when it times out or crashes. */
@@ -721,29 +777,53 @@ del pyodide, _name
 
   function dropLoaded(name) {
     const entry = loaded.get(name)
-    if (entry) entry.worker.terminate()
+    if (entry && entry.worker) entry.worker.terminate()
     loaded.delete(name)
   }
+
+  /** How long a runtime may take to download and start. */
+  const LOAD_LIMIT_MS = 60_000
 
   function ensureLoaded(name, asset) {
     const key = asset.base + asset.entry
     const existing = loaded.get(name)
     if (existing && existing.key === key) return existing
     dropLoaded(name)
-    const { body, module } = BODIES[name]
+    const body = BODIES[name]
     const cfg = { base: asset.base, entry: asset.entry, cap: OUTPUT_CAP }
-    const worker = blobWorker(`${shared}(${body})(${JSON.stringify(cfg)}, lockdown, makeOutput)`, module)
-    const entry = { key, worker, ready: null }
+    const source = `${shared}(${body})(${JSON.stringify(cfg)}, lockdown, makeOutput)`
+    const entry = { key, worker: null, ready: null }
+    // One start of the runtime worker: ready, or the first fatal message or error.
+    const start = () =>
+      new Promise((resolve, reject) => {
+        if (loaded.get(name) !== entry) return reject(new Error("cancelled"))
+        if (entry.worker) entry.worker.terminate()
+        const worker = blobWorker(source)
+        entry.worker = worker
+        worker.onmessage = (event) => {
+          const message = event.data
+          if (message && message.kind === "ready") resolve()
+          else if (message && message.kind === "fatal") reject(new Error(String(message.message)))
+        }
+        worker.onerror = (event) => {
+          event.preventDefault()
+          reject(new Error(event.message || "The runtime could not start"))
+        }
+      })
+    const deadline = Date.now() + LOAD_LIMIT_MS
+    // A network error or a 5xx while downloading is retried with backoff (retry.js); a 4xx (a missing runtime
+    // file) fails at once. The loader is probed first so its HTTP status is known.
+    const attempt = async () => {
+      await IhspRetry.probe(key)
+      await start()
+    }
     entry.ready = new Promise((resolve, reject) => {
-      worker.onmessage = (event) => {
-        const message = event.data
-        if (message && message.kind === "ready") resolve()
-        else if (message && message.kind === "fatal") reject(new Error(String(message.message)))
-      }
-      worker.onerror = (event) => {
-        event.preventDefault()
-        reject(new Error(event.message || "The runtime could not start"))
-      }
+      // Loading has its own limit (the run limit starts once the runtime is ready): a runtime that never
+      // answers must not hang the run, retries included.
+      const timer = setTimeout(() => reject(new Error("The runtime could not start (no answer in 60 s)")), LOAD_LIMIT_MS)
+      IhspRetry.withRetry(attempt, { deadline })
+        .then(resolve, reject)
+        .finally(() => clearTimeout(timer))
     })
     entry.ready.catch(() => {
       if (loaded.get(name) === entry) dropLoaded(name)
@@ -828,6 +908,7 @@ del pyodide, _name
 
   /** Compiles C/C++ in the clang worker; resolves with {wasm} or {error}. */
   async function compile(run, lang, asset, code) {
+    run.runtime = { name: "clang", asset }
     const entry = ensureLoaded("clang", asset)
     await entry.ready
     if (run.aborted) return { error: null, aborted: true }
@@ -868,6 +949,25 @@ del pyodide, _name
       .join("\n")
       .trimEnd()
 
+  /**
+   * The rows of an SQL result as compared with an expected output: without the header and its `--+--`
+   * separator, cells trimmed and joined with " | ". A teacher writes the values only ("42", "1 | Alice").
+   */
+  const sqlRows = (text) => {
+    const lines = text.replace(/\r\n/g, "\n").split("\n")
+    const separator = (line) => line !== undefined && /^-+(-\+-+)*\s*$/.test(line)
+    return lines
+      .filter((line, i) => !separator(line) && !separator(lines[i + 1]))
+      // NULL is an empty cell, as the server grader prints it.
+      .map((line) =>
+        line
+          .split("|")
+          .map((cell) => (cell.trim() === "NULL" ? "" : cell.trim()))
+          .join(" | "),
+      )
+      .join("\n")
+  }
+
   /** Assertion tests run inside the program run; the others only compare output. */
   const ASSERTING = ["python", "javascript", "sql"]
 
@@ -884,6 +984,7 @@ del pyodide, _name
         wasm = compiled.wasm
       } else if (runtime !== "javascript") {
         persistentName = PACKAGES[runtime]
+        run.runtime = { name: persistentName, asset }
         await ensureLoaded(persistentName, asset).ready
       }
     } catch (error) {
@@ -962,7 +1063,11 @@ del pyodide, _name
         outcomes.set(test.id, { id: test.id, passed: false, message: "Time limit exceeded." })
       } else if (io.error !== null) {
         outcomes.set(test.id, { id: test.id, passed: false, message: io.error.slice(0, 1000) })
-      } else if (normalize(io.stdout) !== normalize(test.expected)) {
+      } else if (
+        runtime === "sql"
+          ? normalize(sqlRows(io.stdout)) !== normalize(sqlRows(test.expected))
+          : normalize(io.stdout) !== normalize(test.expected)
+      ) {
         outcomes.set(test.id, {
           id: test.id,
           passed: false,
@@ -1009,16 +1114,58 @@ del pyodide, _name
     else send({ kind: "compiled", id: run.id, wasm: null, error: String(result.error).slice(0, 4000) })
   }
 
+  /** A warm request: a runtime to load ahead of the first run, or null. */
+  function parseWarm(data) {
+    if (!str(data.id, 64) || data.id === "" || !RUNTIMES.includes(data.runtime) || data.runtime === "javascript")
+      return null
+    const asset = parseAsset(data.asset)
+    return asset ? { id: data.id, name: PACKAGES[data.runtime], asset } : null
+  }
+
+  /** Ends the request in progress; a runtime it terminated is started again for the next run. */
+  function stopCurrent() {
+    if (!current) return
+    const run = current
+    current = null
+    run.aborted = true
+    run.abort()
+    const runtime = run.runtime
+    if (runtime && !loaded.has(runtime.name)) ensureLoaded(runtime.name, runtime.asset).ready.catch(() => {})
+  }
+
   window.addEventListener("message", (event) => {
     if (event.source !== window.parent || event.origin !== LMS_ORIGIN) return
-    const request = parseRequest(event.data)
+    const data = event.data
+    if (data && typeof data === "object" && data.type === TYPE && data.kind === "stop") return stopCurrent()
+    if (data && typeof data === "object" && data.type === TYPE && data.kind === "warm") {
+      const warm = parseWarm(data)
+      if (!warm) return
+      ensureLoaded(warm.name, warm.asset).ready.then(
+        () => send({ kind: "warmed", id: warm.id, ok: true, error: null }),
+        (error) =>
+          send({
+            kind: "warmed",
+            id: warm.id,
+            ok: false,
+            error: String(error && error.message ? error.message : error).slice(0, 4000),
+          }),
+      )
+      return
+    }
+    const request = parseRequest(data)
     if (!request) return
     if (current) {
       // A new request replaces the running one: stop it.
       current.aborted = true
       current.abort()
     }
-    const run = { id: request.id, tests: request.kind === "run" ? request.tests : [], aborted: false, abort: () => {} }
+    const run = {
+      id: request.id,
+      tests: request.kind === "run" ? request.tests : [],
+      aborted: false,
+      abort: () => {},
+      runtime: null,
+    }
     current = run
     void (request.kind === "run" ? startRun(request, run) : startCompile(request, run))
   })

@@ -2,7 +2,7 @@
 
 import type { LearningGrade } from "@ihsp/api"
 import { useT } from "@ihsp/i18n"
-import { Badge, Icons, Tabs, TabsContent, TabsList, TabsTrigger } from "@ihsp/ui"
+import { Badge, Icons, Spinner, Tabs, TabsContent, TabsList, TabsTrigger } from "@ihsp/ui"
 import { runMessageKey } from "../utils/code-runner"
 import type { RunState } from "./use-code-runner"
 
@@ -103,6 +103,12 @@ export function RunPanel({
             </p>
           ) : null}
           {state.truncated ? <p className="text-muted-foreground font-sans">{t("truncated")}</p> : null}
+          {state.phase === "idle" && state.warm === "loading" ? (
+            <p className="text-muted-foreground flex items-center gap-2 font-sans" role="status" data-warming>
+              <Spinner aria-hidden />
+              {t("warming")}
+            </p>
+          ) : null}
           {state.phase === "idle" ? <p className="text-muted-foreground font-sans">{t("idle")}</p> : null}
           {state.phase === "done" && !state.stdout && !state.stderr && !result?.error && !messageKey ? (
             <p className="text-muted-foreground font-sans">{t("noOutput")}</p>

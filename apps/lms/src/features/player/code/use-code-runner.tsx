@@ -2,10 +2,8 @@
 
 import { lmsRuntimesQuery, type CodeRuntime } from "@ihsp/api"
 import { useQuery } from "@tanstack/react-query"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
-  CODE_RUNNER_PAGE,
-  CODE_RUNNER_SANDBOX,
   MISSING_RESULT,
   PILOT_RUNTIMES,
   RuntimeMissingError,
@@ -13,13 +11,15 @@ import {
   appendOutput,
   compileRequest,
   isRunnable,
-  parseRunnerMessage,
   runRequest,
   runtimeAsset,
+  runtimeKey,
   type RunResult,
+  type RunnerMessage,
   type RunnerTest,
   type RuntimeAsset,
 } from "../utils/code-runner"
+import { runnerHost, whenIdle, type WarmStatus } from "./runner-host"
 
 export type RunPhase = "idle" | "loading" | "running" | "done"
 
@@ -29,6 +29,8 @@ export type RunState = {
   stderr: string
   truncated: boolean
   result: RunResult | null
+  /** The block's runtime being prepared ahead of the first run ("loading") or ready to run at once. */
+  warm?: WarmStatus
 }
 
 export type RunOptions = { source: string; stdin: string; timeLimitMs: number; tests?: RunnerTest[] }
@@ -40,84 +42,106 @@ type Pending =
   | { kind: "compile"; id: string; resolve: (wasm: Uint8Array) => void; reject: (error: Error) => void }
 
 /**
- * The sandboxed runner frame of one code block. The frame is created on the first run and kept while the block is
- * shown; the runtime it needs comes from GET /v1/lms/runtimes and is loaded by the frame on demand. `stop` destroys
- * the frame (and every worker in it) and makes a fresh one for the next run.
+ * The code runner of one block on the tab's shared runner frame (runner-host.ts). The block's runtime, from
+ * GET /v1/lms/runtimes, starts loading in idle time once the block is shown, so the first Run does not wait for the
+ * download; later runs and other blocks of the same runtime reuse the started runtime.
  */
 export function useCodeRunner(title: string, runtime: CodeRuntime) {
   const runtimes = useQuery(lmsRuntimesQuery())
-  const frameRef = useRef<HTMLIFrameElement | null>(null)
-  const [frameKey, setFrameKey] = useState(0)
-  const [mounted, setMounted] = useState(false)
   const [state, setState] = useState<RunState>(IDLE)
-  const ready = useRef<PromiseWithResolvers<void> | null>(null)
+  const [warm, setWarm] = useState<WarmStatus>("idle")
   const pending = useRef<Pending | null>(null)
+  /** The stdout of the run in flight, so its result can carry it (state updates land a render later). */
+  const stdoutRef = useRef("")
   const installed = useRef(runtimes)
   installed.current = runtimes
 
+  // Warm-up: the runtime of a shown block is loaded while the learner reads the task.
+  const list = runtimes.data
   useEffect(() => {
-    function onMessage(event: MessageEvent) {
-      const message = parseRunnerMessage(event, frameRef.current?.contentWindow)
-      if (!message) return
-      if (message.kind === "hello") {
-        ready.current?.resolve()
-        return
-      }
-      const job = pending.current
-      if (!job || job.id !== message.id) return
-      if (message.kind === "compiled") {
-        if (job.kind !== "compile") return
-        pending.current = null
-        if (message.wasm) job.resolve(message.wasm)
-        else job.reject(new Error(message.error ?? "Compilation failed"))
-        return
-      }
-      if (job.kind !== "run") return
-      if (message.kind === "status") {
-        setState((current) => ({ ...current, phase: message.status }))
-      } else if (message.kind === "output") {
-        setState((current) => {
-          const isOut = message.stream === "stdout"
-          const next = appendOutput(isOut ? current.stdout : current.stderr, message.text)
-          const truncated = current.truncated || next.truncated
-          return isOut ? { ...current, stdout: next.text, truncated } : { ...current, stderr: next.text, truncated }
-        })
-      } else if (message.kind === "result") {
-        const { kind: _kind, id: _id, ...result } = message
-        pending.current = null
-        setState((current) => ({ ...current, phase: "done", truncated: current.truncated || result.truncated, result }))
-        job.resolve(result)
-      }
+    if (!isRunnable(runtime) || !list) return
+    const asset = runtimeAsset(runtime, list, window.location.origin)
+    if (asset === "missing") return setWarm("idle")
+    if (asset === null) return setWarm("ready")
+    const host = runnerHost()
+    const key = runtimeKey(runtime, asset)
+    setWarm(host.warmStatus(key))
+    const off = host.onWarm(key, setWarm)
+    const cancel = whenIdle(() => host.warm(title, runtime, asset))
+    return () => {
+      off()
+      cancel()
     }
-    window.addEventListener("message", onMessage)
-    return () => window.removeEventListener("message", onMessage)
-  }, [])
+  }, [list, runtime, title])
 
   /** Settles whatever is in flight: a run as stopped, a compile as an error. */
   const settle = useCallback(() => {
     const job = pending.current
     pending.current = null
     if (!job) return
+    runnerHost().release(job.id)
     if (job.kind === "run") job.resolve(STOPPED_RESULT)
     else job.reject(new Error("stopped"))
+  }, [])
+
+  // A block that goes away stops its run (the shared frame and its runtimes stay).
+  useEffect(
+    () => () => {
+      const job = pending.current
+      if (!job) return
+      pending.current = null
+      runnerHost().stop(job.id)
+    },
+    [],
+  )
+
+  const onMessage = useCallback((message: RunnerMessage) => {
+    const job = pending.current
+    if (!job || !("id" in message) || job.id !== message.id) return
+    if (message.kind === "compiled") {
+      if (job.kind !== "compile") return
+      pending.current = null
+      if (message.wasm) job.resolve(message.wasm)
+      else job.reject(new Error(message.error ?? "Compilation failed"))
+      return
+    }
+    if (job.kind !== "run") return
+    if (message.kind === "status") {
+      setState((current) => ({ ...current, phase: message.status }))
+    } else if (message.kind === "output") {
+      if (message.stream === "stdout") stdoutRef.current = appendOutput(stdoutRef.current, message.text).text
+      setState((current) => {
+        const isOut = message.stream === "stdout"
+        const next = appendOutput(isOut ? current.stdout : current.stderr, message.text)
+        const truncated = current.truncated || next.truncated
+        return isOut ? { ...current, stdout: next.text, truncated } : { ...current, stderr: next.text, truncated }
+      })
+    } else if (message.kind === "result") {
+      const { kind: _kind, id: _id, ...result } = message
+      pending.current = null
+      setState((current) => ({ ...current, phase: "done", truncated: current.truncated || result.truncated, result }))
+      job.resolve({ ...result, stdout: stdoutRef.current })
+    }
+  }, [])
+
+  /** A run or compile of another block replaced this one's in the shared frame. */
+  const superseded = useCallback((id: string) => {
+    const job = pending.current
+    if (!job || job.id !== id) return
+    pending.current = null
+    if (job.kind === "run") {
+      setState((current) => ({ ...current, phase: "done", result: STOPPED_RESULT }))
+      job.resolve(STOPPED_RESULT)
+    } else job.reject(new Error("stopped"))
   }, [])
 
   /** The asset of this block's runtime once the list is known; "missing" when it is not installed. */
   const resolveAsset = useCallback(async (): Promise<RuntimeAsset | null | "missing"> => {
     if (!isRunnable(runtime)) return "missing"
     const query = installed.current
-    const list = query.data ?? (await query.refetch()).data ?? []
-    return runtimeAsset(runtime, list, window.location.origin)
+    const found = query.data ?? (await query.refetch()).data ?? []
+    return runtimeAsset(runtime, found, window.location.origin)
   }, [runtime])
-
-  const frameWindow = useCallback(async () => {
-    if (!ready.current) {
-      ready.current = Promise.withResolvers<void>()
-      setMounted(true)
-    }
-    await ready.current.promise
-    return frameRef.current?.contentWindow ?? null
-  }, [])
 
   const run = useCallback(
     async ({ source, stdin, timeLimitMs, tests = [] }: RunOptions): Promise<RunResult> => {
@@ -129,42 +153,47 @@ export function useCodeRunner(title: string, runtime: CodeRuntime) {
         setState({ ...IDLE, phase: "done", result: MISSING_RESULT })
         return MISSING_RESULT
       }
-      const target = await frameWindow()
+      settle()
       const id = crypto.randomUUID()
       const { promise, resolve } = Promise.withResolvers<RunResult>()
-      settle()
+      stdoutRef.current = ""
       pending.current = { kind: "run", id, resolve }
-      // The frame has an opaque origin, so it cannot be addressed by origin; only this frame window receives it.
-      target?.postMessage(runRequest(id, runtime, asset, source, stdin, tests, timeLimitMs), "*")
+      void runnerHost().start(
+        title,
+        { id, onMessage, onSuperseded: () => superseded(id) },
+        runRequest(id, runtime, asset, source, stdin, tests, timeLimitMs),
+      )
       return promise
     },
-    [frameWindow, resolveAsset, runtime, settle],
+    [onMessage, resolveAsset, runtime, settle, superseded, title],
   )
 
   /** Compiles C/C++ to a wasm32-wasi module in the frame (for isolated grading); throws on a compile error. */
   const compileWasm = useCallback(
     async (source: string, lang: "c" | "cpp"): Promise<Uint8Array> => {
-      const list = installed.current.data ?? (await installed.current.refetch()).data ?? []
-      const asset = runtimeAsset(lang, list, window.location.origin)
+      const found = installed.current.data ?? (await installed.current.refetch()).data ?? []
+      const asset = runtimeAsset(lang, found, window.location.origin)
       if (asset === "missing" || asset === null) throw new RuntimeMissingError(lang)
-      const target = await frameWindow()
       settle()
       const id = crypto.randomUUID()
       const { promise, resolve, reject } = Promise.withResolvers<Uint8Array>()
       pending.current = { kind: "compile", id, resolve, reject }
-      target?.postMessage(compileRequest(id, lang, asset, source), "*")
+      void runnerHost().start(
+        title,
+        { id, onMessage, onSuperseded: () => superseded(id) },
+        compileRequest(id, lang, asset, source),
+      )
       return promise
     },
-    [frameWindow, settle],
+    [onMessage, settle, superseded, title],
   )
 
   const stop = useCallback(() => {
-    if (!pending.current) return
+    const job = pending.current
+    if (!job) return
+    // The frame terminates the worker (an endless loop cannot be interrupted otherwise) and starts the runtime again.
+    runnerHost().stop(job.id)
     settle()
-    // Dropping the frame terminates every worker in it; the next run makes a fresh one.
-    ready.current = null
-    setMounted(false)
-    setFrameKey((key) => key + 1)
     setState((current) => ({ ...current, phase: "done", result: STOPPED_RESULT }))
   }, [settle])
 
@@ -173,28 +202,18 @@ export function useCodeRunner(title: string, runtime: CodeRuntime) {
     setState(IDLE)
   }, [settle])
 
-  const frame = mounted ? (
-    <iframe
-      key={frameKey}
-      ref={frameRef}
-      src={CODE_RUNNER_PAGE}
-      sandbox={CODE_RUNNER_SANDBOX}
-      title={title}
-      referrerPolicy="no-referrer"
-      className="hidden"
-      data-code-runner
-    />
-  ) : null
+  const view = useMemo<RunState>(() => ({ ...state, warm }), [state, warm])
 
   return {
-    state,
-    status: state.phase,
-    output: { stdout: state.stdout, stderr: state.stderr },
+    state: view,
+    status: view.phase,
+    output: { stdout: view.stdout, stderr: view.stderr },
     run,
     stop,
     reset,
     compileWasm,
-    frame,
+    /** The runner frame is shared by the tab (runner-host.ts); blocks render nothing for it. */
+    frame: null,
     pilot: isRunnable(runtime) && PILOT_RUNTIMES.includes(runtime),
   }
 }

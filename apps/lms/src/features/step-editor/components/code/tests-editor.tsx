@@ -3,7 +3,8 @@
 import type { CodeRuntime, CodeTest } from "@ihsp/api"
 import { useT } from "@ihsp/i18n"
 import { Button, Field, FieldLabel, Icons, Input, Switch, Textarea } from "@ihsp/ui"
-import { useId } from "react"
+import { useId, useState } from "react"
+import { BulkTestsDialog } from "./bulk-tests-dialog"
 import { CodeEditor } from "../../../player/components/code/code-editor"
 
 const MAX_TESTS = 30
@@ -22,6 +23,7 @@ export function TestsEditor({
 }) {
   const t = useT("codeRunner")
   const baseId = useId()
+  const [bulk, setBulk] = useState(false)
   const hasScript = SCRIPT_RUNTIMES.includes(runtime)
   const hasStdio = runtime !== "sql"
   const hint = hasStdio && !hasScript ? "stdio" : runtime
@@ -117,6 +119,29 @@ export function TestsEditor({
         <Icons.add aria-hidden />
         {t("addTest")}
       </Button>
+      {hasStdio ? (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setBulk(true)}
+          disabled={tests.length >= MAX_TESTS}
+          className="min-h-11 self-start md:min-h-8"
+          data-code-action="bulk-tests"
+        >
+          <Icons.add aria-hidden />
+          {t("bulkOpen")}
+        </Button>
+      ) : null}
+      {bulk ? (
+        <BulkTestsDialog
+          room={MAX_TESTS - tests.length}
+          onCancel={() => setBulk(false)}
+          onAdd={(added) => {
+            onChange([...tests, ...added])
+            setBulk(false)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

@@ -1,4 +1,35 @@
 {
+  "courseRewards": {
+    "title": "Badges and certificates",
+    "badges": "Badges",
+    "tiers": "Certificate levels",
+    "tierFrom": "{label} - from {pct}%",
+    "tierCompletion": "{label} - for completing the course",
+    "tierOptional": " + all optional sections",
+    "about": "About the course"
+  },
+  "blockVariants": {
+    "title": "Whole blocks",
+    "fieldsHeading": "Separate texts",
+    "missing": "No whole-block translation",
+    "stale": "Source changed",
+    "current": "Up to date",
+    "draft": "Draft",
+    "reviewed": "Reviewed",
+    "ai": "AI",
+    "human": "Human",
+    "translateWhole": "Translate whole block",
+    "translateWholeHint": "Opens a copy of the source block to translate it in full; its separate texts are then hidden.",
+    "gradedNote": "Answers, correct options and grading are always taken from the source block; changes to them here are not saved.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Block translation saved",
+    "cancel": "Cancel changes",
+    "markReviewed": "Mark reviewed",
+    "delete": "Delete translation",
+    "deleteTitle": "Delete the whole-block translation?",
+    "deleteDescription": "Learners will see the translations of the separate texts of this block again."
+  },
   "translations": {
     "title": "Translations",
     "language": "Language",
@@ -457,6 +488,12 @@
       "openInNewTab": "Open in new tab",
       "openInScratch": "Open in Scratch"
     },
+    "embed": {
+      "external": "External page",
+      "notApproved": "{origin} is not on the approved list, so learners get a link. Ask an admin to approve {origin}.",
+      "scratchEditor": "Scratch does not allow its editor inside other sites, so learners get a link. The TurboWarp editor can be embedded.",
+      "openTurbowarp": "Open in TurboWarp editor"
+    },
     "tutor": {
       "open": "Ask the tutor",
       "title": "AI tutor",
@@ -471,6 +508,9 @@
       "send": "Send",
       "limitReached": "You have used all your tutor questions for today. Come back tomorrow."
     },
+    "captions": "Captions",
+    "captionsLang": "Captions language",
+    "requiredPending": "Answer the required questions in the video to go on ({count} left).",
     "captionsEmbedUnsupported": "Captions from this lesson play only in the built-in player. Use the YouTube or Vimeo player's own captions.",
     "code": {
       "validate": {
@@ -685,27 +725,7 @@
         },
         "test": {
           "title": "Test",
-          "description": "Several questions with attempts and a passing score"
-        },
-        "choice": {
-          "title": "Choice",
-          "description": "Pick one or several correct options"
-        },
-        "sorting": {
-          "title": "Sorting",
-          "description": "Put the items in the right order"
-        },
-        "matching": {
-          "title": "Matching",
-          "description": "Match the items of two lists"
-        },
-        "table": {
-          "title": "Table",
-          "description": "Mark the right cells of a table"
-        },
-        "blanks": {
-          "title": "Fill in the blanks",
-          "description": "Fill the gaps in a text"
+          "description": "Choice, sorting, matching, table or fill in the blanks"
         },
         "string": {
           "title": "Text answer",
@@ -755,6 +775,16 @@
           "title": "HTML widget",
           "description": "An uploaded interactive HTML page"
         }
+      },
+      "subtypesTitle": "Choose a test type",
+      "back": "Back",
+      "subtypes": {
+        "single": { "title": "Choice: one answer", "description": "Pick the one correct option" },
+        "multiple": { "title": "Choice: several answers", "description": "Pick all correct options" },
+        "sorting": { "title": "Sorting", "description": "Put the items in the right order" },
+        "matching": { "title": "Matching", "description": "Match the items of two lists" },
+        "table": { "title": "Table", "description": "Mark the right cells of a table" },
+        "blanks": { "title": "Fill in the blanks", "description": "Fill the gaps in a text" }
       }
     },
     "video": {
@@ -925,14 +955,18 @@
       "sourceUpload": "Upload",
       "sourceEmbed": "Embed URL",
       "embedUrl": "Embed link",
-      "embedHint": "A link to a Scratch project, YouTube or Vimeo video, GeoGebra material or Desmos graph.",
+      "embedHint": "A link to a Scratch or TurboWarp project, YouTube or Vimeo video, GeoGebra material, Desmos graph or an approved site.",
       "embedDetected": "{provider} link recognised",
       "embedEmpty": "Paste a link to embed.",
       "embedMalformed": "This is not a valid link.",
       "embedNotHttps": "Use a plain https link without a port or login.",
-      "embedUnknownHost": "Only Scratch, YouTube, Vimeo, GeoGebra and Desmos links can be embedded.",
+      "embedUnknownHost": "Only Scratch, TurboWarp, YouTube, Vimeo, GeoGebra, Desmos and approved https sites can be embedded.",
+      "embedNotApproved": "{origin} is not approved for embedding. Ask an admin to approve {origin}; until then learners get a link.",
       "embedBadPath": "This {provider} link cannot be embedded: use a project, video or material page.",
-      "scratchEditorNote": "The Scratch editor cannot be shown inside the lesson; learners see the project player and a link to open it in Scratch.",
+      "scratchEditorNote": "Scratch and TurboWarp do not allow their editors inside the lesson: learners get a link. Embed the playable project instead.",
+      "scratchPlayerNote": "Learners see the project player and a link to open it in Scratch.",
+      "useTurbowarp": "Embed the playable project",
+      "openInNewTab": "Open in new tab",
       "allowedSources": "Sites the widget may show",
       "allowedSourcesHint": "Tick the sites the uploaded widget may place in its own frames. Nothing else can be framed."
     },
@@ -1015,7 +1049,15 @@
     "linkApply": "Apply",
     "linkCancel": "Cancel",
     "linkInvalid": "Use an address starting with https://, http:// or mailto:",
-    "placeholder": "Write the text of the lesson…"
+    "placeholder": "Write the text of the lesson…",
+    "embed": "Insert embed",
+    "embedUrl": "Page address or embed code",
+    "embedApply": "Insert",
+    "embedCancel": "Cancel",
+    "embedInvalid": "Paste an https address or <iframe> embed code.",
+    "embedNotApproved": "{origin} is not approved: learners will get a link. Ask an admin to approve {origin}.",
+    "embedScratchEditor": "Scratch and TurboWarp do not allow their editors in a lesson: learners will get a link.",
+    "embedUseTurbowarp": "Embed the playable project"
   },
   "markdownEditor": {
     "write": "Write",
@@ -1815,11 +1857,21 @@
   },
   "guest": {
     "signIn": "Sign in",
+    "continueAsGuest": "Continue as a guest",
+    "deviceNotice": "Progress is saved only on this device (in this browser's storage).",
     "catalog": "Courses",
-    "courseCta": "Sign in to join the course, take tests and keep your progress.",
+    "courseCta": "Sign in to keep your progress and get certificates.",
     "testCta": "Sign in to take this test.",
     "cardsCta": "Sign in to study these cards.",
     "mediaCta": "Sign in to open this material."
+  },
+  "guestPlay": {
+    "noticeTitle": "You are learning as a guest",
+    "notice": "Your progress is stored only in this browser on this device. It is lost if the browser data is cleared. Sign in to keep it on your account.",
+    "dismiss": "Got it",
+    "signInToSubmit": "Sign in to submit this task: it is checked by a teacher or AI and needs an account.",
+    "rateLimited": "Too many tries right now. Please try again in a minute.",
+    "notSaved": "This browser could not save your progress; it is kept only until you close the page."
   },
   "access": {
     "courseTitle": "Access",
@@ -1943,7 +1995,10 @@
       "sound": "Sound",
       "empty": "This lesson is empty.",
       "continue": "Continue",
-      "back": "Back",
+      "blocks": "Lesson parts",
+      "block": "Part {number} of {total}",
+      "blockLocked": "Part {number} of {total}, locked",
+      "loading": "Loading the lesson…",
       "gotIt": "Got it",
       "pending": "Submit the task to finish this lesson.",
       "toTask": "Go to the task",
@@ -2162,6 +2217,7 @@
     "output": "Output",
     "tests": "Tests",
     "loading": "Loading the runtime…",
+    "warming": "Preparing the runtime in the background…",
     "running": "Running…",
     "timedOut": "Time limit exceeded: the program was stopped.",
     "stop": "Stop",
@@ -2180,7 +2236,19 @@
     "hiddenResult": "Hidden test {n}",
     "tooLarge": "The program is too large to submit.",
     "tooManyRuns": "Too many submissions. Wait a minute and try again.",
+    "tooManyRunsWait": "Too many runs. Wait {seconds} s and try again.",
     "webFiles": "Page files",
+    "language": "Language",
+    "testcase": "Testcase",
+    "testResult": "Test Result",
+    "caseN": "Case {n}",
+    "addCase": "Add a testcase",
+    "removeCase": "Delete testcase",
+    "caseInput": "Input",
+    "expectedOutput": "Expected output",
+    "actualOutput": "Your output",
+    "noCaseResults": "Press Run to check every testcase.",
+    "caseError": "Error",
     "runtimeLabels": {
       "javascript": "JavaScript",
       "sql": "SQL",
@@ -2225,6 +2293,30 @@
     "hidden": "Hidden",
     "removeTest": "Remove test",
     "addTest": "Add test",
+    "languages": "Languages",
+    "languagesHint": "Let students pick other languages. Each has its own starter code, solution and tests. The runtime above is the default.",
+    "languageTabs": "Language being edited",
+    "languageDefault": "default",
+    "bulkOpen": "Add several tests",
+    "bulkTitle": "Add several tests",
+    "bulkCancel": "Cancel",
+    "bulkAdd": "Add {count} tests",
+    "bulkLabel": "Tests",
+    "bulkHint": "A JSON array of objects with \"input\", \"expected\" and optional \"hidden\", or blocks: input, a line ===, expected output; cases are separated by a line ---. Put # hidden on the first line of a case to hide it.",
+    "bulkPlaceholder": "1 2\n===\n3\n---\n# hidden\n5 5\n===\n10",
+    "bulkParsed": "Found {count} tests.",
+    "bulkTooMany": "Too many: this block can take {room} more tests.",
+    "bulkLine": "Line {line}",
+    "bulkErrors": {
+      "invalidJson": "Not valid JSON: {detail}",
+      "notArray": "The JSON must be an array.",
+      "notObject": "Each case must be an object.",
+      "badInput": "\"input\" must be a string.",
+      "badExpected": "\"expected\" must be a string.",
+      "badHidden": "\"hidden\" must be true or false.",
+      "missingSeparator": "No === line between the input and the expected output.",
+      "emptyExpected": "The expected output is empty."
+    },
     "runSolution": "Run solution against tests",
     "solutionPasses": "The solution passes every test.",
     "solutionFails": "The solution scores {score}%.",
@@ -2233,7 +2325,7 @@
       "python": "Python: optional assert statements run after the student code, e.g. assert add(2, 3) == 5",
       "javascript": "JavaScript: optional assert(condition, message), e.g. assert(add(2, 3) === 5, \"2 + 3\")",
       "sql": "SQL: a query whose result must equal the result of the student's last query",
-      "stdio": "The program gets the input on stdin; its stdout must equal the expected output (trailing whitespace is ignored)."
+      "stdio": "The program gets the input on stdin; its stdout must equal the expected output (trailing whitespace is ignored). For SQL, write only the result rows, without the header, cells separated by \" | \"."
     }
   },
   "engagement": {
@@ -2361,7 +2453,22 @@
     "calculators": {
       "none": "No calculator",
       "scientific": "Scientific",
-      "graphing": "Graphing"
+      "graphing": "Graphing",
+      "desmos": "Desmos"
+    },
+    "passage": "Passage",
+    "passageLabel": "Passage of question {number}",
+    "settings": {
+      "title": "Sitting rules",
+      "presetTitle": "Sitting rules (set by the preset)",
+      "breakMinutes": "Break between sections, min",
+      "results": "Results after the exam",
+      "resultsOptions": { "full": "Scores and review", "score": "Scores only", "none": "Hidden" },
+      "maxAttempts": "Attempts",
+      "allow_back": "Allow going back",
+      "shuffle_questions": "Shuffle questions",
+      "shuffle_options": "Shuffle answer choices",
+      "noBackHint": "A question locks once a later question of the module is answered."
     },
     "presetHint": "Choosing SAT or AP replaces the sections with the official structure (SAT: Reading and Writing 2 × 32 min, Math 2 × 35 min).",
     "scaled": "Scaled scores",
@@ -2370,6 +2477,14 @@
     "directions": "Directions",
     "referenceSheet": "Reference sheet",
     "sectionDefault": "Section {number}",
+    "moduleDefault": "Module {number}",
+    "moduleHarder": "Module 2 (harder)",
+    "moduleEasier": "Module 2 (easier)",
+    "sectionsCap": "{count} of {max} sections",
+    "modulesCap": "{count} of {max} modules",
+    "templateParams": "Template parameters",
+    "templateParamsHint": "Settings of the exam page template that an administrator set up for this exam type.",
+    "templateLoadFailed": "Could not load the exam template parameters.",
     "addSection": "Add section",
     "sectionTitle": "Section {number} title",
     "adaptive": "Adaptive (module 2 is harder or easier by module 1 score)",
@@ -2383,6 +2498,20 @@
     "addQuestion": "Add question"
   },
   "examPlayer": {
+    "navCurrent": "Current",
+    "navUnanswered": "Unanswered",
+    "navForReview": "For Review",
+    "navQuestion": "Question {n}",
+    "navAnswered": "answered",
+    "navUnansweredState": "unanswered",
+    "navMarkedState": "marked for review",
+    "navClose": "Close navigator",
+    "navGoToReview": "Go to Review Page",
+    "navCheckWork": "Check your work",
+    "navUnansweredCount": "{n} unanswered",
+    "navMarkedCount": "{n} marked for review",
+    "navSubmit": "Submit",
+    "templateFrame": "Question",
     "exam": "Exam",
     "calculator": "Calculator",
     "close": "Close",
@@ -2406,8 +2535,22 @@
     "show": "Show",
     "hide": "Hide",
     "tools": "Tools",
-    "annotate": "Annotate",
-    "annotateHint": "Select text in the question, then press Annotate",
+    "fullScreen": "Full screen",
+    "exitFullScreen": "Exit full screen",
+    "highlightsNotes": "Highlights & Notes",
+    "noHighlights": "No highlights yet. Select text in a question to highlight it.",
+    "removeHighlight": "Remove highlight",
+    "highlightTools": "Highlight",
+    "colorYellow": "Yellow highlight",
+    "colorBlue": "Blue highlight",
+    "colorPink": "Pink highlight",
+    "underline": "Underline",
+    "addNote": "Add note",
+    "editNote": "Edit note",
+    "questionShort": "Question {number}",
+    "more": "More",
+    "help": "Help",
+    "helpBody": "Answer each question, then press Next. Use Mark for Review to flag a question and the ABC tool to cross out choices. Open Question X of N to jump between questions. Your answers are saved automatically.",
     "reference": "Reference",
     "lineReader": "Line reader",
     "fiveMinutes": "5 minutes left in this module.",
@@ -2445,6 +2588,7 @@
     "moduleDone": "{done, plural, one {# module} other {# modules}} done.",
     "startModule": "Start module {number} ({minutes} min)",
     "onceNote": "You can take this exam once. Each module is timed; it closes when time runs out.",
+    "attemptsNote": "You can take this exam {count} times; the best result counts. Each module is timed; it closes when time runs out.",
     "begin": "Begin exam",
     "overview": "{sections, plural, one {# section} other {# sections}}, about {minutes} minutes",
     "sectionModules": "{count} × {minutes} min",
@@ -2455,7 +2599,21 @@
     "late": "late",
     "correct": "Correct",
     "incorrect": "Incorrect",
-    "correctAnswer": "Correct answer"
+    "correctAnswer": "Correct answer",
+    "passage": "Passage",
+    "backLocked": "This exam doesn't allow going back.",
+    "locked": "Locked",
+    "breakEnds": "Break ends in {time}",
+    "resumeNow": "Resume now",
+    "resultsHidden": "Your answers are submitted. Results of this exam are not shown.",
+    "attemptOf": "Attempt {attempt} of {max}",
+    "best": "Best result: {score} of {max}",
+    "retake": "Retake exam ({left} left)",
+    "desmos": "Desmos",
+    "desmosTitle": "Desmos graphing calculator",
+    "desmosCollapse": "Minimize the calculator",
+    "desmosExpand": "Expand the calculator",
+    "desmosClose": "Close the calculator"
   },
   "duo": {
     "lesson": {

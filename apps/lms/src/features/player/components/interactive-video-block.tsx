@@ -1,7 +1,9 @@
 "use client"
 
 import {
+  getLmsPreviewStepCaptionsQuery,
   getLmsPreviewStepVideoQuery,
+  getLmsStepCaptionsQuery,
   getLmsStepVideoQuery,
   getLmsVideoPosition,
   postLmsInteractionAnswer,
@@ -16,14 +18,15 @@ import {
 import { useErrorMessage, useLocale, useT } from "@ihsp/i18n"
 import { Alert, AlertDescription, Badge, Button, Icons } from "@ihsp/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useReportRequired } from "../hooks/required-gate"
 import { refreshProgress } from "../utils/fresh"
+import { CaptionControls, CaptionOverlay, useCues } from "./caption-layer"
 import {
   dueInteraction,
   embedUrl,
   formatTime,
   isRequired,
-  parseVtt,
   pausesAt,
   pickCaptionLang,
   requiredProgress,
@@ -80,6 +83,32 @@ export function InteractiveVideoBlock({
   const answeredRef = useRef(answeredIds)
   answeredRef.current = answeredIds
   const progress = requiredProgress(sorted, answeredIds)
+  // "Next step" / "Finish" stay held while a required question has no answer.
+  const reportRequired = useReportRequired()
+  const unanswered = progress.total - progress.answered
+  useEffect(() => {
+    if (!preview) reportRequired?.(block.id, unanswered)
+  }, [preview, reportRequired, block.id, unanswered])
+  // Uploaded captions over a YouTube / Vimeo embed (a native video shows them through its <track>s).
+  const embedded = block.source !== "upload" && ["youtube", "vimeo"].includes(videoSource(block.url).kind)
+  // Uploaded tracks carry only a file id: the learner endpoint signs their short-lived storage URLs.
+  const signed = useQuery({
+    ...(preview
+      ? getLmsPreviewStepCaptionsQuery(courseId, stepId, block.id)
+      : getLmsStepCaptionsQuery(courseId, stepId, block.id)),
+    enabled: embedded && captions.some((c) => !c.url && c.file_id),
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  })
+  const tracks = [
+    ...captions.filter((c) => c.url),
+    ...(signed.data?.tracks ?? []).filter((s) => !captions.some((c) => c.url && c.lang === s.lang)),
+  ]
+  const [captionsOn, setCaptionsOn] = useState(true)
+  const [time, setTime] = useState(0)
+  const shownTrack = embedded && captionsOn ? (tracks.find((c) => c.lang === lang) ?? tracks[0] ?? null) : null
+  const { cues } = useCues(shownTrack?.url ?? null)
 
   // --- resume: the saved position is read once, seeked to once, and saved again while watching
   const position = useQuery({
@@ -134,11 +163,6 @@ export function InteractiveVideoBlock({
     }
   }, [])
 
-  // --- captions of the YouTube / Vimeo player (a native video shows its <track>s)
-  useEffect(() => {
-    if (ready && lang && captions.some((c) => c.lang === lang)) controller.current?.setCaptionLanguage?.(lang)
-  }, [ready, lang, captions])
-
   function open(item: LearningInteraction) {
     if (pausesAt(item)) {
       controller.current?.pause()
@@ -149,6 +173,7 @@ export function InteractiveVideoBlock({
   }
 
   function onTime(seconds: number) {
+    setTime(seconds)
     const previous = last.current
     if (!preview) {
       const blocker = seekBlocker(sorted, previous, seconds, answeredRef.current, activeRef.current?.id ?? null)
@@ -198,7 +223,17 @@ export function InteractiveVideoBlock({
         onReady={setReady}
         captions={captions}
         lang={lang}
+        overlay={shownTrack ? <CaptionOverlay cues={cues} time={time} /> : null}
       />
+      {embedded && tracks.length > 0 ? (
+        <CaptionControls
+          tracks={tracks}
+          lang={shownTrack?.lang ?? lang}
+          on={captionsOn}
+          onLang={setLang}
+          onToggle={() => setCaptionsOn((on) => !on)}
+        />
+      ) : null}
       {block.caption ? <figcaption className="text-muted-foreground text-sm">{block.caption}</figcaption> : null}
       {progress.total > 0 ? (
         <p
@@ -285,19 +320,7 @@ function TranscriptPanel({
   const track =
     (current.file_id ? captions.find((c) => c.file_id === current.file_id) : undefined) ??
     (!text && !current.file_id ? captions.find((c) => c.lang === current.lang) : undefined)
-  const url = track?.url || null
-  const vtt = useQuery({
-    queryKey: ["lms", "vtt", url] as const,
-    queryFn: async ({ signal }) => {
-      const response = await fetch(url!, { signal, credentials: "omit" })
-      if (!response.ok) throw new Error(String(response.status))
-      return parseVtt(await response.text())
-    },
-    enabled: url !== null,
-    staleTime: Infinity,
-    retry: false,
-  })
-  const cues = vtt.data ?? []
+  const { cues, pending } = useCues(track?.url || null)
   return (
     <details className="bg-card rounded-lg border p-3" data-transcript>
       <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{t("interactive.transcript")}</summary>
@@ -318,7 +341,7 @@ function TranscriptPanel({
           ))}
         </div>
       ) : null}
-      {url !== null && vtt.isPending ? (
+      {pending ? (
         <div className="bg-muted h-16 w-full animate-pulse rounded-md" aria-hidden />
       ) : cues.length > 0 ? (
         <ol className="flex max-h-64 flex-col overflow-y-auto">
@@ -354,6 +377,7 @@ function Player({
   onReady,
   captions,
   lang,
+  overlay,
 }: {
   block: LearningInteractiveVideoBlock
   courseId: string
@@ -365,6 +389,8 @@ function Player({
   onReady: (ready: boolean) => void
   captions: VideoCaption[]
   lang: string | null
+  /** Drawn over a YouTube / Vimeo embed (our uploaded captions). */
+  overlay: ReactNode
 }) {
   const t = useT("player")
   const listener = useRef(onTime)
@@ -437,19 +463,22 @@ function Player({
   }
   if (source && (source.kind === "youtube" || source.kind === "vimeo")) {
     return (
-      <iframe
-        ref={frame}
-        id={`iv-${block.id}`}
-        src={embedUrl(source, typeof window === "undefined" ? "" : window.location.origin)}
-        title={label}
-        allowFullScreen
-        allow="autoplay; fullscreen; picture-in-picture"
-        // Only the YouTube/Vimeo players (embedUrl, pinned by video.test.ts) may get this sandbox: with
-        // allow-same-origin it grants full access to its own origin, so never reuse it for LMS-origin content.
-        sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
-        referrerPolicy="strict-origin-when-cross-origin"
-        className="aspect-video w-full rounded-lg border"
-      />
+      <div className="relative">
+        <iframe
+          ref={frame}
+          id={`iv-${block.id}`}
+          src={embedUrl(source, typeof window === "undefined" ? "" : window.location.origin)}
+          title={label}
+          allowFullScreen
+          allow="autoplay; fullscreen; picture-in-picture"
+          // Only the YouTube/Vimeo players (embedUrl, pinned by video.test.ts) may get this sandbox: with
+          // allow-same-origin it grants full access to its own origin, so never reuse it for LMS-origin content.
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="block aspect-video w-full rounded-lg border"
+        />
+        {overlay}
+      </div>
     )
   }
   return <p className="text-muted-foreground text-sm">{t("videoUnavailable")}</p>

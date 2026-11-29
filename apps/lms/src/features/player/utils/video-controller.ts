@@ -8,8 +8,6 @@ export type VideoController = {
   pause: () => void
   /** Jumps to a time in seconds. */
   seek: (seconds: number) => void
-  /** Shows the captions of a language where the player lets the page choose (YouTube, Vimeo); a native video uses its `<track>`s. */
-  setCaptionLanguage?: (lang: string) => void
   /** Stops listening. */
   destroy: () => void
 }
@@ -77,18 +75,12 @@ export function youtubeController(
   target: Window = window,
   onPause?: PauseListener,
 ): VideoController {
-  let language: string | null = null
   // The command goes to the frame's own YouTube origin only (never "*"); without one, nothing is sent.
   const post = (message: object) => {
     const origin = youtubeOriginOf(frame)
     if (origin) frame.contentWindow?.postMessage(JSON.stringify(message), origin)
   }
   const command = (func: string, args: unknown[] = []) => post({ event: "command", func, args })
-  const applyLanguage = () => {
-    if (!language) return
-    command("loadModule", ["captions"])
-    command("setOption", ["captions", "track", { languageCode: language }])
-  }
   const onMessage = (event: MessageEvent) => {
     if (!YOUTUBE_ORIGINS.has(event.origin) || event.source !== frame.contentWindow) return
     const message = parse(event.data)
@@ -96,10 +88,8 @@ export function youtubeController(
     if (message?.event === "infoDelivery" && typeof info?.currentTime === "number") onTime(info.currentTime)
     if (message?.event === "infoDelivery" && info?.playerState === 2) onPause?.()
   }
-  const onLoad = () => {
-    post({ event: "listening", id: frame.id, channel: "widget" })
-    applyLanguage()
-  }
+  // The page draws the uploaded captions itself (CaptionOverlay); the embed's own captions are never switched on.
+  const onLoad = () => post({ event: "listening", id: frame.id, channel: "widget" })
   target.addEventListener("message", onMessage)
   frame.addEventListener("load", onLoad)
   onLoad()
@@ -107,10 +97,6 @@ export function youtubeController(
     play: () => command("playVideo"),
     pause: () => command("pauseVideo"),
     seek: (seconds) => command("seekTo", [seconds, true]),
-    setCaptionLanguage: (lang) => {
-      language = lang
-      applyLanguage()
-    },
     destroy: () => {
       target.removeEventListener("message", onMessage)
       frame.removeEventListener("load", onLoad)
@@ -125,18 +111,13 @@ export function vimeoController(
   target: Window = window,
   onPause?: PauseListener,
 ): VideoController {
-  let language: string | null = null
   const post = (message: object) => frame.contentWindow?.postMessage(JSON.stringify(message), VIMEO_ORIGIN)
-  const applyLanguage = () => {
-    if (language) post({ method: "enableTextTrack", value: { language, kind: "captions" } })
-  }
   const onMessage = (event: MessageEvent) => {
     if (event.origin !== VIMEO_ORIGIN || event.source !== frame.contentWindow) return
     const message = parse(event.data)
     if (message?.event === "ready") {
       post({ method: "addEventListener", value: "timeupdate" })
       post({ method: "addEventListener", value: "pause" })
-      applyLanguage()
     }
     if (message?.event === "pause") onPause?.()
     const data = message?.data as { seconds?: unknown } | undefined
@@ -147,10 +128,6 @@ export function vimeoController(
     play: () => post({ method: "play" }),
     pause: () => post({ method: "pause" }),
     seek: (seconds) => post({ method: "setCurrentTime", value: seconds }),
-    setCaptionLanguage: (lang) => {
-      language = lang
-      applyLanguage()
-    },
     destroy: () => target.removeEventListener("message", onMessage),
   }
 }

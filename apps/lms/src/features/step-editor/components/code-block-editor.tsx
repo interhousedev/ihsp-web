@@ -35,6 +35,15 @@ import { WebPreview } from "../../player/code/web-preview"
 import { isRunnable, scoreOf } from "../../player/utils/code-runner"
 import { MarkdownEditor } from "./markdown-editor"
 import { TestsEditor } from "./code/tests-editor"
+import {
+  blockLanguages,
+  canHaveLanguages,
+  languageContent,
+  patchLanguage,
+  toggleLanguage,
+  withLanguagesFor,
+  type MultiCodeBlock,
+} from "../utils/code-languages"
 
 const RUNTIMES: CodeRuntime[] = ["javascript", "sql", "python", "c", "cpp", "r", "haskell", "web", "validate"]
 const PILOT: CodeRuntime[] = ["c", "cpp", "haskell"]
@@ -46,15 +55,15 @@ const TEXT_LIMIT = 100_000
 export const supportsIsolated = (runtime: CodeRuntime) => ISOLATED_RUNTIMES.includes(runtime)
 
 /** The block with its runtime switched: grading falls back to browser and the per-runtime fields follow the runtime. */
-function withRuntime(block: CodeBlock, runtime: CodeRuntime): CodeBlock {
-  return {
+function withRuntime(block: MultiCodeBlock, runtime: CodeRuntime): MultiCodeBlock {
+  return withLanguagesFor({
     ...block,
     runtime,
     grading: supportsIsolated(runtime) ? block.grading : "browser",
     validate_format: runtime === "validate" ? (block.validate_format ?? "json") : null,
     json_schema: runtime === "validate" ? block.json_schema : null,
     web_files: runtime === "web" ? (block.web_files ?? EMPTY_FILES) : null,
-  }
+  })
 }
 
 /** The JSON Schema textarea: valid objects are saved, anything else shows why it is not. */
@@ -115,14 +124,24 @@ function SchemaField({
  * A runnable code block: runtime profile, instructions, starter code, the author's solution (never sent to students),
  * tests and limits. "Run solution" checks the solution against every test in the same browser sandbox students use.
  */
-export function CodeBlockEditor({ block, onChange }: { block: CodeBlock; onChange: (block: CodeBlock) => void }) {
+export function CodeBlockEditor({
+  block,
+  onChange,
+}: {
+  block: MultiCodeBlock
+  onChange: (block: MultiCodeBlock) => void
+}) {
   const t = useT("codeRunner")
   const ids = { limit: useId(), memory: useId(), stdin: useId(), graded: useId() }
-  const runner = useCodeRunner(t("frameTitle"), block.runtime)
+  const languages = blockLanguages(block)
+  const [picked, setPicked] = useState<string>(block.runtime)
+  const language = (languages.includes(picked as CodeRuntime) ? picked : block.runtime) as CodeRuntime
+  const current = languageContent(block, language)
+  const runner = useCodeRunner(t("frameTitle"), language)
   const busy = runner.state.phase === "loading" || runner.state.phase === "running"
   const result = runner.state.phase === "done" ? runner.state.result : null
   const hasTests = isRunnable(block.runtime)
-  const checked = block.tests.filter((test) => test.code.trim() || test.expected_stdout.trim())
+  const checked = current.tests.filter((test) => test.code.trim() || test.expected_stdout.trim())
   const score = result
     ? scoreOf(
         result,
@@ -131,6 +150,7 @@ export function CodeBlockEditor({ block, onChange }: { block: CodeBlock; onChang
     : null
 
   const set = (patch: Partial<CodeBlock>) => onChange({ ...block, ...patch })
+  const setCurrent = (patch: Partial<typeof current>) => onChange(patchLanguage(block, language, patch))
   const seconds = Math.round(block.time_limit_ms / 1000)
   const files = block.web_files ?? EMPTY_FILES
   const isolatedOk = supportsIsolated(block.runtime)
@@ -218,6 +238,44 @@ export function CodeBlockEditor({ block, onChange }: { block: CodeBlock; onChang
         </RadioGroup>
         {!isolatedOk ? <FieldDescription>{t("gradingIsolatedUnavailable")}</FieldDescription> : null}
       </Field>
+      {canHaveLanguages(block.runtime) ? (
+        <Field>
+          <FieldLabel id={`${ids.limit}-languages`}>{t("languages")}</FieldLabel>
+          <FieldDescription>{t("languagesHint")}</FieldDescription>
+          <div role="group" aria-labelledby={`${ids.limit}-languages`} className="flex flex-wrap gap-2">
+            {RUNTIMES.filter(canHaveLanguages).map((value) => {
+              const on = languages.includes(value)
+              return (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  variant={on ? "default" : "outline"}
+                  aria-pressed={on}
+                  disabled={value === block.runtime}
+                  onClick={() => onChange(toggleLanguage(block, value))}
+                  className="min-h-11 md:min-h-8"
+                  data-language-toggle={value}
+                >
+                  {t(`runtimeLabels.${value}`)}
+                </Button>
+              )
+            })}
+          </div>
+        </Field>
+      ) : null}
+      {languages.length > 1 ? (
+        <Tabs value={language} onValueChange={(value) => setPicked(String(value))} className="gap-0">
+          <TabsList aria-label={t("languageTabs")}>
+            {languages.map((value) => (
+              <TabsTrigger key={value} value={value} data-language-tab={value}>
+                {t(`runtimeLabels.${value}`)}
+                {value === block.runtime ? ` (${t("languageDefault")})` : ""}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      ) : null}
       <Field>
         <FieldLabel>{t("instructions")}</FieldLabel>
         <MarkdownEditor
@@ -261,9 +319,10 @@ export function CodeBlockEditor({ block, onChange }: { block: CodeBlock; onChang
             <FieldLabel>{t("starter")}</FieldLabel>
             <FieldDescription>{t("starterHint")}</FieldDescription>
             <CodeEditor
-              value={block.starter}
-              onChange={(starter) => set({ starter })}
-              language={block.runtime}
+              key={`starter-${language}`}
+              value={current.starter_code}
+              onChange={(starter_code) => setCurrent({ starter_code })}
+              language={language}
               label={t("starter")}
             />
           </Field>
@@ -301,9 +360,10 @@ export function CodeBlockEditor({ block, onChange }: { block: CodeBlock; onChang
                 <FieldLabel>{t("solution")}</FieldLabel>
                 <FieldDescription>{t("solutionHint")}</FieldDescription>
                 <CodeEditor
-                  value={block.solution}
-                  onChange={(solution) => set({ solution })}
-                  language={block.runtime}
+                  key={`solution-${language}`}
+                  value={current.solution}
+                  onChange={(solution) => setCurrent({ solution })}
+                  language={language}
                   label={t("solution")}
                 />
               </Field>
@@ -327,7 +387,12 @@ export function CodeBlockEditor({ block, onChange }: { block: CodeBlock; onChang
           <Field>
             <FieldLabel>{t("tests")}</FieldLabel>
             <FieldDescription>{t("hiddenHint")}</FieldDescription>
-            <TestsEditor tests={block.tests} runtime={block.runtime} onChange={(tests) => set({ tests })} />
+            <TestsEditor
+              key={language}
+              tests={current.tests}
+              runtime={language}
+              onChange={(tests) => setCurrent({ tests })}
+            />
           </Field>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -336,7 +401,7 @@ export function CodeBlockEditor({ block, onChange }: { block: CodeBlock; onChang
               disabled={busy}
               onClick={() =>
                 void runner.run({
-                  source: block.solution,
+                  source: current.solution,
                   stdin: block.stdin_sample,
                   timeLimitMs: block.time_limit_ms,
                   tests: checked,
@@ -360,7 +425,7 @@ export function CodeBlockEditor({ block, onChange }: { block: CodeBlock; onChang
             </Alert>
           ) : null}
           {runner.state.phase !== "idle" ? (
-            <RunPanel state={runner.state} tests={block.tests} pilot={runner.pilot} />
+            <RunPanel state={runner.state} tests={current.tests} pilot={runner.pilot} />
           ) : null}
           {runner.frame}
         </>

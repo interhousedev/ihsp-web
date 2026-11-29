@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  getLmsBlockVariantsQuery,
   getLmsCourseSettingsQuery,
   getLmsTranslationsQuery,
   lmsTranslationsKey,
@@ -23,6 +24,7 @@ import {
   pendingCount,
   type FieldFilter,
 } from "../utils/translation-fields"
+import { BlockVariantEditor } from "./block-variant-editor"
 
 const FILTERS: FieldFilter[] = ["all", "missing", "stale"]
 /** Polls without any change after which an AI draft counts as finished. */
@@ -32,7 +34,8 @@ const MAX_POLLS = 90
 /**
  * Side-by-side source and translation of every text of a step (or the whole course), in one target language: a stale
  * badge when the source changed after the translation, an AI draft for the missing and stale fields, review and
- * edit-and-save (a human edit counts as reviewed).
+ * edit-and-save (a human edit counts as reviewed). On a step, each block can also be translated as a whole; the fields
+ * of a block with such a variant are hidden (learners see the variant).
  */
 export function TranslationPanel({
   courseId,
@@ -49,6 +52,7 @@ export function TranslationPanel({
   pollMs?: number
 }) {
   const t = useT("translations")
+  const tBlocks = useT("blockVariants")
   const errorMessage = useErrorMessage()
   const queryClient = useQueryClient()
   const key = lmsTranslationsKey(courseId, lang, stepId)
@@ -61,6 +65,7 @@ export function TranslationPanel({
     ...getLmsTranslationsQuery(courseId, lang, stepId),
     refetchInterval: drafting ? pollMs : false,
   })
+  const variants = useQuery({ ...getLmsBlockVariantsQuery(courseId, stepId ?? "", lang), enabled: Boolean(stepId) })
 
   // A new language or step starts with a clean slate.
   useEffect(() => {
@@ -127,7 +132,12 @@ export function TranslationPanel({
     },
   })
 
-  const fields = view.data?.fields ?? []
+  const covered = (variants.data?.blocks ?? [])
+    .filter((item) => item.block !== null)
+    .map((item) => `b:${item.block_id}/`)
+  const fields = (view.data?.fields ?? []).filter(
+    (field) => field.entity_kind !== "step" || !covered.some((prefix) => field.field_path.startsWith(prefix)),
+  )
   const shown = filterFields(fields, filter)
   const error = save.error ?? review.error ?? aiDraft.error ?? (view.isError ? view.error : null)
 
@@ -172,6 +182,25 @@ export function TranslationPanel({
         </Alert>
       ) : null}
       {view.isSuccess && shown.length === 0 ? <p className="text-muted-foreground text-sm">{t("empty")}</p> : null}
+      {stepId && variants.data && variants.data.blocks.length > 0 ? (
+        <section aria-label={tBlocks("title")} className="flex flex-col gap-2" data-testid="block-variants">
+          <h3 className="text-sm font-semibold">{tBlocks("title")}</h3>
+          <ul className="flex flex-col gap-3">
+            {variants.data.blocks.map((item, index) => (
+              <BlockVariantEditor
+                key={item.block_id}
+                courseId={courseId}
+                stepId={stepId}
+                lang={lang}
+                item={item}
+                index={index}
+                canEdit={canEdit}
+              />
+            ))}
+          </ul>
+          <h3 className="text-sm font-semibold">{tBlocks("fieldsHeading")}</h3>
+        </section>
+      ) : null}
       <ul className="flex flex-col gap-3">
         {shown.map((field) => {
           const id = fieldKey(field)

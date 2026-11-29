@@ -21,6 +21,7 @@ import {
   IconStrikethrough,
   IconTable,
   IconUnderline,
+  IconWorld,
   Input,
   cn,
 } from "@ihsp/ui"
@@ -38,6 +39,9 @@ import { RICH_HTML_CLASSES } from "@ihsp/features-core/rich-text"
 import { EditorToolbar } from "./editor-toolbar"
 import { ImageUploadButton } from "./image-upload-button"
 import { ToolbarButton } from "./toolbar-button"
+import { useApprovedOrigins } from "../../player/hooks/use-frame-gate"
+import { isScratchEditorUrl, turbowarpPlayerUrl } from "../../player/utils/embed-providers"
+import { EmbedFrame, embedSrcFrom } from "../utils/embed-frame"
 
 /** Links may point to the web (http, https) or to an e-mail address; nothing else (no javascript:, data:). */
 export function isAllowedLink(url: string): boolean {
@@ -105,6 +109,9 @@ export function RichTextEditor({
   const [linkUrl, setLinkUrl] = useState("")
   const [linkError, setLinkError] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [embedOpen, setEmbedOpen] = useState(false)
+  const [embedInput, setEmbedInput] = useState("")
+  const approved = useApprovedOrigins()
   // The last HTML the editor emitted; any other value came from outside and is loaded.
   const lastEmitted = useRef(value)
 
@@ -117,6 +124,7 @@ export function RichTextEditor({
       TableRow,
       TableHeader,
       TableCell,
+      EmbedFrame,
       Placeholder.configure({ placeholder: t("placeholder") }),
     ],
     content: value,
@@ -184,6 +192,21 @@ export function RichTextEditor({
       return
     }
     setLinkOpen(false)
+  }
+
+  const embedSrc = embedSrcFrom(embedInput)
+  const embedOrigin = embedSrc ? new URL(embedSrc).origin : null
+  const embedScratchEditor = embedSrc !== null && isScratchEditorUrl(embedSrc)
+  const embedPlayer = embedScratchEditor ? turbowarpPlayerUrl(embedSrc) : null
+  const embedNotApproved = embedOrigin !== null && !embedScratchEditor && !approved.has(embedOrigin)
+
+  function applyEmbed() {
+    if (!embedSrc) return
+    chain()
+      ?.insertContent({ type: EmbedFrame.name, attrs: { src: embedSrc } })
+      .run()
+    setEmbedOpen(false)
+    setEmbedInput("")
   }
 
   return (
@@ -297,6 +320,16 @@ export function RichTextEditor({
           onPress={() => chain()?.setHorizontalRule().run()}
         />
         <ToolbarButton
+          label={t("embed")}
+          icon={IconWorld}
+          pressed={embedOpen}
+          disabled={off}
+          onPress={() => {
+            setLinkOpen(false)
+            setEmbedOpen((open) => !open)
+          }}
+        />
+        <ToolbarButton
           label={t("undo")}
           icon={IconArrowBackUp}
           disabled={off || !state?.canUndo}
@@ -343,6 +376,78 @@ export function RichTextEditor({
             <p role="alert" className="text-destructive w-full text-xs">
               {t("linkInvalid")}
             </p>
+          ) : null}
+        </div>
+      ) : null}
+      {embedOpen ? (
+        <div className="flex flex-col gap-2 rounded-md border p-2" data-embed-panel>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              value={embedInput}
+              aria-label={t("embedUrl")}
+              placeholder={t("embedUrl")}
+              aria-invalid={embedInput.trim() !== "" && !embedSrc}
+              className="min-h-11 min-w-0 flex-1 md:min-h-8"
+              onChange={(event) => setEmbedInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return
+                event.preventDefault()
+                applyEmbed()
+              }}
+            />
+            <Button type="button" size="sm" className="min-h-11 md:min-h-8" disabled={!embedSrc} onClick={applyEmbed}>
+              {t("embedApply")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="min-h-11 md:min-h-8"
+              onClick={() => setEmbedOpen(false)}
+            >
+              {t("embedCancel")}
+            </Button>
+          </div>
+          {embedInput.trim() !== "" && !embedSrc ? (
+            <p role="alert" className="text-destructive text-xs">
+              {t("embedInvalid")}
+            </p>
+          ) : null}
+          {embedNotApproved ? (
+            <p role="status" className="text-muted-foreground text-xs" data-embed-not-approved>
+              {t("embedNotApproved", { origin: embedOrigin ?? "" })}
+            </p>
+          ) : null}
+          {embedScratchEditor && embedSrc ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <p role="status" className="text-muted-foreground text-xs">
+                {t("embedScratchEditor")}
+              </p>
+              {embedPlayer ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="min-h-11 md:min-h-8"
+                  onClick={() => setEmbedInput(embedPlayer)}
+                >
+                  {t("embedUseTurbowarp")}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+          {embedSrc && !embedScratchEditor ? (
+            <div className="aspect-video w-full overflow-hidden rounded-md border" data-embed-panel-preview>
+              <iframe
+                key={embedSrc}
+                src={embedSrc}
+                title={embedSrc}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                className="block size-full border-0"
+              />
+            </div>
           ) : null}
         </div>
       ) : null}

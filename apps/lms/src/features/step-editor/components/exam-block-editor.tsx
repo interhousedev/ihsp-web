@@ -11,13 +11,17 @@ import {
   EXAM_QUESTION_TYPES,
   applyPreset,
   newExamModule,
+  examSettings,
   newExamSection,
 } from "./exam/presets"
+import { ExamSettingsPanel } from "./exam/settings-panel"
+import { TemplateParamsPanel } from "./exam/template-params-panel"
 import { MarkdownEditor } from "./markdown-editor"
 import { QuestionEditor } from "./question-editor"
+import { RichTextEditor } from "./rich-text-editor"
 
 const KINDS: readonly ExamKind[] = ["sat", "ap", "custom"]
-const CALCULATORS: readonly ExamCalculator[] = ["none", "scientific", "graphing"]
+const CALCULATORS: readonly ExamCalculator[] = ["none", "scientific", "graphing", "desmos"]
 
 /** The exam builder: preset, sections of timed modules, directions, reference sheet, calculator. */
 export function ExamBlockEditor({
@@ -54,7 +58,15 @@ export function ExamBlockEditor({
             value={block.kind}
             onValueChange={(value) => {
               const kind = KINDS.find((item) => item === value)
-              if (kind) onChange(applyPreset(block, kind))
+              if (kind)
+                onChange(
+                  applyPreset(block, kind, {
+                    section: (number) => t("sectionDefault", { number }),
+                    module: (number) => t("moduleDefault", { number }),
+                    moduleHarder: t("moduleHarder"),
+                    moduleEasier: t("moduleEasier"),
+                  }),
+                )
             }}
             className="w-full"
             options={KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) }))}
@@ -75,6 +87,16 @@ export function ExamBlockEditor({
         </Field>
       </div>
       <p className="text-muted-foreground text-xs">{t("presetHint")}</p>
+      <TemplateParamsPanel
+        kind={block.kind}
+        value={block.template_params ?? {}}
+        onChange={(template_params) => onChange({ ...block, template_params })}
+      />
+      <ExamSettingsPanel
+        kind={block.kind}
+        value={examSettings(block)}
+        onChange={(settings) => onChange({ ...block, ...settings })}
+      />
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex items-center gap-2 text-sm">
@@ -150,27 +172,32 @@ export function ExamBlockEditor({
           />
         ))}
       </ol>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={block.sections.length >= EXAM_MAX_SECTIONS}
-        onClick={() =>
-          onChange({
-            ...block,
-            sections: [
-              ...block.sections,
-              newExamSection(t("sectionDefault", { number: block.sections.length + 1 }), [
-                newExamModule("Module 1", 30),
-              ]),
-            ],
-          })
-        }
-        className="w-fit min-h-11 md:min-h-7"
-      >
-        <Icons.add aria-hidden />
-        {t("addSection")}
-      </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={block.sections.length >= EXAM_MAX_SECTIONS}
+          onClick={() =>
+            onChange({
+              ...block,
+              sections: [
+                ...block.sections,
+                newExamSection(t("sectionDefault", { number: block.sections.length + 1 }), [
+                  newExamModule(t("moduleDefault", { number: 1 }), 30),
+                ]),
+              ],
+            })
+          }
+          className="w-fit min-h-11 md:min-h-7"
+        >
+          <Icons.add aria-hidden />
+          {t("addSection")}
+        </Button>
+        <span className="text-muted-foreground text-xs" data-exam-cap="sections">
+          {t("sectionsCap", { count: block.sections.length, max: EXAM_MAX_SECTIONS })}
+        </span>
+      </div>
     </div>
   )
 }
@@ -235,22 +262,30 @@ function SectionEditor({
           />
         ))}
       </ol>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={section.modules.length >= EXAM_MAX_MODULES}
-        onClick={() =>
-          onChange({
-            ...section,
-            modules: [...section.modules, newExamModule(`Module ${section.modules.length + 1}`, 30)],
-          })
-        }
-        className="w-fit min-h-11 md:min-h-7"
-      >
-        <Icons.add aria-hidden />
-        {t("addModule")}
-      </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={section.modules.length >= EXAM_MAX_MODULES}
+          onClick={() =>
+            onChange({
+              ...section,
+              modules: [
+                ...section.modules,
+                newExamModule(t("moduleDefault", { number: section.modules.length + 1 }), 30),
+              ],
+            })
+          }
+          className="w-fit min-h-11 md:min-h-7"
+        >
+          <Icons.add aria-hidden />
+          {t("addModule")}
+        </Button>
+        <span className="text-muted-foreground text-xs" data-exam-cap="modules">
+          {t("modulesCap", { count: section.modules.length, max: EXAM_MAX_MODULES })}
+        </span>
+      </div>
     </li>
   )
 }
@@ -331,6 +366,21 @@ function ModuleEditor({
                 total={module.questions.length}
                 keyOf={(id) => id}
                 types={EXAM_QUESTION_TYPES}
+                passage={
+                  <div className="flex flex-col gap-1" data-exam-passage-editor>
+                    <span className="text-sm font-medium">{t("passage")}</span>
+                    <RichTextEditor
+                      value={question.passage ?? ""}
+                      onChange={(passage) =>
+                        onChange({
+                          ...module,
+                          questions: module.questions.map((q) => (q.id === question.id ? { ...q, passage } : q)),
+                        })
+                      }
+                      label={t("passageLabel", { number: qi + 1 })}
+                    />
+                  </div>
+                }
                 onChange={(next) =>
                   onChange({ ...module, questions: module.questions.map((q) => (q.id === question.id ? next : q)) })
                 }

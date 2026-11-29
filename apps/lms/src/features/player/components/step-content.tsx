@@ -5,7 +5,9 @@ import { useSession } from "@ihsp/auth"
 import { useT } from "@ihsp/i18n"
 import { RichHtml } from "@ihsp/features-core/rich-text"
 import { useEffect, useRef } from "react"
+import { guestBlockMode } from "../../shared/guest/guest-progress"
 import { SignInButton } from "../../shell/components/sign-in-button"
+import { useFrameGate } from "../hooks/use-frame-gate"
 import { FlashcardsBlock } from "./flashcards-block"
 import { CodeBlock } from "./code-block"
 import { ExamBlock } from "./exam-block"
@@ -29,6 +31,7 @@ export function StepContent({
   slug,
   preview,
   focusKey,
+  guestStep = null,
 }: {
   block: Block
   courseId: string
@@ -37,20 +40,18 @@ export function StepContent({
   preview: boolean
   /** Changes with the open step; the region takes focus on every change but the first. */
   focusKey: string
+  /** The step of a guest (nobody signed in): tests and server-graded code run against the public endpoints. */
+  guestStep?: StepView | null
 }) {
   const region = useRef<HTMLDivElement>(null)
   const t = useT("guest")
+  const tGuest = useT("guestPlay")
   const guest = useSession().status === "anonymous"
-  // Tests, flash cards, H5P, interactive and uploaded videos belong to a signed-in learner; the rest reads for everyone.
-  const needsSignIn =
-    guest &&
-    (block.type === "test" ||
-      block.type === "flashcards" ||
-      block.type === "h5p" ||
-      block.type === "interactive_video" ||
-      block.type === "ai_review" ||
-      (block.type === "video" && Boolean(block.file_id)))
+  // A guest reads, takes tests and sends server-graded code; blocks that keep a learner's record need an account.
+  const needsSignIn = guest && guestBlockMode(block) === "signIn"
   const shown = useRef(focusKey)
+  // Authors previewing a draft also see why a page is only linked.
+  const frameGate = useFrameGate(preview)
 
   useEffect(() => {
     if (shown.current === focusKey) return
@@ -61,14 +62,16 @@ export function StepContent({
   return (
     <div ref={region} tabIndex={-1} className="px-4 py-5 outline-none md:px-6" data-block-type={block.type}>
       {needsSignIn ? (
-        <div className="flex flex-col items-start gap-3 rounded-lg border p-4">
+        <div className="flex flex-col items-start gap-3 rounded-lg border p-4" data-guest-sign-in={block.type}>
           <p className="text-sm">
-            {t(block.type === "test" ? "testCta" : block.type === "flashcards" ? "cardsCta" : "mediaCta")}
+            {block.type === "ai_review" || block.type === "exam"
+              ? tGuest("signInToSubmit")
+              : t(block.type === "flashcards" ? "cardsCta" : "mediaCta")}
           </p>
           <SignInButton />
         </div>
       ) : block.type === "text" ? (
-        <RichHtml key={block.id} html={block.html} className="text-base" />
+        <RichHtml key={block.id} html={block.html} className="text-base" frameGate={frameGate} />
       ) : block.type === "video" ? (
         <VideoBlock
           key={block.id}
@@ -110,6 +113,7 @@ export function StepContent({
           stepId={stepId}
           mode={preview ? "preview" : "learn"}
           slug={slug}
+          guestStep={guest ? guestStep : null}
         />
       ) : block.type === "html" ? (
         <HtmlBlock
@@ -123,7 +127,15 @@ export function StepContent({
       ) : block.type === "ai_review" ? (
         <AiReviewBlock key={block.id} block={block} courseId={courseId} stepId={stepId} preview={preview} slug={slug} />
       ) : block.type === "test" ? (
-        <TestBlock key={block.id} courseId={courseId} stepId={stepId} block={block} preview={preview} slug={slug} />
+        <TestBlock
+          key={block.id}
+          courseId={courseId}
+          stepId={stepId}
+          block={block}
+          preview={preview}
+          slug={slug}
+          guestStep={guest ? guestStep : null}
+        />
       ) : (
         <FlashcardsBlock key={block.id} stepId={stepId} block={block} readOnly={preview} />
       )}

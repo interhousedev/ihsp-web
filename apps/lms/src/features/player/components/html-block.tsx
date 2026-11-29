@@ -6,7 +6,14 @@ import { Button } from "@ihsp/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import { refreshProgress } from "../utils/fresh"
-import { embedSandbox, openLabelKey } from "../utils/embed-providers"
+import { useApprovedOrigins } from "../hooks/use-frame-gate"
+import {
+  BUILTIN_ORIGINS,
+  embedSandbox,
+  isScratchEditorUrl,
+  openLabelKey,
+  turbowarpEditorUrl,
+} from "../utils/embed-providers"
 import { HTML_WIDGET_SANDBOX, clampWidgetHeight, htmlWidgetUrl, parseWidgetMessage } from "../utils/html-widget"
 
 /**
@@ -77,12 +84,50 @@ export function HtmlBlock({
     else void wrapper.current?.requestFullscreen().catch(() => undefined)
   }
 
+  const approved = useApprovedOrigins()
+
   const embed = block.source === "embed"
   if (embed ? !block.embed_url : !block.package_id || launch.isError) {
     return <p className="text-muted-foreground text-sm">{t("html.unavailable")}</p>
   }
   const title = block.title || t("html.title")
   const openUrl = embed ? block.open_url || block.embed_url : launch.data ? htmlWidgetUrl(launch.data.entry_url) : ""
+  // Scratch refuses to show its editor in a frame; a custom origin plays only while it is on the approved list.
+  const scratchEditor = embed && isScratchEditorUrl(block.embed_url)
+  const linkOnly =
+    embed && (scratchEditor || (!BUILTIN_ORIGINS.has(block.frame_origin) && !approved.has(block.frame_origin)))
+  if (linkOnly) {
+    return (
+      <figure className="flex flex-col gap-1 rounded-lg border p-3" data-html-widget={block.id} data-embed-link="">
+        <figcaption className="text-sm font-medium">{block.title || t("embed.external")}</figcaption>
+        <a
+          href={openUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-open-url
+          className="text-primary inline-flex min-h-11 items-center self-start text-sm break-all underline-offset-4 hover:underline md:min-h-8"
+        >
+          {t(`html.${openLabelKey(block.frame_origin)}`)}
+        </a>
+        {scratchEditor ? (
+          <a
+            href={turbowarpEditorUrl(block.embed_url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-open-turbowarp
+            className="text-primary inline-flex min-h-11 items-center self-start text-sm underline-offset-4 hover:underline md:min-h-8"
+          >
+            {t("embed.openTurbowarp")}
+          </a>
+        ) : null}
+        {mode === "preview" ? (
+          <p className="text-muted-foreground text-xs" data-embed-note>
+            {scratchEditor ? t("embed.scratchEditor") : t("embed.notApproved", { origin: block.frame_origin })}
+          </p>
+        ) : null}
+      </figure>
+    )
+  }
   return (
     <figure className="flex flex-col gap-2" data-html-widget={block.id}>
       {block.title || block.allow_fullscreen ? (

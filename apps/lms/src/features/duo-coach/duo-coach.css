@@ -17,6 +17,13 @@
 [data-skin="playful"] .dc-lesson .pl-footer-inner {
   max-width: 1080px;
 }
+/* The block pills of the open lesson under the top bar (the bar itself shows the lessons of the course). */
+[data-skin="playful"] .dc-pills-row {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1080px;
+  padding: 0 1rem;
+}
 [data-skin="playful"] .dc-card {
   border: 2px solid var(--pl-tile-edge);
   border-radius: 20px;

@@ -11,7 +11,8 @@ import {
 import { useT } from "@ihsp/i18n"
 import { Button, Markdown, Skeleton } from "@ihsp/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { formatClock } from "../utils/exam-math"
 import { refreshProgress } from "../utils/fresh"
 import { ExamModuleRunner } from "./exam/exam-module"
 
@@ -46,11 +47,11 @@ export function ExamBlock({
       .reduce((sum, m) => sum + m.time_limit_sec, 0) / 60,
   )
 
-  const start = async () => {
+  const start = async (retake = false) => {
     setStarting(true)
     setError(false)
     try {
-      put(await postLmsExamStart(stepId, block.id))
+      put(await postLmsExamStart(stepId, block.id, retake ? { retake: true } : undefined))
     } catch {
       setError(true)
     } finally {
@@ -83,7 +84,33 @@ export function ExamBlock({
       />
     )
   }
-  if (session.status === "finished" && session.result) return card(<Results result={session.result} />)
+  if (session.status === "finished") {
+    const maxAttempts = block.max_attempts ?? 1
+    const left = session.attempts_left ?? 0
+    return card(
+      <>
+        {session.result ? (
+          <Results result={session.result} review={(block.results ?? "full") === "full"} />
+        ) : (
+          <p data-exam-results-hidden>{t("resultsHidden")}</p>
+        )}
+        {maxAttempts > 1 ? (
+          <div className="text-muted-foreground flex flex-col gap-1 text-sm">
+            <span>{t("attemptOf", { attempt: session.attempt ?? 1, max: maxAttempts })}</span>
+            {session.result && block.result ? (
+              <span>{t("best", { score: block.result.score, max: block.result.max_score })}</span>
+            ) : null}
+          </div>
+        ) : null}
+        {mode === "learn" && left > 0 ? (
+          <Button disabled={starting} onClick={() => void start(true)} className="min-h-11 w-fit">
+            {t("retake", { left })}
+          </Button>
+        ) : null}
+        {error ? <p role="alert">{t("startFailed")}</p> : null}
+      </>,
+    )
+  }
 
   if (session.status === "between" && session.next) {
     const next = session.next
@@ -92,8 +119,15 @@ export function ExamBlock({
         <div className="flex flex-col items-center gap-3 py-6 text-center">
           <h4 className="text-2xl font-semibold">{t("breakTitle")}</h4>
           <p className="text-muted-foreground max-w-md">{t("breakBody", { section: next.section_title })}</p>
+          {(block.break_sec ?? 0) > 0 ? (
+            <BreakCountdown
+              storageKey={`ihsp-exam-break:${stepId}:${block.id}:${session.attempt ?? 1}:${session.modules_done}`}
+              seconds={block.break_sec ?? 0}
+              onEnd={() => void start()}
+            />
+          ) : null}
           <Button size="lg" disabled={starting} onClick={() => void start()} className="min-h-11">
-            {t("resume")}
+            {t((block.break_sec ?? 0) > 0 ? "resumeNow" : "resume")}
           </Button>
           {error ? <p role="alert">{t("startFailed")}</p> : null}
         </div>
@@ -113,7 +147,13 @@ export function ExamBlock({
     <>
       <Overview block={block} minutes={totalMinutes} />
       {block.directions ? <Markdown>{block.directions}</Markdown> : null}
-      <p className="text-muted-foreground text-sm">{t(mode === "preview" ? "previewNote" : "onceNote")}</p>
+      <p className="text-muted-foreground text-sm">
+        {mode === "preview"
+          ? t("previewNote")
+          : (block.max_attempts ?? 1) > 1
+            ? t("attemptsNote", { count: block.max_attempts ?? 1 })
+            : t("onceNote")}
+      </p>
       <Button disabled={starting} onClick={() => void start()} className="min-h-11 w-fit">
         {t("begin")}
       </Button>
@@ -144,7 +184,35 @@ function Overview({ block, minutes }: { block: LearningExamBlock; minutes: numbe
   )
 }
 
-function Results({ result }: { result: ExamResult }) {
+/** The break timer; its end is kept per sitting so a reload does not restart it. Ends by starting the next module. */
+function BreakCountdown({ storageKey, seconds, onEnd }: { storageKey: string; seconds: number; onEnd: () => void }) {
+  const t = useT("examPlayer")
+  const [end] = useState(() => {
+    const saved = Number(sessionStorage.getItem(storageKey))
+    if (saved > 0) return saved
+    const value = Date.now() + seconds * 1000
+    sessionStorage.setItem(storageKey, String(value))
+    return value
+  })
+  const [now, setNow] = useState(() => Date.now())
+  const left = Math.max(0, Math.ceil((end - now) / 1000))
+  useEffect(() => {
+    if (left <= 0) {
+      onEnd()
+      return
+    }
+    const id = setTimeout(() => setNow(Date.now()), 1000)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fire onEnd once, when the timer runs out
+  }, [left <= 0, now])
+  return (
+    <p role="timer" aria-live="off" className="text-3xl font-semibold tabular-nums" data-exam-break>
+      {t("breakEnds", { time: formatClock(left) })}
+    </p>
+  )
+}
+
+function Results({ result, review }: { result: ExamResult; review: boolean }) {
   const t = useT("examPlayer")
   return (
     <div className="flex flex-col gap-4">
@@ -161,15 +229,21 @@ function Results({ result }: { result: ExamResult }) {
         {result.sections.map((section) => (
           <li key={section.section_id} className="flex flex-col rounded border p-3">
             <span className="font-medium">{section.title}</span>
-            <strong className="text-2xl">{section.scaled_score ?? "—"}</strong>
-            <span className="text-muted-foreground text-xs">
-              {t("raw", { score: section.score, max: section.max_score })}
-            </span>
+            {section.scaled_score !== null ? (
+              <>
+                <strong className="text-2xl">{section.scaled_score}</strong>
+                <span className="text-muted-foreground text-xs">
+                  {t("raw", { score: section.score, max: section.max_score })}
+                </span>
+              </>
+            ) : (
+              <strong className="text-2xl">{`${section.score} / ${section.max_score}`}</strong>
+            )}
           </li>
         ))}
       </ul>
-      <h4 className="font-semibold">{t("review")}</h4>
-      {result.modules.map((module) => (
+      {review ? <h4 className="font-semibold">{t("review")}</h4> : null}
+      {(review ? result.modules : []).map((module) => (
         <details key={module.module_id} className="rounded border p-3">
           <summary className="cursor-pointer font-medium">
             {module.section_title} · {t("module", { number: module.module_no })} — {module.score} / {module.max_score}

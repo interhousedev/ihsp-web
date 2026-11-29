@@ -3,7 +3,7 @@
 import { NotebookWorkspace, useOpenCourseNotebook } from "@ihsp/features-core"
 import type { CourseLanding, CoursePage as CoursePageData } from "@ihsp/api"
 import { useSession } from "@ihsp/auth"
-import { useFormatters, useT } from "@ihsp/i18n"
+import { useFormatters, useLocale, useT } from "@ihsp/i18n"
 import {
   Alert,
   AlertDescription,
@@ -19,6 +19,7 @@ import { useQuery } from "@tanstack/react-query"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 import { useEffect, useRef } from "react"
 import { LandingAbout, LandingAuthors, LandingEnrolBox, LandingSyllabus } from "../../landing/components/landing-page"
+import { LandingRewards } from "../../landing/components/landing-rewards"
 import { reads } from "../../shared/hooks/use-guest"
 import { LinkButton } from "../../shared/components/link-button"
 import { OutlineBadge } from "../../shared/components/outline-badge"
@@ -192,7 +193,10 @@ function CourseBody({
       </h1>
       <TabsContent value="about" className="flex flex-col gap-6 pt-4">
         {landing ? (
-          <LandingAbout landing={landing} />
+          <>
+            <LandingAbout landing={landing} />
+            <LandingRewards landing={landing} />
+          </>
         ) : (
           <p className="text-sm leading-relaxed break-words whitespace-pre-line">{course?.description}</p>
         )}
@@ -240,7 +244,7 @@ export function CoursePage({ slug, preview = false }: { slug: string; preview?: 
   const tLanding = useT("courseLanding")
   const [tab] = useQueryState("tab", tabParser)
   const guest = useSession().status === "anonymous"
-  const landing = useQuery(reads.landing(guest, slug, preview))
+  const landing = useQuery(reads.landing(guest, slug, preview, useLocale()))
   const page = useQuery({ ...reads.course(guest, slug), enabled: !preview })
   const course = preview ? undefined : page.data
   const info = landing.data

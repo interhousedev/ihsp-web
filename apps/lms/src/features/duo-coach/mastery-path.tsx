@@ -12,6 +12,7 @@ import { BadgeMedal } from "../badges/components/badge-medal"
 import type { PathNode, StepKind } from "./use-duo-course"
 import "../skin/playful-lesson.css"
 import "./duo-coach.css"
+import { CourseAboutButton } from "../landing/components/landing-rewards"
 
 export const KIND_ICON: Record<StepKind, (props: React.SVGProps<SVGSVGElement>) => React.ReactNode> = {
   text: Icons.page,
@@ -122,7 +123,10 @@ export function MasteryPath() {
             <path d={geo.d} className="dc-line-fill" clipPath={`url(#${clipId})`} />
           </svg>
         ) : null}
-        <h1 className="mb-4 text-2xl font-extrabold">{path.title}</h1>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <h1 className="min-w-0 text-2xl font-extrabold break-words">{path.title}</h1>
+          {loaded ? <CourseAboutButton courseId={loaded.id} /> : null}
+        </div>
         {level ? (
           <p className="mb-3 text-sm font-semibold" style={{ color: "var(--pl-muted-fg)" }} data-testid="my-level">
             {t("path.level", { level: level.level, into: level.xp_into_level, next: level.xp_for_next })}
