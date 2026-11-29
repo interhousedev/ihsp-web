@@ -43,6 +43,7 @@ export function useNav(): { groups: NavGroup[] } {
             { title: t("lmsLevels"), url: "/lms-levels/", icon: "trendingUp" },
             { title: t("activities"), url: "/activities/", icon: "trophy" },
             { title: t("lmsBadges"), url: "/lms-badges/", icon: "award" },
+            { title: t("lmsRuntimes"), url: "/lms-runtimes/", icon: "server" },
           ],
         },
         {

@@ -53,7 +53,8 @@
     "aiHarness": "AI harness",
     "lmsLevels": "Уровни и звания",
     "lmsBadges": "Бейджи",
-    "activities": "Активности"
+    "activities": "Активности",
+    "lmsRuntimes": "Runtimes"
   },
   "shared": {
     "lessonList": "Lessons by date",
@@ -3220,7 +3221,10 @@
     "media": {
       "description": "Reported and hidden club photos and videos, upload blocks and per-club storage limits.",
       "queue": "Moderation queue",
-      "state": { "reported": "Reported", "hidden": "Hidden" },
+      "state": {
+        "reported": "Reported",
+        "hidden": "Hidden"
+      },
       "club": "Club",
       "allClubs": "All clubs",
       "pickClub": "Choose a club",
@@ -3245,7 +3249,11 @@
       "noBlocks": "No one is blocked.",
       "limits": "Club limits",
       "usage": "Used {used} of {quota} MB · files: {n}",
-      "field": { "photo": "Max photo size, MB", "video": "Max video size, MB", "quota": "Club storage, MB" },
+      "field": {
+        "photo": "Max photo size, MB",
+        "video": "Max video size, MB",
+        "quota": "Club storage, MB"
+      },
       "defaultMb": "Default: {n}",
       "limitsHint": "Leave a field empty to use the platform default.",
       "save": "Save",
@@ -3447,6 +3455,35 @@
       "createOwner": "Owner",
       "createSubmit": "Create",
       "created": "Club “{name}” created."
+    }
+  },
+  "lmsRuntimes": {
+    "title": "Runtimes",
+    "description": "Browser runtimes (Pyodide, WebR, clang wasm) are downloaded from a URL into our storage and served to learners from the same origin. Save a new version to download it automatically; activate an older one to roll back.",
+    "suggested": "Suggested sources",
+    "useSuggested": "Use {runtime} {version}",
+    "form": {
+      "runtime": "Runtime",
+      "version": "Version",
+      "sourceUrl": "Source URL",
+      "entry": "Entry file",
+      "entryHint": "The file the loader starts with, relative to the archive root.",
+      "submit": "Download and save"
+    },
+    "saved": "Saved. Downloading started.",
+    "retried": "Download restarted.",
+    "activated": "Version activated.",
+    "empty": "No runtime versions yet.",
+    "active": "Active",
+    "retry": "Retry",
+    "activate": "Activate",
+    "progress": "Downloading: {percent}%",
+    "meta": "{size} · {files} files · sha256 {sha}",
+    "status": {
+      "pending": "Pending",
+      "downloading": "Downloading",
+      "ready": "Ready",
+      "failed": "Failed"
     }
   }
 }
