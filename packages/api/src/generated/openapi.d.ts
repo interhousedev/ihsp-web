@@ -4392,6 +4392,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/lms/runtimes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Runtime Assets
+         * @description Every runtime version with status and progress, plus suggestions.
+         */
+        get: operations["list_runtime_assets_v1_admin_lms_runtimes_get"];
+        /**
+         * Upsert Runtime Asset
+         * @description Save a runtime version; downloading starts in the background.
+         */
+        put: operations["upsert_runtime_asset_v1_admin_lms_runtimes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/lms/runtimes/{asset_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate Runtime Asset
+         * @description Switch the runtime to a ready version (rollback).
+         */
+        post: operations["activate_runtime_asset_v1_admin_lms_runtimes__asset_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/lms/runtimes/{asset_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Runtime Asset
+         * @description Download a version again.
+         */
+        post: operations["retry_runtime_asset_v1_admin_lms_runtimes__asset_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/login-cues": {
         parameters: {
             query?: never;
@@ -16375,26 +16439,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/lms/coach/sessions/{session_id}/explain-mistake": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Coach Explain Mistake
-         * @description Explain what is wrong in an answer without giving the solution.
-         */
-        post: operations["lms_coach_explain_mistake"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/lms/coach/sessions/{session_id}/hint": {
         parameters: {
             query?: never;
@@ -17270,7 +17314,7 @@ export interface paths {
         };
         /**
          * Get Step
-         * @description Return the live step without correct answers, with the caller's state.
+         * @description Return the live step in `lang` (source fallback), with the caller's state.
          */
         get: operations["get_step_v1_lms_courses__course_id__steps__step_id__get"];
         put?: never;
@@ -17525,6 +17569,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lms/courses/{course_id}/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Translations
+         * @description Return every source field with its translation and state.
+         */
+        get: operations["get_translations_v1_lms_courses__course_id__translations_get"];
+        /**
+         * Save Translations
+         * @description Store the translations; return the touched fields.
+         */
+        put: operations["save_translations_v1_lms_courses__course_id__translations_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/courses/{course_id}/translations/ai-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Translations
+         * @description Queue an AI draft; a repeat within 5 minutes returns the same job.
+         */
+        post: operations["draft_translations_v1_lms_courses__course_id__translations_ai_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/courses/{course_id}/translations/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Translations
+         * @description Mark the drafts reviewed; return the touched fields.
+         */
+        post: operations["review_translations_v1_lms_courses__course_id__translations_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lms/courses/{course_id}/versions": {
         parameters: {
             query?: never;
@@ -17594,7 +17702,7 @@ export interface paths {
         };
         /**
          * Get Course
-         * @description Show the course: description, staff, outline and the caller's progress.
+         * @description Show the course in `lang`: description, staff, outline and my progress.
          */
         get: operations["get_course_v1_lms_courses__slug__get"];
         put?: never;
@@ -17614,7 +17722,7 @@ export interface paths {
         };
         /**
          * Get Course Landing
-         * @description Describe the course; `?preview=1` shows drafts to people who can edit.
+         * @description Describe the course in `lang`; `?preview=1` shows drafts to editors.
          */
         get: operations["get_course_landing_v1_lms_courses__slug__landing_get"];
         put?: never;
@@ -17805,6 +17913,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Code Draft
+         * @description Return my draft of a code block (empty fields when none is saved).
+         */
+        get: operations["get_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_get"];
+        /**
+         * Put Code Draft
+         * @description Replace my draft of a code block.
+         */
+        put: operations["put_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grade Code
+         * @description Grade my submission against the block's tests on the server and keep the score.
+         *
+         *     Hidden tests report only whether they passed and an error category.
+         */
+        post: operations["grade_code_v1_lms_learning_steps__step_id__blocks__block_id__grade_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Video Position
+         * @description Return where I stopped in an interactive video.
+         */
+        get: operations["get_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_get"];
+        /**
+         * Save Video Position
+         * @description Remember where I stopped in an interactive video.
+         */
+        put: operations["save_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lms/me/level": {
         parameters: {
             query?: never;
@@ -17934,7 +18112,7 @@ export interface paths {
         };
         /**
          * Get Public Step
-         * @description Return a lesson of a public course without answers or personal state.
+         * @description Return a public lesson in `lang`, without answers or personal state.
          */
         get: operations["get_public_step_v1_lms_public_courses__course_id__steps__step_id__get"];
         put?: never;
@@ -17954,7 +18132,7 @@ export interface paths {
         };
         /**
          * Get Public Course
-         * @description Show a public course: description, staff names and outline, no progress.
+         * @description Show a public course in `lang`: description, staff names and outline.
          */
         get: operations["get_public_course_v1_lms_public_courses__slug__get"];
         put?: never;
@@ -17974,9 +18152,49 @@ export interface paths {
         };
         /**
          * Get Public Course Landing
-         * @description Describe a public course (what it teaches, authors, syllabus).
+         * @description Describe a public course in `lang` (what it teaches, authors, syllabus).
          */
         get: operations["get_public_course_landing_v1_lms_public_courses__slug__landing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/runtimes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Active Runtimes
+         * @description The active version of every runtime that has one.
+         */
+        get: operations["list_active_runtimes_v1_lms_runtimes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/runtimes/{runtime}/{version}/{path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Runtime File
+         * @description Stream one runtime file from object storage (versioned, immutable).
+         */
+        get: operations["get_runtime_file_v1_lms_runtimes__runtime___version___path__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -18355,6 +18573,26 @@ export interface paths {
          * @description Ask the Socratic tutor about the step; it hints and never gives answers.
          */
         post: operations["lms_ask_tutor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/steps/{step_id}/tutor/explain-mistake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explain Mistake
+         * @description Explain a missed question in the tutor chat; the server reads the attempt.
+         */
+        post: operations["lms_tutor_explain_mistake"];
         delete?: never;
         options?: never;
         head?: never;
@@ -24217,6 +24455,20 @@ export interface components {
             activation_url: string;
         };
         /**
+         * ActiveRuntimeResponse
+         * @description An active runtime version for the browser loader.
+         */
+        ActiveRuntimeResponse: {
+            /** Base Url */
+            base_url: string;
+            /** Entry */
+            entry: string;
+            /** Runtime */
+            runtime: string;
+            /** Version */
+            version: string;
+        };
+        /**
          * AddCardsBody
          * @description POST /v1/me/flashcard-sets/{id}/cards: a batch appended to the set.
          */
@@ -25051,6 +25303,11 @@ export interface components {
             accepted_types?: ("pdf" | "docx" | "pptx" | "image" | "text")[];
             /** Criteria */
             criteria?: components["schemas"]["AiReviewCriterion"][];
+            /**
+             * External Sources
+             * @default false
+             */
+            external_sources?: boolean;
             /**
              * Id
              * @default
@@ -30407,7 +30664,11 @@ export interface components {
         };
         /**
          * CodeBlock
-         * @description A runnable code panel with starter code, an author solution and tests.
+         * @description A runnable code panel: a runtime profile, starter code, a solution and tests.
+         *
+         *     ``time_limit_ms`` and ``memory_mb`` take the runtime's defaults when omitted
+         *     and may not exceed its maximums. ``grading="isolated"`` (server-side, private
+         *     tests) is allowed only for runtimes that support it.
          */
         "CodeBlock-Input": {
             /**
@@ -30415,6 +30676,12 @@ export interface components {
              * @default false
              */
             graded?: boolean;
+            /**
+             * Grading
+             * @default browser
+             * @enum {string}
+             */
+            grading?: "browser" | "isolated";
             /**
              * Id
              * @default
@@ -30425,12 +30692,21 @@ export interface components {
              * @default
              */
             instructions?: string;
+            /** Json Schema */
+            json_schema?: {
+                [key: string]: unknown;
+            } | null;
             /**
-             * Language
+             * Memory Mb
+             * @default 256
+             */
+            memory_mb?: number;
+            /**
+             * Runtime
              * @default python
              * @enum {string}
              */
-            language?: "python" | "javascript" | "sql";
+            runtime?: "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate";
             /**
              * Solution
              * @default
@@ -30441,6 +30717,11 @@ export interface components {
              * @default
              */
             starter?: string;
+            /**
+             * Stdin Sample
+             * @default
+             */
+            stdin_sample?: string;
             /** Tests */
             tests?: components["schemas"]["CodeTest"][];
             /**
@@ -30453,6 +30734,9 @@ export interface components {
              * @enum {string}
              */
             type: "code";
+            /** Validate Format */
+            validate_format?: ("yaml" | "json" | "toml" | "ini") | null;
+            web_files?: components["schemas"]["WebFiles"] | null;
         };
         /**
          * CodeBody
@@ -30484,7 +30768,12 @@ export interface components {
         };
         /**
          * CodeTest
-         * @description A test of a code block; hidden tests show only their name to students.
+         * @description A test of a code block.
+         *
+         *     ``code`` is an assertion script (JavaScript, SQL, Python and the like);
+         *     ``stdin`` and ``expected_stdout`` make an input/output test (C, C++ and any
+         *     runtime with standard input). Hidden tests show only their name to students,
+         *     and in isolated grading are not sent to the browser at all.
          */
         CodeTest: {
             /**
@@ -30492,6 +30781,11 @@ export interface components {
              * @default
              */
             code?: string;
+            /**
+             * Expected Stdout
+             * @default
+             */
+            expected_stdout?: string;
             /**
              * Hidden
              * @default false
@@ -30507,6 +30801,11 @@ export interface components {
              * @default
              */
             name?: string;
+            /**
+             * Stdin
+             * @default
+             */
+            stdin?: string;
         };
         /**
          * CollectionDetailResponse
@@ -31794,6 +32093,11 @@ export interface components {
             invite_code: string | null;
             /** Language */
             language: string;
+            /**
+             * Languages
+             * @default []
+             */
+            languages?: string[];
             /** Level */
             level: string | null;
             /** Lock Version */
@@ -35637,14 +35941,6 @@ export interface components {
             score: number;
         };
         /**
-         * ExplainBody
-         * @description The answer the learner wants explained.
-         */
-        ExplainBody: {
-            /** Answer */
-            answer: string;
-        };
-        /**
          * ExportBody
          * @description Body of POST /staff/export: file ids, or filters that pick the files.
          */
@@ -37814,7 +38110,11 @@ export interface components {
         };
         /**
          * HtmlBlock
-         * @description An author-uploaded custom HTML widget, served sandboxed.
+         * @description A custom HTML widget: an uploaded package served sandboxed, or an embed.
+         *
+         *     ``source="embed"`` frames an approved provider page (``embed_url``, stored
+         *     normalised); ``source="upload"`` serves the package, which may frame only the
+         *     approved origins listed in ``allowed_sources``.
          */
         "HtmlBlock-Input": {
             /**
@@ -37822,6 +38122,13 @@ export interface components {
              * @default false
              */
             allow_fullscreen?: boolean;
+            /** Allowed Sources */
+            allowed_sources?: string[];
+            /**
+             * Embed Url
+             * @default
+             */
+            embed_url?: string;
             /**
              * Entry
              * @default index.html
@@ -37848,6 +38155,12 @@ export interface components {
              * @default
              */
             package_id?: string;
+            /**
+             * Source
+             * @default upload
+             * @enum {string}
+             */
+            source?: "upload" | "embed";
             /**
              * Title
              * @default
@@ -38491,10 +38804,23 @@ export interface components {
         /**
          * Interaction
          * @description A pause of an interactive video: a question, a note or a link.
+         *
+         *     ``required`` questions count toward completing the block; ``pause`` stops the
+         *     video at ``at_sec`` (otherwise the checkpoint shows while it keeps playing).
          */
         Interaction: {
             /** At Sec */
             at_sec: number;
+            /**
+             * Feedback Correct
+             * @default
+             */
+            feedback_correct?: string;
+            /**
+             * Feedback Incorrect
+             * @default
+             */
+            feedback_incorrect?: string;
             /**
              * Id
              * @default
@@ -38512,12 +38838,22 @@ export interface components {
              */
             multiple?: boolean;
             /** Options */
-            options?: components["schemas"]["Option"][];
+            options?: components["schemas"]["InteractionOption"][];
+            /**
+             * Pause
+             * @default true
+             */
+            pause?: boolean;
             /**
              * Points
              * @default 1
              */
             points?: number;
+            /**
+             * Required
+             * @default true
+             */
+            required?: boolean;
             /**
              * Text
              * @default
@@ -38530,6 +38866,34 @@ export interface components {
             url?: string;
         };
         /**
+         * InteractionOption
+         * @description An answer option of an interactive video question, with its own feedback.
+         */
+        InteractionOption: {
+            /**
+             * Correct
+             * @default false
+             */
+            correct?: boolean;
+            /**
+             * Feedback
+             * @default
+             */
+            feedback?: string;
+            /**
+             * Id
+             * @default
+             */
+            id?: string;
+            /**
+             * Pinned
+             * @default false
+             */
+            pinned?: boolean;
+            /** Text */
+            text: string;
+        };
+        /**
          * InteractiveVideoBlock
          * @description A video that pauses at timestamps for questions, notes and links.
          */
@@ -38539,6 +38903,8 @@ export interface components {
              * @default
              */
             caption?: string;
+            /** Captions */
+            captions?: components["schemas"]["VideoCaption"][];
             /** File Id */
             file_id?: string | null;
             /**
@@ -38554,6 +38920,8 @@ export interface components {
              * @enum {string}
              */
             source?: "link" | "upload";
+            /** Transcripts */
+            transcripts?: components["schemas"]["VideoTranscript"][];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -40078,6 +40446,8 @@ export interface components {
         /**
          * LearningCodeBlockView
          * @description A runnable code panel, without the author's solution.
+         *
+         *     With ``grading="isolated"`` hidden tests are not listed: the server runs them.
          */
         LearningCodeBlockView: {
             /**
@@ -40085,6 +40455,12 @@ export interface components {
              * @default false
              */
             graded?: boolean;
+            /**
+             * Grading
+             * @default browser
+             * @enum {string}
+             */
+            grading?: "browser" | "isolated";
             /** Id */
             id: string;
             /**
@@ -40092,11 +40468,12 @@ export interface components {
              * @default
              */
             instructions?: string;
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: "python" | "javascript" | "sql";
+            /** Json Schema */
+            json_schema?: {
+                [key: string]: unknown;
+            } | null;
+            /** Memory Mb */
+            memory_mb: number;
             /**
              * Passed
              * @default false
@@ -40104,10 +40481,20 @@ export interface components {
             passed?: boolean;
             result?: components["schemas"]["LearningBlockResultView"] | null;
             /**
+             * Runtime
+             * @enum {string}
+             */
+            runtime: "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate";
+            /**
              * Starter
              * @default
              */
             starter?: string;
+            /**
+             * Stdin Sample
+             * @default
+             */
+            stdin_sample?: string;
             /** Tests */
             tests?: components["schemas"]["LearningCodeTestView"][];
             /** Time Limit Ms */
@@ -40117,10 +40504,51 @@ export interface components {
              * @enum {string}
              */
             type: "code";
+            /** Validate Format */
+            validate_format?: ("yaml" | "json" | "toml" | "ini") | null;
+            web_files?: components["schemas"]["LearningWebFilesView"] | null;
+        };
+        /**
+         * LearningCodeDraftView
+         * @description A learner's draft of a code block; empty when nothing was saved.
+         */
+        LearningCodeDraftView: {
+            files?: components["schemas"]["LearningCodeFilesView"] | null;
+            /**
+             * Source
+             * @default
+             */
+            source?: string;
+            /**
+             * Stdin
+             * @default
+             */
+            stdin?: string;
+        };
+        /**
+         * LearningCodeFilesView
+         * @description The web preview files of a draft.
+         */
+        LearningCodeFilesView: {
+            /**
+             * Css
+             * @default
+             */
+            css?: string;
+            /**
+             * Html
+             * @default
+             */
+            html?: string;
+            /**
+             * Js
+             * @default
+             */
+            js?: string;
         };
         /**
          * LearningCodeTestView
-         * @description A code block test; a hidden test keeps its name and has empty code.
+         * @description A code block test; a hidden test keeps its name and has empty bodies.
          */
         LearningCodeTestView: {
             /**
@@ -40128,6 +40556,11 @@ export interface components {
              * @default
              */
             code?: string;
+            /**
+             * Expected Stdout
+             * @default
+             */
+            expected_stdout?: string;
             /**
              * Hidden
              * @default false
@@ -40140,6 +40573,11 @@ export interface components {
              * @default
              */
             name?: string;
+            /**
+             * Stdin
+             * @default
+             */
+            stdin?: string;
         };
         /**
          * LearningContactView
@@ -40236,6 +40674,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Languages */
+            languages?: string[];
             /**
              * Locked
              * @default false
@@ -40638,6 +41078,53 @@ export interface components {
             type: "flashcards";
         };
         /**
+         * LearningGradeBody
+         * @description `POST .../grade`: the source (Python, JavaScript, SQL) or C/C++ WASI module.
+         *
+         *     ``stdin`` is accepted for parity with a run; grading uses each test's input.
+         */
+        LearningGradeBody: {
+            /** Source */
+            source?: string | null;
+            /** Stdin */
+            stdin?: string | null;
+            /**
+             * Wasm B64
+             * @description Base64 of the WASI module (C, C++); at most 8 MB decoded.
+             */
+            wasm_b64?: string | null;
+        };
+        /**
+         * LearningGradeTestResultView
+         * @description One test's result; ``stdout`` and ``error`` detail only for visible tests.
+         */
+        LearningGradeTestResultView: {
+            /** Error */
+            error?: string | null;
+            /** Hidden */
+            hidden: boolean;
+            /** Passed */
+            passed: boolean;
+            /** Stdout */
+            stdout?: string | null;
+            /** Test Id */
+            test_id: string;
+        };
+        /**
+         * LearningGradeView
+         * @description The server grade of a code block submission.
+         */
+        LearningGradeView: {
+            /** Passed */
+            passed: number;
+            /** Results */
+            results: components["schemas"]["LearningGradeTestResultView"][];
+            /** Score */
+            score: number;
+            /** Total */
+            total: number;
+        };
+        /**
          * LearningGuestCoursePageView
          * @description The course page for guests: no ids or permissions of the staff.
          */
@@ -40672,6 +41159,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Languages */
+            languages?: string[];
             /**
              * Locked
              * @default false
@@ -40777,7 +41266,12 @@ export interface components {
         };
         /**
          * LearningHtmlBlockView
-         * @description An author-uploaded HTML widget.
+         * @description An uploaded HTML widget, or an embed of an approved provider.
+         *
+         *     For an embed ``embed_url`` is framed from ``frame_origin`` and ``open_url``
+         *     opens the provider's page in a new tab. For an upload these three are empty
+         *     (the signed entry URL comes from the widget launch) and ``allowed_sources``
+         *     lists the origins the widget may frame.
          */
         LearningHtmlBlockView: {
             /**
@@ -40785,11 +41279,23 @@ export interface components {
              * @default false
              */
             allow_fullscreen?: boolean;
+            /** Allowed Sources */
+            allowed_sources?: string[];
+            /**
+             * Embed Url
+             * @default
+             */
+            embed_url?: string;
             /**
              * Entry
              * @default index.html
              */
             entry?: string;
+            /**
+             * Frame Origin
+             * @default
+             */
+            frame_origin?: string;
             /**
              * Graded
              * @default false
@@ -40799,6 +41305,11 @@ export interface components {
             height_px: number;
             /** Id */
             id: string;
+            /**
+             * Open Url
+             * @default
+             */
+            open_url?: string;
             /**
              * Package Id
              * @default
@@ -40810,6 +41321,12 @@ export interface components {
              */
             passed?: boolean;
             result?: components["schemas"]["LearningBlockResultView"] | null;
+            /**
+             * Source
+             * @default upload
+             * @enum {string}
+             */
+            source?: "upload" | "embed";
             /**
              * Title
              * @default
@@ -40852,16 +41369,31 @@ export interface components {
         /**
          * LearningInteractionResultView
          * @description The graded answer, the right options (shown after answering) and the total.
+         *
+         *     ``feedback`` is the question's correct or incorrect text for this answer;
+         *     ``option_feedback`` maps each chosen option to its own feedback (when set).
          */
         LearningInteractionResultView: {
             answer: components["schemas"]["LearningInteractionAnswerView"];
             /** Correct Option Ids */
             correct_option_ids: string[];
+            /**
+             * Feedback
+             * @default
+             */
+            feedback?: string;
+            /** Option Feedback */
+            option_feedback?: {
+                [key: string]: string;
+            };
             result: components["schemas"]["LearningBlockResultView"];
         };
         /**
          * LearningInteractionView
          * @description A pause of an interactive video.
+         *
+         *     ``required`` questions must be answered to complete the block; ``pause``
+         *     stops playback at ``at_sec``.
          */
         LearningInteractionView: {
             /** At Sec */
@@ -40881,10 +41413,20 @@ export interface components {
             /** Options */
             options?: components["schemas"]["LearningInteractionOptionView"][];
             /**
+             * Pause
+             * @default true
+             */
+            pause?: boolean;
+            /**
              * Points
              * @default 1
              */
             points?: number;
+            /**
+             * Required
+             * @default true
+             */
+            required?: boolean;
             /**
              * Text
              * @default
@@ -40910,6 +41452,8 @@ export interface components {
              * @default
              */
             caption?: string;
+            /** Captions */
+            captions?: components["schemas"]["LearningVideoCaptionView"][];
             /** File Id */
             file_id?: string | null;
             /** Id */
@@ -40927,6 +41471,8 @@ export interface components {
              * @enum {string}
              */
             source: "link" | "upload";
+            /** Transcripts */
+            transcripts?: components["schemas"]["LearningVideoTranscriptView"][];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -41323,10 +41869,10 @@ export interface components {
          * @description A text block of a step.
          */
         LearningTextBlockView: {
+            /** Html */
+            html: string;
             /** Id */
             id: string;
-            /** Markdown */
-            markdown: string;
             /**
              * Passed
              * @default false
@@ -41371,6 +41917,91 @@ export interface components {
             type: "video";
             /** Url */
             url: string;
+        };
+        /**
+         * LearningVideoCaptionView
+         * @description A WebVTT track of an interactive video: an https ``url`` or an uploaded file.
+         *
+         *     With an uploaded file ``url`` is empty and ``file_id`` names the file.
+         */
+        LearningVideoCaptionView: {
+            /**
+             * Default
+             * @default false
+             */
+            default?: boolean;
+            /** File Id */
+            file_id?: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /**
+             * Url
+             * @default
+             */
+            url?: string;
+        };
+        /**
+         * LearningVideoPositionBody
+         * @description `PUT .../blocks/{block_id}/position`: the current time of the video.
+         */
+        LearningVideoPositionBody: {
+            /** Position Sec */
+            position_sec: number;
+        };
+        /**
+         * LearningVideoPositionView
+         * @description Where the student stopped in an interactive video, in seconds.
+         */
+        LearningVideoPositionView: {
+            /**
+             * Position Sec
+             * @default 0
+             */
+            position_sec?: number;
+        };
+        /**
+         * LearningVideoTranscriptView
+         * @description A transcript of an interactive video: text, or an uploaded file.
+         */
+        LearningVideoTranscriptView: {
+            /** File Id */
+            file_id?: string | null;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
+        };
+        /**
+         * LearningWebFilesView
+         * @description Starter files of a web preview exercise.
+         */
+        LearningWebFilesView: {
+            /**
+             * Css
+             * @default
+             */
+            css?: string;
+            /**
+             * Html
+             * @default
+             */
+            html?: string;
+            /**
+             * Js
+             * @default
+             */
+            js?: string;
         };
         /**
          * LearningWidgetResultBody
@@ -51171,6 +51802,19 @@ export interface components {
             verdict: "strong" | "mixed" | "weak" | "missing";
         };
         /**
+         * ReviewTranslationsBody
+         * @description Fields whose drafts the teacher accepts.
+         */
+        ReviewTranslationsBody: {
+            /** Items */
+            items: components["schemas"]["TranslationKey"][];
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "en" | "uz" | "ru";
+        };
+        /**
          * ReviseSlidesBody
          * @description POST .../slides/revise.
          */
@@ -51565,6 +52209,91 @@ export interface components {
             user_id?: string | null;
         };
         /**
+         * RuntimeAssetListResponse
+         * @description Every version, the known runtimes and the suggested sources.
+         */
+        RuntimeAssetListResponse: {
+            /** Items */
+            items: components["schemas"]["RuntimeAssetResponse"][];
+            /** Runtimes */
+            runtimes: string[];
+            /** Suggestions */
+            suggestions: components["schemas"]["RuntimeSuggestion"][];
+        };
+        /**
+         * RuntimeAssetResponse
+         * @description One runtime version and the state of its download.
+         */
+        RuntimeAssetResponse: {
+            /** Active */
+            active: boolean;
+            /** Bytes Done */
+            bytes_done: number;
+            /** Bytes Total */
+            bytes_total: number | null;
+            /** Created At */
+            created_at: string | null;
+            /** Entry */
+            entry: string;
+            /** Error */
+            error: string | null;
+            /** File Count */
+            file_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Ready At */
+            ready_at: string | null;
+            /** Runtime */
+            runtime: string;
+            /** Sha256 */
+            sha256: string | null;
+            /** Size */
+            size: number | null;
+            /** Source Url */
+            source_url: string;
+            /** Status */
+            status: string;
+            /** Updated At */
+            updated_at: string | null;
+            /** Version */
+            version: string;
+        };
+        /**
+         * RuntimeAssetUpsert
+         * @description Set a runtime's source; a new or changed source is downloaded.
+         */
+        RuntimeAssetUpsert: {
+            /** Entry */
+            entry: string;
+            /** Runtime */
+            runtime: string;
+            /** Source Url */
+            source_url: string;
+            /** Version */
+            version: string;
+        };
+        /**
+         * RuntimeSuggestion
+         * @description A documented default source (not downloaded until saved).
+         */
+        RuntimeSuggestion: {
+            /** Entry */
+            entry: string;
+            /** Note */
+            note: string;
+            /** Runtime */
+            runtime: string;
+            /** Source Url */
+            source_url: string;
+            /** Version */
+            version: string;
+        };
+        /**
          * SampleIn
          * @description A pasted essay or a library exemplar; never a student's essay.
          */
@@ -51732,6 +52461,19 @@ export interface components {
         SaveToFilesBody: {
             /** Format */
             format?: ("docx" | "xlsx" | "pptx" | "md") | null;
+        };
+        /**
+         * SaveTranslationsBody
+         * @description Translations to store; they count as reviewed.
+         */
+        SaveTranslationsBody: {
+            /** Items */
+            items: components["schemas"]["TranslationItem"][];
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "en" | "uz" | "ru";
         };
         /**
          * SavedFileResponse
@@ -52772,6 +53514,8 @@ export interface components {
             friendly_name?: string | null;
             /** Language */
             language?: string | null;
+            /** Languages */
+            languages?: string[] | null;
             /** Level */
             level?: ("beginner" | "intermediate" | "advanced") | null;
             /** Navigation */
@@ -57175,19 +57919,19 @@ export interface components {
         };
         /**
          * TextBlock
-         * @description A markdown text block.
+         * @description A rich text block: HTML, sanitized on validation (``rich_text``).
          */
         "TextBlock-Input": {
+            /**
+             * Html
+             * @default
+             */
+            html?: string;
             /**
              * Id
              * @default
              */
             id?: string;
-            /**
-             * Markdown
-             * @default
-             */
-            markdown?: string;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -57196,14 +57940,14 @@ export interface components {
         };
         /**
          * TextBlockInput
-         * @description A Markdown text block (LaTeX goes between ``$...$`` or ``$$...$$``).
+         * @description An HTML text block (LaTeX goes in math spans, see ``TEXT_HTML_HELP``).
          */
         TextBlockInput: {
             /**
-             * Markdown
-             * @description Markdown. Headings, lists, tables, code and LaTeX are allowed.
+             * Html
+             * @description Sanitized HTML. Allowed tags: p, br, h2, h3, h4, strong, em, u, s, code, pre, blockquote, ul, ol, li, a (http/https/mailto), img (https or /files/), table, thead, tbody, tr, th, td, hr, sub, sup, and span only as a math holder: <span class="math-inline">x^2</span> or <span class="math-display">..</span> (the TeX is its text). Everything else is removed. Headings start at h3.
              */
-            markdown: string;
+            html: string;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -57962,6 +58706,96 @@ export interface components {
             status?: string;
         };
         /**
+         * TranslationDraftBody
+         * @description Draft one language with AI, for the whole course or one step.
+         */
+        TranslationDraftBody: {
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "en" | "uz" | "ru";
+            /** Step Id */
+            step_id?: string | null;
+        };
+        /**
+         * TranslationFieldView
+         * @description One field: its source text, the translation and its state.
+         */
+        TranslationFieldView: {
+            /** Entity Id */
+            entity_id: string;
+            /** Entity Kind */
+            entity_kind: string;
+            /** Field Path */
+            field_path: string;
+            /** Origin */
+            origin: ("ai" | "human") | null;
+            /** Review */
+            review: ("draft" | "reviewed") | null;
+            /** Source */
+            source: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "missing" | "stale" | "current";
+            /** Text */
+            text: string | null;
+        };
+        /**
+         * TranslationItem
+         * @description A human translation of one field.
+         */
+        TranslationItem: {
+            /** Entity Id */
+            entity_id: string;
+            /**
+             * Entity Kind
+             * @enum {string}
+             */
+            entity_kind: "course" | "section" | "module" | "step";
+            /** Field Path */
+            field_path: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * TranslationJobView
+         * @description The queued AI draft job.
+         */
+        TranslationJobView: {
+            /** Job Id */
+            job_id: string;
+        };
+        /**
+         * TranslationKey
+         * @description One translatable field.
+         */
+        TranslationKey: {
+            /** Entity Id */
+            entity_id: string;
+            /**
+             * Entity Kind
+             * @enum {string}
+             */
+            entity_kind: "course" | "section" | "module" | "step";
+            /** Field Path */
+            field_path: string;
+        };
+        /**
+         * TranslationsView
+         * @description The fields of a course (or one step) in one target language.
+         */
+        TranslationsView: {
+            /** Fields */
+            fields: components["schemas"]["TranslationFieldView"][];
+            /** Languages */
+            languages: string[];
+            /** Source Lang */
+            source_lang: string;
+        };
+        /**
          * TurnBody
          * @description A message of the learner.
          */
@@ -57986,9 +58820,24 @@ export interface components {
         };
         /**
          * TutorAskBody
-         * @description A question for the tutor.
+         * @description A question for the tutor and the page the student has open (ids only).
          */
         TutorAskBody: {
+            /**
+             * Attempt Id
+             * @description The student's own attempt shown on the page.
+             */
+            attempt_id?: string | null;
+            /**
+             * Block Id
+             * @description The block in focus; the server loads its attempt and draft.
+             */
+            block_id?: string | null;
+            /**
+             * Code Output
+             * @description Output of the last browser run of the focused code block.
+             */
+            code_output?: string | null;
             /**
              * Language
              * @default en
@@ -58010,6 +58859,25 @@ export interface components {
              * @description Questions left today; null for staff (no cap).
              */
             remaining_today: number | null;
+        };
+        /**
+         * TutorExplainBody
+         * @description A missed question of the student's own attempt to explain.
+         */
+        TutorExplainBody: {
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "uz" | "ru" | "en";
+            /** Question Id */
+            question_id: string;
         };
         /**
          * TutorMessageOut
@@ -59195,6 +60063,31 @@ export interface components {
             url: string;
         };
         /**
+         * VideoCaption
+         * @description A WebVTT caption track of an interactive video: an upload or an https URL.
+         */
+        VideoCaption: {
+            /**
+             * Default
+             * @default false
+             */
+            default?: boolean;
+            /** File Id */
+            file_id?: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /**
+             * Url
+             * @default
+             */
+            url?: string;
+        };
+        /**
          * VideoCaptionsView
          * @description The caption tracks of a video block with short-lived URLs.
          */
@@ -59270,6 +60163,24 @@ export interface components {
             expires_in: number;
             /** Url */
             url: string;
+        };
+        /**
+         * VideoTranscript
+         * @description A transcript of an interactive video in one language: text or a file.
+         */
+        VideoTranscript: {
+            /** File Id */
+            file_id?: string | null;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
         };
         /**
          * Visibility
@@ -59352,6 +60263,27 @@ export interface components {
             options: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * WebFiles
+         * @description The starter files of a web preview exercise.
+         */
+        WebFiles: {
+            /**
+             * Css
+             * @default
+             */
+            css?: string;
+            /**
+             * Html
+             * @default
+             */
+            html?: string;
+            /**
+             * Js
+             * @default
+             */
+            js?: string;
         };
         /**
          * WebQuotaResponse
@@ -62304,11 +63236,10 @@ export interface components {
              */
             instructions?: string;
             /**
-             * Language
+             * Runtime
              * @default python
-             * @enum {string}
              */
-            language?: "python" | "javascript" | "sql";
+            runtime?: string;
             /**
              * Solution
              * @default
@@ -62562,19 +63493,19 @@ export interface components {
         };
         /**
          * TextBlock
-         * @description A Markdown text block.
+         * @description A rich-text (sanitized HTML) block.
          */
         app__interfaces__http__v1__notebooks__schemas_apply__TextBlock: {
+            /**
+             * Html
+             * @default
+             */
+            html?: string;
             /**
              * Id
              * @default
              */
             id?: string;
-            /**
-             * Markdown
-             * @default
-             */
-            markdown?: string;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -62739,6 +63670,11 @@ export interface components {
             /** Criteria */
             criteria?: components["schemas"]["AiReviewCriterion"][];
             /**
+             * External Sources
+             * @default false
+             */
+            external_sources?: boolean;
+            /**
              * Id
              * @default
              */
@@ -62796,7 +63732,11 @@ export interface components {
         };
         /**
          * CodeBlock
-         * @description A runnable code panel with starter code, an author solution and tests.
+         * @description A runnable code panel: a runtime profile, starter code, a solution and tests.
+         *
+         *     ``time_limit_ms`` and ``memory_mb`` take the runtime's defaults when omitted
+         *     and may not exceed its maximums. ``grading="isolated"`` (server-side, private
+         *     tests) is allowed only for runtimes that support it.
          */
         app__modules__lms__domain__step_content__CodeBlock: {
             /**
@@ -62804,6 +63744,12 @@ export interface components {
              * @default false
              */
             graded?: boolean;
+            /**
+             * Grading
+             * @default browser
+             * @enum {string}
+             */
+            grading?: "browser" | "isolated";
             /**
              * Id
              * @default
@@ -62814,12 +63760,21 @@ export interface components {
              * @default
              */
             instructions?: string;
+            /** Json Schema */
+            json_schema?: {
+                [key: string]: unknown;
+            } | null;
             /**
-             * Language
+             * Memory Mb
+             * @default 256
+             */
+            memory_mb?: number;
+            /**
+             * Runtime
              * @default python
              * @enum {string}
              */
-            language?: "python" | "javascript" | "sql";
+            runtime?: "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate";
             /**
              * Solution
              * @default
@@ -62830,6 +63785,11 @@ export interface components {
              * @default
              */
             starter?: string;
+            /**
+             * Stdin Sample
+             * @default
+             */
+            stdin_sample?: string;
             /** Tests */
             tests?: components["schemas"]["CodeTest"][];
             /**
@@ -62842,6 +63802,9 @@ export interface components {
              * @enum {string}
              */
             type: "code";
+            /** Validate Format */
+            validate_format?: ("yaml" | "json" | "toml" | "ini") | null;
+            web_files?: components["schemas"]["WebFiles"] | null;
         };
         /**
          * ExamBlock
@@ -62945,7 +63908,11 @@ export interface components {
         };
         /**
          * HtmlBlock
-         * @description An author-uploaded custom HTML widget, served sandboxed.
+         * @description A custom HTML widget: an uploaded package served sandboxed, or an embed.
+         *
+         *     ``source="embed"`` frames an approved provider page (``embed_url``, stored
+         *     normalised); ``source="upload"`` serves the package, which may frame only the
+         *     approved origins listed in ``allowed_sources``.
          */
         app__modules__lms__domain__step_content__HtmlBlock: {
             /**
@@ -62953,6 +63920,13 @@ export interface components {
              * @default false
              */
             allow_fullscreen?: boolean;
+            /** Allowed Sources */
+            allowed_sources?: string[];
+            /**
+             * Embed Url
+             * @default
+             */
+            embed_url?: string;
             /**
              * Entry
              * @default index.html
@@ -62980,6 +63954,12 @@ export interface components {
              */
             package_id?: string;
             /**
+             * Source
+             * @default upload
+             * @enum {string}
+             */
+            source?: "upload" | "embed";
+            /**
              * Title
              * @default
              */
@@ -63000,6 +63980,8 @@ export interface components {
              * @default
              */
             caption?: string;
+            /** Captions */
+            captions?: components["schemas"]["VideoCaption"][];
             /** File Id */
             file_id?: string | null;
             /**
@@ -63015,6 +63997,8 @@ export interface components {
              * @enum {string}
              */
             source?: "link" | "upload";
+            /** Transcripts */
+            transcripts?: components["schemas"]["VideoTranscript"][];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -63047,19 +64031,19 @@ export interface components {
         };
         /**
          * TextBlock
-         * @description A markdown text block.
+         * @description A rich text block: HTML, sanitized on validation (``rich_text``).
          */
         app__modules__lms__domain__step_content__TextBlock: {
+            /**
+             * Html
+             * @default
+             */
+            html?: string;
             /**
              * Id
              * @default
              */
             id?: string;
-            /**
-             * Markdown
-             * @default
-             */
-            markdown?: string;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -71545,6 +72529,121 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SchemeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runtime_assets_v1_admin_lms_runtimes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeAssetListResponse"];
+                };
+            };
+        };
+    };
+    upsert_runtime_asset_v1_admin_lms_runtimes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuntimeAssetUpsert"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeAssetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_runtime_asset_v1_admin_lms_runtimes__asset_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeAssetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_runtime_asset_v1_admin_lms_runtimes__asset_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeAssetResponse"];
                 };
             };
             /** @description Validation Error */
@@ -94319,7 +95418,9 @@ export interface operations {
     };
     get_attempt_v1_lms_attempts__attempt_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 attempt_id: string;
@@ -94350,7 +95451,9 @@ export interface operations {
     };
     save_answers_v1_lms_attempts__attempt_id__answers_put: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 attempt_id: string;
@@ -94420,7 +95523,9 @@ export interface operations {
     };
     submit_attempt_v1_lms_attempts__attempt_id__submit_post: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 attempt_id: string;
@@ -94540,41 +95645,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CloseOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    lms_coach_explain_mistake: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExplainBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CoachReplyView"];
                 };
             };
             /** @description Validation Error */
@@ -96310,7 +97380,9 @@ export interface operations {
     };
     get_step_v1_lms_courses__course_id__steps__step_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 course_id: string;
@@ -96785,6 +97857,145 @@ export interface operations {
             };
         };
     };
+    get_translations_v1_lms_courses__course_id__translations_get: {
+        parameters: {
+            query: {
+                lang: "en" | "uz" | "ru";
+                step_id?: string | null;
+            };
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_translations_v1_lms_courses__course_id__translations_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTranslationsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_translations_v1_lms_courses__course_id__translations_ai_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationDraftBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationJobView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_translations_v1_lms_courses__course_id__translations_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewTranslationsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_versions_v1_lms_courses__course_id__versions_get: {
         parameters: {
             query?: never;
@@ -96882,7 +98093,9 @@ export interface operations {
     };
     get_course_v1_lms_courses__slug__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -96915,6 +98128,7 @@ export interface operations {
         parameters: {
             query?: {
                 preview?: boolean;
+                lang?: string | null;
             };
             header?: never;
             path: {
@@ -97200,6 +98414,192 @@ export interface operations {
             };
         };
     };
+    get_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningCodeDraftView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningCodeDraftView"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningCodeDraftView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grade_code_v1_lms_learning_steps__step_id__blocks__block_id__grade_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningGradeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningGradeView"];
+                };
+            };
+            /** @description The WASI module is larger than 8388608 bytes. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many grade requests; try again in a minute. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningVideoPositionView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningVideoPositionBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningVideoPositionView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lms_my_level: {
         parameters: {
             query?: {
@@ -97366,7 +98766,9 @@ export interface operations {
     };
     get_public_step_v1_lms_public_courses__course_id__steps__step_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 course_id: string;
@@ -97398,7 +98800,9 @@ export interface operations {
     };
     get_public_course_v1_lms_public_courses__slug__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -97429,7 +98833,9 @@ export interface operations {
     };
     get_public_course_landing_v1_lms_public_courses__slug__landing_get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -97445,6 +98851,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearningLandingView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_active_runtimes_v1_lms_runtimes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveRuntimeResponse"][];
+                };
+            };
+        };
+    };
+    get_runtime_file_v1_lms_runtimes__runtime___version___path__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runtime: string;
+                version: string;
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
                 };
             };
             /** @description Validation Error */
@@ -97526,6 +98985,7 @@ export interface operations {
         parameters: {
             query?: {
                 preview?: boolean;
+                lang?: string | null;
             };
             header?: never;
             path: {
@@ -98197,9 +99657,47 @@ export interface operations {
             };
         };
     };
-    mark_viewed_v1_lms_steps__step_id__viewed_post: {
+    lms_tutor_explain_mistake: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorExplainBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorConversationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_viewed_v1_lms_steps__step_id__viewed_post: {
+        parameters: {
+            query?: {
+                /** @description A text or video block the student opened; it is passed. */
+                block_id?: string | null;
+            };
             header?: never;
             path: {
                 step_id: string;

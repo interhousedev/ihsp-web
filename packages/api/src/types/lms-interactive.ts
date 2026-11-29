@@ -31,11 +31,31 @@ export type Interaction = {
   at_sec: number
   kind: InteractionKind
   text: string
-  options: { id: string; text: string; correct: boolean; pinned: boolean }[]
+  options: { id: string; text: string; correct: boolean; pinned: boolean; feedback?: string }[]
   multiple: boolean
   url: string
   points: number
+  /** A question that must be answered to complete the block (default true). */
+  required?: boolean
+  /** Stops playback at `at_sec` (default true). */
+  pause?: boolean
+  feedback_correct?: string
+  feedback_incorrect?: string
 }
+
+export type VideoLang = "uz" | "ru" | "en"
+
+/** A WebVTT caption track: an upload (`file_id`) or an https URL. */
+export type VideoCaption = {
+  lang: VideoLang
+  label: string
+  file_id: string | null
+  url?: string
+  default: boolean
+}
+
+/** A transcript of the video in one language: plain text, or an uploaded (caption) file. */
+export type VideoTranscript = { lang: VideoLang; text: string; file_id: string | null }
 
 /** An interactive video block (authoring). */
 export type InteractiveVideoBlock = {
@@ -46,6 +66,8 @@ export type InteractiveVideoBlock = {
   file_id: string | null
   caption: string
   interactions: Interaction[]
+  captions?: VideoCaption[]
+  transcripts?: VideoTranscript[]
 }
 
 /** My result of an H5P or interactive video block. */
@@ -60,6 +82,10 @@ export type LearningInteraction = {
   url: string
   multiple: boolean
   points: number
+  /** Only a question can be required; it must be answered (right or wrong) to complete the block. */
+  required?: boolean
+  /** Stops playback at `at_sec` (default true). */
+  pause?: boolean
   options: { id: string; text: string }[]
 }
 
@@ -84,6 +110,8 @@ export type LearningInteractiveVideoBlock = {
   file_id: string | null
   caption: string
   interactions: LearningInteraction[]
+  captions?: VideoCaption[]
+  transcripts?: VideoTranscript[]
   answers?: Record<string, InteractionAnswer>
   result?: BlockResult | null
   passed: boolean
@@ -93,8 +121,15 @@ export type LearningInteractiveVideoBlock = {
 export type InteractionResult = {
   answer: InteractionAnswer
   correct_option_ids: string[]
+  /** The question's correct or incorrect text for this answer ("" when none). */
+  feedback?: string
+  /** Feedback of each chosen option that has one. */
+  option_feedback?: Record<string, string>
   result: BlockResult
 }
+
+/** `GET/PUT .../learning/steps/{step_id}/blocks/{block_id}/position`: where I stopped, in seconds. */
+export type VideoPosition = { position_sec: number }
 
 /** An xAPI statement of the H5P player (only root `completed` / `answered` ones change the result). */
 export type XapiStatement = {

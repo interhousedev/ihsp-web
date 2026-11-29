@@ -71,7 +71,9 @@ export type LearnerOutlineSection = Omit<OutlineSection, "steps"> & {
 }
 
 export type CoursePage = CourseCard &
-  Pick<components["schemas"]["LearningCoursePageView"], "continue_step_id" | "enrolled_via"> & {
+  Pick<components["schemas"]["LearningCoursePageView"], "continue_step_id" | "enrolled_via" | "languages"> & {
+    /** The source language of the course. */
+    language?: string
     staff: CourseStaffItem[]
     outline: LearnerOutlineSection[]
     enrolled: boolean
@@ -117,7 +119,7 @@ export type StepView = {
   revision_id: string
   title: string
   blocks: (
-    | { id: string; type: "text"; markdown: string; passed: boolean }
+    | { id: string; type: "text"; html: string; passed: boolean }
     | {
         id: string
         type: "video"

@@ -77,7 +77,7 @@ export const stepContentText: StepContent = {
     {
       id: "b1",
       type: "text",
-      markdown: "# What is a derivative?\n\nThe derivative measures how fast a function changes.",
+      html: "<h2>What is a derivative?</h2><p>The derivative measures how fast a function changes.</p>",
     },
   ],
 }

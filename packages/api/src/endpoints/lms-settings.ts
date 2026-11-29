@@ -33,6 +33,8 @@ export type CourseSettingsView = {
   banner_file_id: string | null
   accent_color: string | null
   language: CourseLanguage
+  /** The languages the course content is offered in; the source language comes first. */
+  languages: CourseLanguage[]
   level: CourseLevel | null
   workload_hours_per_week: number | null
   duration_weeks: number | null
@@ -65,6 +67,7 @@ export type CourseDetailsBody = Partial<
     | "banner_file_id"
     | "accent_color"
     | "language"
+    | "languages"
     | "level"
     | "workload_hours_per_week"
     | "duration_weeks"

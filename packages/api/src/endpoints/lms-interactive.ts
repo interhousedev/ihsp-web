@@ -3,8 +3,21 @@
 
 import { api } from "../client"
 import { queryOptions, seg, type RequestOptions } from "../query"
-import type { H5PLaunch, H5PPackage, InteractionResult, BlockResult, XapiStatement } from "../types/lms-interactive"
-import type { LearningHiddenTests } from "../types/lms-widgets"
+import type {
+  H5PLaunch,
+  H5PPackage,
+  InteractionResult,
+  BlockResult,
+  VideoPosition,
+  XapiStatement,
+} from "../types/lms-interactive"
+import type {
+  ActiveRuntime,
+  LearningCodeDraft,
+  LearningGrade,
+  LearningGradeBody,
+  LearningHiddenTests,
+} from "../types/lms-widgets"
 
 /** The upload limit of the backend (`H5P_MAX_PACKAGE_BYTES`). */
 export const H5P_MAX_BYTES = 100 * 1024 * 1024
@@ -106,3 +119,68 @@ export function postLmsInteractionAnswer(
     opts,
   )
 }
+
+/** GET /v1/lms/learning/steps/{step_id}/blocks/{block_id}/position — where I stopped in an interactive video. */
+export function getLmsVideoPosition(stepId: string, blockId: string, opts?: RequestOptions): Promise<VideoPosition> {
+  return api.get<VideoPosition>(`/v1/lms/learning/steps/${seg(stepId)}/blocks/${seg(blockId)}/position`, {
+    cache: "no-cache",
+    ...opts,
+  })
+}
+
+/** PUT /v1/lms/learning/steps/{step_id}/blocks/{block_id}/position — remembers the current time of the video. */
+export function putLmsVideoPosition(
+  stepId: string,
+  blockId: string,
+  positionSec: number,
+  opts?: RequestOptions,
+): Promise<VideoPosition> {
+  return api.put<VideoPosition>(
+    `/v1/lms/learning/steps/${seg(stepId)}/blocks/${seg(blockId)}/position`,
+    { position_sec: positionSec },
+    opts,
+  )
+}
+
+/** GET /v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft — my saved draft of a code block. */
+export function getLmsCodeDraft(stepId: string, blockId: string, opts?: RequestOptions): Promise<LearningCodeDraft> {
+  return api.get<LearningCodeDraft>(`/v1/lms/learning/steps/${seg(stepId)}/blocks/${seg(blockId)}/draft`, {
+    cache: "no-cache",
+    ...opts,
+  })
+}
+
+/** PUT /v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft — replaces my draft of a code block. */
+export function putLmsCodeDraft(
+  stepId: string,
+  blockId: string,
+  draft: LearningCodeDraft,
+  opts?: RequestOptions,
+): Promise<LearningCodeDraft> {
+  return api.put<LearningCodeDraft>(`/v1/lms/learning/steps/${seg(stepId)}/blocks/${seg(blockId)}/draft`, draft, opts)
+}
+
+/**
+ * POST /v1/lms/learning/steps/{step_id}/blocks/{block_id}/grade — the server grades my submission and keeps the score.
+ * Errors: 413 (too large), 422 (invalid), 429 (too many submissions).
+ */
+export function postLmsCodeGrade(
+  stepId: string,
+  blockId: string,
+  body: LearningGradeBody,
+  opts?: RequestOptions,
+): Promise<LearningGrade> {
+  return api.post<LearningGrade>(`/v1/lms/learning/steps/${seg(stepId)}/blocks/${seg(blockId)}/grade`, body, opts)
+}
+
+/** GET /v1/lms/runtimes — the active version of every installed code runtime. */
+export function getLmsRuntimes(opts?: RequestOptions): Promise<ActiveRuntime[]> {
+  return api.get<ActiveRuntime[]>("/v1/lms/runtimes", opts)
+}
+
+export const lmsRuntimesQuery = () =>
+  queryOptions({
+    queryKey: ["lms", "runtimes"] as const,
+    queryFn: ({ signal }) => getLmsRuntimes({ signal }),
+    staleTime: 5 * 60_000,
+  })

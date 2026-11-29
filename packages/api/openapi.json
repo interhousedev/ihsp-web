@@ -394,6 +394,35 @@
         "title": "ActivationUrlResponse",
         "type": "object"
       },
+      "ActiveRuntimeResponse": {
+        "description": "An active runtime version for the browser loader.",
+        "properties": {
+          "base_url": {
+            "title": "Base Url",
+            "type": "string"
+          },
+          "entry": {
+            "title": "Entry",
+            "type": "string"
+          },
+          "runtime": {
+            "title": "Runtime",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runtime",
+          "version",
+          "base_url",
+          "entry"
+        ],
+        "title": "ActiveRuntimeResponse",
+        "type": "object"
+      },
       "AddCardsBody": {
         "description": "POST /v1/me/flashcard-sets/{id}/cards: a batch appended to the set.",
         "properties": {
@@ -2539,6 +2568,11 @@
             "maxItems": 20,
             "title": "Criteria",
             "type": "array"
+          },
+          "external_sources": {
+            "default": false,
+            "title": "External Sources",
+            "type": "boolean"
           },
           "id": {
             "default": "",
@@ -15311,12 +15345,21 @@
         "type": "object"
       },
       "CodeBlock-Input": {
-        "description": "A runnable code panel with starter code, an author solution and tests.",
+        "description": "A runnable code panel: a runtime profile, starter code, a solution and tests.\n\n``time_limit_ms`` and ``memory_mb`` take the runtime's defaults when omitted\nand may not exceed its maximums. ``grading=\"isolated\"`` (server-side, private\ntests) is allowed only for runtimes that support it.",
         "properties": {
           "graded": {
             "default": false,
             "title": "Graded",
             "type": "boolean"
+          },
+          "grading": {
+            "default": "browser",
+            "enum": [
+              "browser",
+              "isolated"
+            ],
+            "title": "Grading",
+            "type": "string"
           },
           "id": {
             "default": "",
@@ -15329,14 +15372,39 @@
             "title": "Instructions",
             "type": "string"
           },
-          "language": {
+          "json_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Json Schema"
+          },
+          "memory_mb": {
+            "default": 256,
+            "maximum": 1024.0,
+            "minimum": 16.0,
+            "title": "Memory Mb",
+            "type": "integer"
+          },
+          "runtime": {
             "default": "python",
             "enum": [
-              "python",
               "javascript",
-              "sql"
+              "sql",
+              "python",
+              "c",
+              "cpp",
+              "r",
+              "haskell",
+              "web",
+              "validate"
             ],
-            "title": "Language",
+            "title": "Runtime",
             "type": "string"
           },
           "solution": {
@@ -15351,6 +15419,12 @@
             "title": "Starter",
             "type": "string"
           },
+          "stdin_sample": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Stdin Sample",
+            "type": "string"
+          },
           "tests": {
             "items": {
               "$ref": "#/components/schemas/CodeTest"
@@ -15361,7 +15435,7 @@
           },
           "time_limit_ms": {
             "default": 5000,
-            "maximum": 30000.0,
+            "maximum": 60000.0,
             "minimum": 1000.0,
             "title": "Time Limit Ms",
             "type": "integer"
@@ -15371,6 +15445,33 @@
             "default": "code",
             "title": "Type",
             "type": "string"
+          },
+          "validate_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yaml",
+                  "json",
+                  "toml",
+                  "ini"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validate Format"
+          },
+          "web_files": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebFiles"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "CodeBlock",
@@ -15420,12 +15521,18 @@
         "type": "object"
       },
       "CodeTest": {
-        "description": "A test of a code block; hidden tests show only their name to students.",
+        "description": "A test of a code block.\n\n``code`` is an assertion script (JavaScript, SQL, Python and the like);\n``stdin`` and ``expected_stdout`` make an input/output test (C, C++ and any\nruntime with standard input). Hidden tests show only their name to students,\nand in isolated grading are not sent to the browser at all.",
         "properties": {
           "code": {
             "default": "",
             "maxLength": 5000,
             "title": "Code",
+            "type": "string"
+          },
+          "expected_stdout": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Expected Stdout",
             "type": "string"
           },
           "hidden": {
@@ -15442,6 +15549,12 @@
             "default": "",
             "maxLength": 200,
             "title": "Name",
+            "type": "string"
+          },
+          "stdin": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Stdin",
             "type": "string"
           }
         },
@@ -18620,6 +18733,14 @@
           "language": {
             "title": "Language",
             "type": "string"
+          },
+          "languages": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
           },
           "level": {
             "anyOf": [
@@ -28155,22 +28276,6 @@
         "title": "ExperienceOut",
         "type": "object"
       },
-      "ExplainBody": {
-        "description": "The answer the learner wants explained.",
-        "properties": {
-          "answer": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Answer",
-            "type": "string"
-          }
-        },
-        "required": [
-          "answer"
-        ],
-        "title": "ExplainBody",
-        "type": "object"
-      },
       "ExportBody": {
         "description": "Body of POST /staff/export: file ids, or filters that pick the files.",
         "properties": {
@@ -33390,12 +33495,26 @@
         "type": "object"
       },
       "HtmlBlock-Input": {
-        "description": "An author-uploaded custom HTML widget, served sandboxed.",
+        "description": "A custom HTML widget: an uploaded package served sandboxed, or an embed.\n\n``source=\"embed\"`` frames an approved provider page (``embed_url``, stored\nnormalised); ``source=\"upload\"`` serves the package, which may frame only the\napproved origins listed in ``allowed_sources``.",
         "properties": {
           "allow_fullscreen": {
             "default": false,
             "title": "Allow Fullscreen",
             "type": "boolean"
+          },
+          "allowed_sources": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Allowed Sources",
+            "type": "array"
+          },
+          "embed_url": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Embed Url",
+            "type": "string"
           },
           "entry": {
             "const": "index.html",
@@ -33424,6 +33543,15 @@
             "default": "",
             "maxLength": 36,
             "title": "Package Id",
+            "type": "string"
+          },
+          "source": {
+            "default": "upload",
+            "enum": [
+              "upload",
+              "embed"
+            ],
+            "title": "Source",
             "type": "string"
           },
           "title": {
@@ -34924,13 +35052,25 @@
         "type": "object"
       },
       "Interaction": {
-        "description": "A pause of an interactive video: a question, a note or a link.",
+        "description": "A pause of an interactive video: a question, a note or a link.\n\n``required`` questions count toward completing the block; ``pause`` stops the\nvideo at ``at_sec`` (otherwise the checkpoint shows while it keeps playing).",
         "properties": {
           "at_sec": {
             "maximum": 86400.0,
             "minimum": 0.0,
             "title": "At Sec",
             "type": "number"
+          },
+          "feedback_correct": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Feedback Correct",
+            "type": "string"
+          },
+          "feedback_incorrect": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Feedback Incorrect",
+            "type": "string"
           },
           "id": {
             "default": "",
@@ -34954,11 +35094,16 @@
           },
           "options": {
             "items": {
-              "$ref": "#/components/schemas/Option"
+              "$ref": "#/components/schemas/InteractionOption"
             },
             "maxItems": 10,
             "title": "Options",
             "type": "array"
+          },
+          "pause": {
+            "default": true,
+            "title": "Pause",
+            "type": "boolean"
           },
           "points": {
             "default": 1.0,
@@ -34966,6 +35111,11 @@
             "minimum": 0.0,
             "title": "Points",
             "type": "number"
+          },
+          "required": {
+            "default": true,
+            "title": "Required",
+            "type": "boolean"
           },
           "text": {
             "default": "",
@@ -34986,6 +35136,41 @@
         "title": "Interaction",
         "type": "object"
       },
+      "InteractionOption": {
+        "description": "An answer option of an interactive video question, with its own feedback.",
+        "properties": {
+          "correct": {
+            "default": false,
+            "title": "Correct",
+            "type": "boolean"
+          },
+          "feedback": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Feedback",
+            "type": "string"
+          },
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "pinned": {
+            "default": false,
+            "title": "Pinned",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "InteractionOption",
+        "type": "object"
+      },
       "InteractiveVideoBlock-Input": {
         "description": "A video that pauses at timestamps for questions, notes and links.",
         "properties": {
@@ -34994,6 +35179,14 @@
             "maxLength": 500,
             "title": "Caption",
             "type": "string"
+          },
+          "captions": {
+            "items": {
+              "$ref": "#/components/schemas/VideoCaption"
+            },
+            "maxItems": 3,
+            "title": "Captions",
+            "type": "array"
           },
           "file_id": {
             "anyOf": [
@@ -35027,6 +35220,14 @@
             ],
             "title": "Source",
             "type": "string"
+          },
+          "transcripts": {
+            "items": {
+              "$ref": "#/components/schemas/VideoTranscript"
+            },
+            "maxItems": 3,
+            "title": "Transcripts",
+            "type": "array"
           },
           "type": {
             "const": "interactive_video",
@@ -38943,12 +39144,21 @@
         "type": "object"
       },
       "LearningCodeBlockView": {
-        "description": "A runnable code panel, without the author's solution.",
+        "description": "A runnable code panel, without the author's solution.\n\nWith ``grading=\"isolated\"`` hidden tests are not listed: the server runs them.",
         "properties": {
           "graded": {
             "default": false,
             "title": "Graded",
             "type": "boolean"
+          },
+          "grading": {
+            "default": "browser",
+            "enum": [
+              "browser",
+              "isolated"
+            ],
+            "title": "Grading",
+            "type": "string"
           },
           "id": {
             "title": "Id",
@@ -38959,14 +39169,21 @@
             "title": "Instructions",
             "type": "string"
           },
-          "language": {
-            "enum": [
-              "python",
-              "javascript",
-              "sql"
+          "json_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Language",
-            "type": "string"
+            "title": "Json Schema"
+          },
+          "memory_mb": {
+            "title": "Memory Mb",
+            "type": "integer"
           },
           "passed": {
             "default": false,
@@ -38983,9 +39200,29 @@
               }
             ]
           },
+          "runtime": {
+            "enum": [
+              "javascript",
+              "sql",
+              "python",
+              "c",
+              "cpp",
+              "r",
+              "haskell",
+              "web",
+              "validate"
+            ],
+            "title": "Runtime",
+            "type": "string"
+          },
           "starter": {
             "default": "",
             "title": "Starter",
+            "type": "string"
+          },
+          "stdin_sample": {
+            "default": "",
+            "title": "Stdin Sample",
             "type": "string"
           },
           "tests": {
@@ -39003,23 +39240,110 @@
             "const": "code",
             "title": "Type",
             "type": "string"
+          },
+          "validate_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yaml",
+                  "json",
+                  "toml",
+                  "ini"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validate Format"
+          },
+          "web_files": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningWebFilesView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "id",
           "type",
-          "language",
-          "time_limit_ms"
+          "runtime",
+          "time_limit_ms",
+          "memory_mb"
         ],
         "title": "LearningCodeBlockView",
         "type": "object"
       },
+      "LearningCodeDraftView": {
+        "description": "A learner's draft of a code block; empty when nothing was saved.",
+        "properties": {
+          "files": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LearningCodeFilesView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "default": "",
+            "maxLength": 100000,
+            "title": "Source",
+            "type": "string"
+          },
+          "stdin": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Stdin",
+            "type": "string"
+          }
+        },
+        "title": "LearningCodeDraftView",
+        "type": "object"
+      },
+      "LearningCodeFilesView": {
+        "description": "The web preview files of a draft.",
+        "properties": {
+          "css": {
+            "default": "",
+            "maxLength": 50000,
+            "title": "Css",
+            "type": "string"
+          },
+          "html": {
+            "default": "",
+            "maxLength": 50000,
+            "title": "Html",
+            "type": "string"
+          },
+          "js": {
+            "default": "",
+            "maxLength": 50000,
+            "title": "Js",
+            "type": "string"
+          }
+        },
+        "title": "LearningCodeFilesView",
+        "type": "object"
+      },
       "LearningCodeTestView": {
-        "description": "A code block test; a hidden test keeps its name and has empty code.",
+        "description": "A code block test; a hidden test keeps its name and has empty bodies.",
         "properties": {
           "code": {
             "default": "",
             "title": "Code",
+            "type": "string"
+          },
+          "expected_stdout": {
+            "default": "",
+            "title": "Expected Stdout",
             "type": "string"
           },
           "hidden": {
@@ -39034,6 +39358,11 @@
           "name": {
             "default": "",
             "title": "Name",
+            "type": "string"
+          },
+          "stdin": {
+            "default": "",
+            "title": "Stdin",
             "type": "string"
           }
         },
@@ -39298,6 +39627,13 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
           },
           "locked": {
             "default": false,
@@ -40139,6 +40475,127 @@
         "title": "LearningFlashcardsBlockView",
         "type": "object"
       },
+      "LearningGradeBody": {
+        "description": "`POST .../grade`: the source (Python, JavaScript, SQL) or C/C++ WASI module.\n\n``stdin`` is accepted for parity with a run; grading uses each test's input.",
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "stdin": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stdin"
+          },
+          "wasm_b64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Base64 of the WASI module (C, C++); at most 8 MB decoded.",
+            "title": "Wasm B64"
+          }
+        },
+        "title": "LearningGradeBody",
+        "type": "object"
+      },
+      "LearningGradeTestResultView": {
+        "description": "One test's result; ``stdout`` and ``error`` detail only for visible tests.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "stdout": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stdout"
+          },
+          "test_id": {
+            "title": "Test Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "test_id",
+          "passed",
+          "hidden"
+        ],
+        "title": "LearningGradeTestResultView",
+        "type": "object"
+      },
+      "LearningGradeView": {
+        "description": "The server grade of a code block submission.",
+        "properties": {
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/LearningGradeTestResultView"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "passed",
+          "total",
+          "score",
+          "results"
+        ],
+        "title": "LearningGradeView",
+        "type": "object"
+      },
       "LearningGuestCoursePageView": {
         "description": "The course page for guests: no ids or permissions of the staff.",
         "properties": {
@@ -40244,6 +40701,13 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
           },
           "locked": {
             "default": false,
@@ -40463,16 +40927,33 @@
         "type": "object"
       },
       "LearningHtmlBlockView": {
-        "description": "An author-uploaded HTML widget.",
+        "description": "An uploaded HTML widget, or an embed of an approved provider.\n\nFor an embed ``embed_url`` is framed from ``frame_origin`` and ``open_url``\nopens the provider's page in a new tab. For an upload these three are empty\n(the signed entry URL comes from the widget launch) and ``allowed_sources``\nlists the origins the widget may frame.",
         "properties": {
           "allow_fullscreen": {
             "default": false,
             "title": "Allow Fullscreen",
             "type": "boolean"
           },
+          "allowed_sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Sources",
+            "type": "array"
+          },
+          "embed_url": {
+            "default": "",
+            "title": "Embed Url",
+            "type": "string"
+          },
           "entry": {
             "default": "index.html",
             "title": "Entry",
+            "type": "string"
+          },
+          "frame_origin": {
+            "default": "",
+            "title": "Frame Origin",
             "type": "string"
           },
           "graded": {
@@ -40486,6 +40967,11 @@
           },
           "id": {
             "title": "Id",
+            "type": "string"
+          },
+          "open_url": {
+            "default": "",
+            "title": "Open Url",
             "type": "string"
           },
           "package_id": {
@@ -40507,6 +40993,15 @@
                 "type": "null"
               }
             ]
+          },
+          "source": {
+            "default": "upload",
+            "enum": [
+              "upload",
+              "embed"
+            ],
+            "title": "Source",
+            "type": "string"
           },
           "title": {
             "default": "",
@@ -40584,7 +41079,7 @@
         "type": "object"
       },
       "LearningInteractionResultView": {
-        "description": "The graded answer, the right options (shown after answering) and the total.",
+        "description": "The graded answer, the right options (shown after answering) and the total.\n\n``feedback`` is the question's correct or incorrect text for this answer;\n``option_feedback`` maps each chosen option to its own feedback (when set).",
         "properties": {
           "answer": {
             "$ref": "#/components/schemas/LearningInteractionAnswerView"
@@ -40595,6 +41090,18 @@
             },
             "title": "Correct Option Ids",
             "type": "array"
+          },
+          "feedback": {
+            "default": "",
+            "title": "Feedback",
+            "type": "string"
+          },
+          "option_feedback": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Option Feedback",
+            "type": "object"
           },
           "result": {
             "$ref": "#/components/schemas/LearningBlockResultView"
@@ -40609,7 +41116,7 @@
         "type": "object"
       },
       "LearningInteractionView": {
-        "description": "A pause of an interactive video.",
+        "description": "A pause of an interactive video.\n\n``required`` questions must be answered to complete the block; ``pause``\nstops playback at ``at_sec``.",
         "properties": {
           "at_sec": {
             "title": "At Sec",
@@ -40640,10 +41147,20 @@
             "title": "Options",
             "type": "array"
           },
+          "pause": {
+            "default": true,
+            "title": "Pause",
+            "type": "boolean"
+          },
           "points": {
             "default": 1.0,
             "title": "Points",
             "type": "number"
+          },
+          "required": {
+            "default": true,
+            "title": "Required",
+            "type": "boolean"
           },
           "text": {
             "default": "",
@@ -40678,6 +41195,13 @@
             "default": "",
             "title": "Caption",
             "type": "string"
+          },
+          "captions": {
+            "items": {
+              "$ref": "#/components/schemas/LearningVideoCaptionView"
+            },
+            "title": "Captions",
+            "type": "array"
           },
           "file_id": {
             "anyOf": [
@@ -40723,6 +41247,13 @@
             ],
             "title": "Source",
             "type": "string"
+          },
+          "transcripts": {
+            "items": {
+              "$ref": "#/components/schemas/LearningVideoTranscriptView"
+            },
+            "title": "Transcripts",
+            "type": "array"
           },
           "type": {
             "const": "interactive_video",
@@ -41707,12 +42238,12 @@
       "LearningTextBlockView": {
         "description": "A text block of a step.",
         "properties": {
-          "id": {
-            "title": "Id",
+          "html": {
+            "title": "Html",
             "type": "string"
           },
-          "markdown": {
-            "title": "Markdown",
+          "id": {
+            "title": "Id",
             "type": "string"
           },
           "passed": {
@@ -41729,7 +42260,7 @@
         "required": [
           "id",
           "type",
-          "markdown"
+          "html"
         ],
         "title": "LearningTextBlockView",
         "type": "object"
@@ -41794,6 +42325,138 @@
           "url"
         ],
         "title": "LearningVideoBlockView",
+        "type": "object"
+      },
+      "LearningVideoCaptionView": {
+        "description": "A WebVTT track of an interactive video: an https ``url`` or an uploaded file.\n\nWith an uploaded file ``url`` is empty and ``file_id`` names the file.",
+        "properties": {
+          "default": {
+            "default": false,
+            "title": "Default",
+            "type": "boolean"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lang": {
+            "enum": [
+              "uz",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "url": {
+            "default": "",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lang",
+          "label"
+        ],
+        "title": "LearningVideoCaptionView",
+        "type": "object"
+      },
+      "LearningVideoPositionBody": {
+        "description": "`PUT .../blocks/{block_id}/position`: the current time of the video.",
+        "properties": {
+          "position_sec": {
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Position Sec",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position_sec"
+        ],
+        "title": "LearningVideoPositionBody",
+        "type": "object"
+      },
+      "LearningVideoPositionView": {
+        "description": "Where the student stopped in an interactive video, in seconds.",
+        "properties": {
+          "position_sec": {
+            "default": 0.0,
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Position Sec",
+            "type": "number"
+          }
+        },
+        "title": "LearningVideoPositionView",
+        "type": "object"
+      },
+      "LearningVideoTranscriptView": {
+        "description": "A transcript of an interactive video: text, or an uploaded file.",
+        "properties": {
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "lang": {
+            "enum": [
+              "uz",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lang"
+        ],
+        "title": "LearningVideoTranscriptView",
+        "type": "object"
+      },
+      "LearningWebFilesView": {
+        "description": "Starter files of a web preview exercise.",
+        "properties": {
+          "css": {
+            "default": "",
+            "title": "Css",
+            "type": "string"
+          },
+          "html": {
+            "default": "",
+            "title": "Html",
+            "type": "string"
+          },
+          "js": {
+            "default": "",
+            "title": "Js",
+            "type": "string"
+          }
+        },
+        "title": "LearningWebFilesView",
         "type": "object"
       },
       "LearningWidgetResultBody": {
@@ -66337,6 +67000,35 @@
         "title": "ReviewSubsectionOut",
         "type": "object"
       },
+      "ReviewTranslationsBody": {
+        "description": "Fields whose drafts the teacher accepts.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TranslationKey"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "lang": {
+            "enum": [
+              "en",
+              "uz",
+              "ru"
+            ],
+            "title": "Lang",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lang",
+          "items"
+        ],
+        "title": "ReviewTranslationsBody",
+        "type": "object"
+      },
       "ReviseSlidesBody": {
         "description": "POST .../slides/revise.",
         "properties": {
@@ -67245,6 +67937,253 @@
         "title": "RunSyncBody",
         "type": "object"
       },
+      "RuntimeAssetListResponse": {
+        "description": "Every version, the known runtimes and the suggested sources.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeAssetResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "runtimes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Runtimes",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeSuggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "runtimes",
+          "suggestions"
+        ],
+        "title": "RuntimeAssetListResponse",
+        "type": "object"
+      },
+      "RuntimeAssetResponse": {
+        "description": "One runtime version and the state of its download.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "bytes_done": {
+            "title": "Bytes Done",
+            "type": "integer"
+          },
+          "bytes_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Total"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "entry": {
+            "title": "Entry",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "file_count": {
+            "title": "File Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "ready_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready At"
+          },
+          "runtime": {
+            "title": "Runtime",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "runtime",
+          "version",
+          "source_url",
+          "entry",
+          "kind",
+          "status",
+          "error",
+          "sha256",
+          "size",
+          "bytes_done",
+          "bytes_total",
+          "file_count",
+          "active",
+          "created_at",
+          "updated_at",
+          "ready_at"
+        ],
+        "title": "RuntimeAssetResponse",
+        "type": "object"
+      },
+      "RuntimeAssetUpsert": {
+        "description": "Set a runtime's source; a new or changed source is downloaded.",
+        "properties": {
+          "entry": {
+            "maxLength": 512,
+            "title": "Entry",
+            "type": "string"
+          },
+          "runtime": {
+            "maxLength": 32,
+            "title": "Runtime",
+            "type": "string"
+          },
+          "source_url": {
+            "maxLength": 2000,
+            "title": "Source Url",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 64,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runtime",
+          "version",
+          "source_url",
+          "entry"
+        ],
+        "title": "RuntimeAssetUpsert",
+        "type": "object"
+      },
+      "RuntimeSuggestion": {
+        "description": "A documented default source (not downloaded until saved).",
+        "properties": {
+          "entry": {
+            "title": "Entry",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "runtime": {
+            "title": "Runtime",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runtime",
+          "version",
+          "source_url",
+          "entry",
+          "note"
+        ],
+        "title": "RuntimeSuggestion",
+        "type": "object"
+      },
       "SampleIn": {
         "description": "A pasted essay or a library exemplar; never a student's essay.",
         "properties": {
@@ -67617,6 +68556,35 @@
           }
         },
         "title": "SaveToFilesBody",
+        "type": "object"
+      },
+      "SaveTranslationsBody": {
+        "description": "Translations to store; they count as reviewed.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TranslationItem"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "lang": {
+            "enum": [
+              "en",
+              "uz",
+              "ru"
+            ],
+            "title": "Lang",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lang",
+          "items"
+        ],
+        "title": "SaveTranslationsBody",
         "type": "object"
       },
       "SavedFileResponse": {
@@ -70298,6 +71266,21 @@
               }
             ],
             "title": "Language"
+          },
+          "languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Languages"
           },
           "level": {
             "anyOf": [
@@ -82148,16 +83131,16 @@
         "type": "object"
       },
       "TextBlock-Input": {
-        "description": "A markdown text block.",
+        "description": "A rich text block: HTML, sanitized on validation (``rich_text``).",
         "properties": {
+          "html": {
+            "default": "",
+            "title": "Html",
+            "type": "string"
+          },
           "id": {
             "default": "",
             "title": "Id",
-            "type": "string"
-          },
-          "markdown": {
-            "default": "",
-            "title": "Markdown",
             "type": "string"
           },
           "type": {
@@ -82171,13 +83154,13 @@
         "type": "object"
       },
       "TextBlockInput": {
-        "description": "A Markdown text block (LaTeX goes between ``$...$`` or ``$$...$$``).",
+        "description": "An HTML text block (LaTeX goes in math spans, see ``TEXT_HTML_HELP``).",
         "properties": {
-          "markdown": {
-            "description": "Markdown. Headings, lists, tables, code and LaTeX are allowed.",
+          "html": {
+            "description": "Sanitized HTML. Allowed tags: p, br, h2, h3, h4, strong, em, u, s, code, pre, blockquote, ul, ol, li, a (http/https/mailto), img (https or /files/), table, thead, tbody, tr, th, td, hr, sub, sup, and span only as a math holder: <span class=\"math-inline\">x^2</span> or <span class=\"math-display\">..</span> (the TeX is its text). Everything else is removed. Headings start at h3.",
             "maxLength": 30000,
             "minLength": 1,
-            "title": "Markdown",
+            "title": "Html",
             "type": "string"
           },
           "type": {
@@ -82188,7 +83171,7 @@
           }
         },
         "required": [
-          "markdown"
+          "html"
         ],
         "title": "TextBlockInput",
         "type": "object"
@@ -83940,6 +84923,238 @@
         "title": "TransferredOut",
         "type": "object"
       },
+      "TranslationDraftBody": {
+        "description": "Draft one language with AI, for the whole course or one step.",
+        "properties": {
+          "lang": {
+            "enum": [
+              "en",
+              "uz",
+              "ru"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          }
+        },
+        "required": [
+          "lang"
+        ],
+        "title": "TranslationDraftBody",
+        "type": "object"
+      },
+      "TranslationFieldView": {
+        "description": "One field: its source text, the translation and its state.",
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_kind": {
+            "title": "Entity Kind",
+            "type": "string"
+          },
+          "field_path": {
+            "title": "Field Path",
+            "type": "string"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ai",
+                  "human"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "enum": [
+                  "draft",
+                  "reviewed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "missing",
+              "stale",
+              "current"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "entity_kind",
+          "entity_id",
+          "field_path",
+          "source",
+          "text",
+          "status",
+          "review",
+          "origin"
+        ],
+        "title": "TranslationFieldView",
+        "type": "object"
+      },
+      "TranslationItem": {
+        "description": "A human translation of one field.",
+        "properties": {
+          "entity_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_kind": {
+            "enum": [
+              "course",
+              "section",
+              "module",
+              "step"
+            ],
+            "title": "Entity Kind",
+            "type": "string"
+          },
+          "field_path": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Field Path",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 60000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_kind",
+          "entity_id",
+          "field_path",
+          "text"
+        ],
+        "title": "TranslationItem",
+        "type": "object"
+      },
+      "TranslationJobView": {
+        "description": "The queued AI draft job.",
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "TranslationJobView",
+        "type": "object"
+      },
+      "TranslationKey": {
+        "description": "One translatable field.",
+        "properties": {
+          "entity_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_kind": {
+            "enum": [
+              "course",
+              "section",
+              "module",
+              "step"
+            ],
+            "title": "Entity Kind",
+            "type": "string"
+          },
+          "field_path": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Field Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_kind",
+          "entity_id",
+          "field_path"
+        ],
+        "title": "TranslationKey",
+        "type": "object"
+      },
+      "TranslationsView": {
+        "description": "The fields of a course (or one step) in one target language.",
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/TranslationFieldView"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "source_lang": {
+            "title": "Source Lang",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_lang",
+          "languages",
+          "fields"
+        ],
+        "title": "TranslationsView",
+        "type": "object"
+      },
       "TurnBody": {
         "description": "A message of the learner.",
         "properties": {
@@ -83992,8 +85207,47 @@
         "type": "object"
       },
       "TutorAskBody": {
-        "description": "A question for the tutor.",
+        "description": "A question for the tutor and the page the student has open (ids only).",
         "properties": {
+          "attempt_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The student's own attempt shown on the page.",
+            "title": "Attempt Id"
+          },
+          "block_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The block in focus; the server loads its attempt and draft.",
+            "title": "Block Id"
+          },
+          "code_output": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Output of the last browser run of the focused code block.",
+            "title": "Code Output"
+          },
           "language": {
             "default": "en",
             "enum": [
@@ -84045,6 +85299,38 @@
           "remaining_today"
         ],
         "title": "TutorConversationOut",
+        "type": "object"
+      },
+      "TutorExplainBody": {
+        "description": "A missed question of the student's own attempt to explain.",
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "uz",
+              "ru",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "question_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "question_id"
+        ],
+        "title": "TutorExplainBody",
         "type": "object"
       },
       "TutorMessageOut": {
@@ -87067,6 +88353,54 @@
         "title": "VideoBlockInput",
         "type": "object"
       },
+      "VideoCaption": {
+        "description": "A WebVTT caption track of an interactive video: an upload or an https URL.",
+        "properties": {
+          "default": {
+            "default": false,
+            "title": "Default",
+            "type": "boolean"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "lang": {
+            "enum": [
+              "uz",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "url": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lang",
+          "label"
+        ],
+        "title": "VideoCaption",
+        "type": "object"
+      },
       "VideoCaptionsView": {
         "description": "The caption tracks of a video block with short-lived URLs.",
         "properties": {
@@ -87234,6 +88568,42 @@
         "title": "VideoStreamView",
         "type": "object"
       },
+      "VideoTranscript": {
+        "description": "A transcript of an interactive video in one language: text or a file.",
+        "properties": {
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "lang": {
+            "enum": [
+              "uz",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 100000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lang"
+        ],
+        "title": "VideoTranscript",
+        "type": "object"
+      },
       "Visibility-Output": {
         "description": "Who may see a published item.",
         "enum": [
@@ -87393,6 +88763,31 @@
           "options"
         ],
         "title": "WebAuthnOptionsResponse",
+        "type": "object"
+      },
+      "WebFiles": {
+        "description": "The starter files of a web preview exercise.",
+        "properties": {
+          "css": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Css",
+            "type": "string"
+          },
+          "html": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Html",
+            "type": "string"
+          },
+          "js": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Js",
+            "type": "string"
+          }
+        },
+        "title": "WebFiles",
         "type": "object"
       },
       "WebQuotaResponse": {
@@ -94695,14 +96090,9 @@
             "title": "Instructions",
             "type": "string"
           },
-          "language": {
+          "runtime": {
             "default": "python",
-            "enum": [
-              "python",
-              "javascript",
-              "sql"
-            ],
-            "title": "Language",
+            "title": "Runtime",
             "type": "string"
           },
           "solution": {
@@ -95019,16 +96409,16 @@
       },
       "app__interfaces__http__v1__notebooks__schemas_apply__TextBlock": {
         "additionalProperties": true,
-        "description": "A Markdown text block.",
+        "description": "A rich-text (sanitized HTML) block.",
         "properties": {
+          "html": {
+            "default": "",
+            "title": "Html",
+            "type": "string"
+          },
           "id": {
             "default": "",
             "title": "Id",
-            "type": "string"
-          },
-          "markdown": {
-            "default": "",
-            "title": "Markdown",
             "type": "string"
           },
           "type": {
@@ -95368,6 +96758,11 @@
             "title": "Criteria",
             "type": "array"
           },
+          "external_sources": {
+            "default": false,
+            "title": "External Sources",
+            "type": "boolean"
+          },
           "id": {
             "default": "",
             "title": "Id",
@@ -95454,12 +96849,21 @@
         "type": "object"
       },
       "app__modules__lms__domain__step_content__CodeBlock": {
-        "description": "A runnable code panel with starter code, an author solution and tests.",
+        "description": "A runnable code panel: a runtime profile, starter code, a solution and tests.\n\n``time_limit_ms`` and ``memory_mb`` take the runtime's defaults when omitted\nand may not exceed its maximums. ``grading=\"isolated\"`` (server-side, private\ntests) is allowed only for runtimes that support it.",
         "properties": {
           "graded": {
             "default": false,
             "title": "Graded",
             "type": "boolean"
+          },
+          "grading": {
+            "default": "browser",
+            "enum": [
+              "browser",
+              "isolated"
+            ],
+            "title": "Grading",
+            "type": "string"
           },
           "id": {
             "default": "",
@@ -95472,14 +96876,39 @@
             "title": "Instructions",
             "type": "string"
           },
-          "language": {
+          "json_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Json Schema"
+          },
+          "memory_mb": {
+            "default": 256,
+            "maximum": 1024.0,
+            "minimum": 16.0,
+            "title": "Memory Mb",
+            "type": "integer"
+          },
+          "runtime": {
             "default": "python",
             "enum": [
-              "python",
               "javascript",
-              "sql"
+              "sql",
+              "python",
+              "c",
+              "cpp",
+              "r",
+              "haskell",
+              "web",
+              "validate"
             ],
-            "title": "Language",
+            "title": "Runtime",
             "type": "string"
           },
           "solution": {
@@ -95494,6 +96923,12 @@
             "title": "Starter",
             "type": "string"
           },
+          "stdin_sample": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Stdin Sample",
+            "type": "string"
+          },
           "tests": {
             "items": {
               "$ref": "#/components/schemas/CodeTest"
@@ -95504,7 +96939,7 @@
           },
           "time_limit_ms": {
             "default": 5000,
-            "maximum": 30000.0,
+            "maximum": 60000.0,
             "minimum": 1000.0,
             "title": "Time Limit Ms",
             "type": "integer"
@@ -95514,6 +96949,33 @@
             "default": "code",
             "title": "Type",
             "type": "string"
+          },
+          "validate_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "yaml",
+                  "json",
+                  "toml",
+                  "ini"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validate Format"
+          },
+          "web_files": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebFiles"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "CodeBlock",
@@ -95662,12 +97124,26 @@
         "type": "object"
       },
       "app__modules__lms__domain__step_content__HtmlBlock": {
-        "description": "An author-uploaded custom HTML widget, served sandboxed.",
+        "description": "A custom HTML widget: an uploaded package served sandboxed, or an embed.\n\n``source=\"embed\"`` frames an approved provider page (``embed_url``, stored\nnormalised); ``source=\"upload\"`` serves the package, which may frame only the\napproved origins listed in ``allowed_sources``.",
         "properties": {
           "allow_fullscreen": {
             "default": false,
             "title": "Allow Fullscreen",
             "type": "boolean"
+          },
+          "allowed_sources": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Allowed Sources",
+            "type": "array"
+          },
+          "embed_url": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Embed Url",
+            "type": "string"
           },
           "entry": {
             "const": "index.html",
@@ -95698,6 +97174,15 @@
             "title": "Package Id",
             "type": "string"
           },
+          "source": {
+            "default": "upload",
+            "enum": [
+              "upload",
+              "embed"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
           "title": {
             "default": "",
             "maxLength": 200,
@@ -95722,6 +97207,14 @@
             "maxLength": 500,
             "title": "Caption",
             "type": "string"
+          },
+          "captions": {
+            "items": {
+              "$ref": "#/components/schemas/VideoCaption"
+            },
+            "maxItems": 3,
+            "title": "Captions",
+            "type": "array"
           },
           "file_id": {
             "anyOf": [
@@ -95755,6 +97248,14 @@
             ],
             "title": "Source",
             "type": "string"
+          },
+          "transcripts": {
+            "items": {
+              "$ref": "#/components/schemas/VideoTranscript"
+            },
+            "maxItems": 3,
+            "title": "Transcripts",
+            "type": "array"
           },
           "type": {
             "const": "interactive_video",
@@ -95801,16 +97302,16 @@
         "type": "object"
       },
       "app__modules__lms__domain__step_content__TextBlock": {
-        "description": "A markdown text block.",
+        "description": "A rich text block: HTML, sanitized on validation (``rich_text``).",
         "properties": {
+          "html": {
+            "default": "",
+            "title": "Html",
+            "type": "string"
+          },
           "id": {
             "default": "",
             "title": "Id",
-            "type": "string"
-          },
-          "markdown": {
-            "default": "",
-            "title": "Markdown",
             "type": "string"
           },
           "type": {
@@ -109355,6 +110856,156 @@
         "summary": "Activate Level Scheme",
         "tags": [
           "lms"
+        ]
+      }
+    },
+    "/v1/admin/lms/runtimes": {
+      "get": {
+        "description": "Every runtime version with status and progress, plus suggestions.",
+        "operationId": "list_runtime_assets_v1_admin_lms_runtimes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeAssetListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Runtime Assets",
+        "tags": [
+          "admin-lms-runtimes"
+        ]
+      },
+      "put": {
+        "description": "Save a runtime version; downloading starts in the background.",
+        "operationId": "upsert_runtime_asset_v1_admin_lms_runtimes_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeAssetUpsert"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeAssetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upsert Runtime Asset",
+        "tags": [
+          "admin-lms-runtimes"
+        ]
+      }
+    },
+    "/v1/admin/lms/runtimes/{asset_id}/activate": {
+      "post": {
+        "description": "Switch the runtime to a ready version (rollback).",
+        "operationId": "activate_runtime_asset_v1_admin_lms_runtimes__asset_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeAssetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate Runtime Asset",
+        "tags": [
+          "admin-lms-runtimes"
+        ]
+      }
+    },
+    "/v1/admin/lms/runtimes/{asset_id}/retry": {
+      "post": {
+        "description": "Download a version again.",
+        "operationId": "retry_runtime_asset_v1_admin_lms_runtimes__asset_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeAssetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Runtime Asset",
+        "tags": [
+          "admin-lms-runtimes"
         ]
       }
     },
@@ -145320,6 +146971,23 @@
               "title": "Attempt Id",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
           }
         ],
         "responses": {
@@ -145363,6 +147031,23 @@
               "format": "uuid",
               "title": "Attempt Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -145471,6 +147156,23 @@
               "format": "uuid",
               "title": "Attempt Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -145632,60 +147334,6 @@
           }
         },
         "summary": "Close Coach Session",
-        "tags": [
-          "lms"
-        ]
-      }
-    },
-    "/v1/lms/coach/sessions/{session_id}/explain-mistake": {
-      "post": {
-        "description": "Explain what is wrong in an answer without giving the solution.",
-        "operationId": "lms_coach_explain_mistake",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "session_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Session Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ExplainBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CoachReplyView"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Coach Explain Mistake",
         "tags": [
           "lms"
         ]
@@ -148372,7 +150020,7 @@
     },
     "/v1/lms/courses/{course_id}/steps/{step_id}": {
       "get": {
-        "description": "Return the live step without correct answers, with the caller's state.",
+        "description": "Return the live step in `lang` (source fallback), with the caller's state.",
         "operationId": "get_step_v1_lms_courses__course_id__steps__step_id__get",
         "parameters": [
           {
@@ -148393,6 +150041,23 @@
               "format": "uuid",
               "title": "Step Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -149243,6 +150908,241 @@
         ]
       }
     },
+    "/v1/lms/courses/{course_id}/translations": {
+      "get": {
+        "description": "Return every source field with its translation and state.",
+        "operationId": "get_translations_v1_lms_courses__course_id__translations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "enum": [
+                "en",
+                "uz",
+                "ru"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "step_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Step Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Translations",
+        "tags": [
+          "lms-authoring"
+        ]
+      },
+      "put": {
+        "description": "Store the translations; return the touched fields.",
+        "operationId": "save_translations_v1_lms_courses__course_id__translations_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Course Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveTranslationsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Translations",
+        "tags": [
+          "lms-authoring"
+        ]
+      }
+    },
+    "/v1/lms/courses/{course_id}/translations/ai-draft": {
+      "post": {
+        "description": "Queue an AI draft; a repeat within 5 minutes returns the same job.",
+        "operationId": "draft_translations_v1_lms_courses__course_id__translations_ai_draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Course Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationDraftBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationJobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Translations",
+        "tags": [
+          "lms-authoring"
+        ]
+      }
+    },
+    "/v1/lms/courses/{course_id}/translations/review": {
+      "post": {
+        "description": "Mark the drafts reviewed; return the touched fields.",
+        "operationId": "review_translations_v1_lms_courses__course_id__translations_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Course Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewTranslationsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Translations",
+        "tags": [
+          "lms-authoring"
+        ]
+      }
+    },
     "/v1/lms/courses/{course_id}/versions": {
       "get": {
         "description": "Return every version of the course, newest first.",
@@ -149399,7 +151299,7 @@
     },
     "/v1/lms/courses/{slug}": {
       "get": {
-        "description": "Show the course: description, staff, outline and the caller's progress.",
+        "description": "Show the course in `lang`: description, staff, outline and my progress.",
         "operationId": "get_course_v1_lms_courses__slug__get",
         "parameters": [
           {
@@ -149409,6 +151309,23 @@
             "schema": {
               "title": "Slug",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -149442,7 +151359,7 @@
     },
     "/v1/lms/courses/{slug}/landing": {
       "get": {
-        "description": "Describe the course; `?preview=1` shows drafts to people who can edit.",
+        "description": "Describe the course in `lang`; `?preview=1` shows drafts to editors.",
         "operationId": "get_course_landing_v1_lms_courses__slug__landing_get",
         "parameters": [
           {
@@ -149462,6 +151379,23 @@
               "default": false,
               "title": "Preview",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -149840,6 +151774,303 @@
         ]
       }
     },
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft": {
+      "get": {
+        "description": "Return my draft of a code block (empty fields when none is saved).",
+        "operationId": "get_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "step_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Step Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningCodeDraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Code Draft",
+        "tags": [
+          "lms"
+        ]
+      },
+      "put": {
+        "description": "Replace my draft of a code block.",
+        "operationId": "put_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "step_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Step Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningCodeDraftView"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningCodeDraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Code Draft",
+        "tags": [
+          "lms"
+        ]
+      }
+    },
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/grade": {
+      "post": {
+        "description": "Grade my submission against the block's tests on the server and keep the score.\n\nHidden tests report only whether they passed and an error category.",
+        "operationId": "grade_code_v1_lms_learning_steps__step_id__blocks__block_id__grade_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "step_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Step Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningGradeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningGradeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "413": {
+            "description": "The WASI module is larger than 8388608 bytes."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many grade requests; try again in a minute."
+          }
+        },
+        "summary": "Grade Code",
+        "tags": [
+          "lms"
+        ]
+      }
+    },
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/position": {
+      "get": {
+        "description": "Return where I stopped in an interactive video.",
+        "operationId": "get_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "step_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Step Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningVideoPositionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Video Position",
+        "tags": [
+          "lms"
+        ]
+      },
+      "put": {
+        "description": "Remember where I stopped in an interactive video.",
+        "operationId": "save_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "step_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Step Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningVideoPositionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningVideoPositionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Video Position",
+        "tags": [
+          "lms"
+        ]
+      }
+    },
     "/v1/lms/me/level": {
       "get": {
         "description": "Return my level on the platform, or in a course with `course_id`.",
@@ -150071,7 +152302,7 @@
     },
     "/v1/lms/public/courses/{course_id}/steps/{step_id}": {
       "get": {
-        "description": "Return a lesson of a public course without answers or personal state.",
+        "description": "Return a public lesson in `lang`, without answers or personal state.",
         "operationId": "get_public_step_v1_lms_public_courses__course_id__steps__step_id__get",
         "parameters": [
           {
@@ -150092,6 +152323,23 @@
               "format": "uuid",
               "title": "Step Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -150125,7 +152373,7 @@
     },
     "/v1/lms/public/courses/{slug}": {
       "get": {
-        "description": "Show a public course: description, staff names and outline, no progress.",
+        "description": "Show a public course in `lang`: description, staff names and outline.",
         "operationId": "get_public_course_v1_lms_public_courses__slug__get",
         "parameters": [
           {
@@ -150135,6 +152383,23 @@
             "schema": {
               "title": "Slug",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -150168,7 +152433,7 @@
     },
     "/v1/lms/public/courses/{slug}/landing": {
       "get": {
-        "description": "Describe a public course (what it teaches, authors, syllabus).",
+        "description": "Describe a public course in `lang` (what it teaches, authors, syllabus).",
         "operationId": "get_public_course_landing_v1_lms_public_courses__slug__landing_get",
         "parameters": [
           {
@@ -150178,6 +152443,23 @@
             "schema": {
               "title": "Slug",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -150206,6 +152488,89 @@
         "summary": "Get Public Course Landing",
         "tags": [
           "lms-public"
+        ]
+      }
+    },
+    "/v1/lms/runtimes": {
+      "get": {
+        "description": "The active version of every runtime that has one.",
+        "operationId": "list_active_runtimes_v1_lms_runtimes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ActiveRuntimeResponse"
+                  },
+                  "title": "Response List Active Runtimes V1 Lms Runtimes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Active Runtimes",
+        "tags": [
+          "lms-runtimes"
+        ]
+      }
+    },
+    "/v1/lms/runtimes/{runtime}/{version}/{path}": {
+      "get": {
+        "description": "Stream one runtime file from object storage (versioned, immutable).",
+        "operationId": "get_runtime_file_v1_lms_runtimes__runtime___version___path__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runtime",
+            "required": true,
+            "schema": {
+              "title": "Runtime",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "title": "Path",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Runtime File",
+        "tags": [
+          "lms-runtimes"
         ]
       }
     },
@@ -150345,6 +152710,23 @@
               "default": false,
               "title": "Preview",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
             }
           }
         ],
@@ -151405,6 +153787,60 @@
         ]
       }
     },
+    "/v1/lms/steps/{step_id}/tutor/explain-mistake": {
+      "post": {
+        "description": "Explain a missed question in the tutor chat; the server reads the attempt.",
+        "operationId": "lms_tutor_explain_mistake",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "step_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Step Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorExplainBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Explain Mistake",
+        "tags": [
+          "lms"
+        ]
+      }
+    },
     "/v1/lms/steps/{step_id}/viewed": {
       "post": {
         "description": "Record the view; a step without tests is completed by opening it.",
@@ -151418,6 +153854,25 @@
               "format": "uuid",
               "title": "Step Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "A text or video block the student opened; it is passed.",
+            "in": "query",
+            "name": "block_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A text or video block the student opened; it is passed.",
+              "title": "Block Id"
             }
           }
         ],

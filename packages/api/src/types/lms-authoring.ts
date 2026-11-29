@@ -67,7 +67,7 @@ export type Question = {
 export type CaptionTrack = Required<components["schemas"]["CaptionTrack"]>
 
 export type Block =
-  | { id: string; type: "text"; markdown: string }
+  | { id: string; type: "text"; html: string }
   | {
       id: string
       type: "video"

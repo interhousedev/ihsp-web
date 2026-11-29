@@ -43,22 +43,44 @@ export type ExamBlock = {
   scaling: ExamScaling | null
 }
 
-export type CodeLanguage = "python" | "javascript" | "sql"
+/** The runtime profile of a code block; `web` is a live HTML/CSS/JS preview, `validate` checks a config file. */
+export type CodeRuntime = "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate"
+/** Runtimes the server may grade on its own (`grading: "isolated"`). */
+export const ISOLATED_RUNTIMES: readonly CodeRuntime[] = ["c", "cpp", "python", "javascript", "sql"]
+export type CodeGrading = "browser" | "isolated"
+export type ValidateFormat = "yaml" | "json" | "toml" | "ini"
+export type WebFiles = { html: string; css: string; js: string }
 
-/** A test of a code block; a hidden test shows only its name to students. */
-export type CodeTest = { id: string; name: string; code: string; hidden: boolean }
+/**
+ * A test of a code block; a hidden test shows only its name to students. `stdin` feeds the program and
+ * `expected_stdout` (when set) is compared with its output; `code` is an assertion script of the runtime.
+ */
+export type CodeTest = {
+  id: string
+  name: string
+  code: string
+  stdin: string
+  expected_stdout: string
+  hidden: boolean
+}
 
 /** A runnable code block (authoring); `solution` never reaches students. */
 export type CodeBlock = {
   id: string
   type: "code"
-  language: CodeLanguage
+  runtime: CodeRuntime
   instructions: string
   starter: string
   solution: string
+  stdin_sample: string
   tests: CodeTest[]
-  /** 1000..30000, default 5000. */
+  /** 1000..60000, default 5000. */
   time_limit_ms: number
+  memory_mb: number
+  grading: CodeGrading
+  validate_format: ValidateFormat | null
+  json_schema: Record<string, unknown> | null
+  web_files: WebFiles | null
   graded: boolean
 }
 
@@ -67,8 +89,14 @@ export type HtmlBlock = {
   id: string
   type: "html"
   title: string
+  /** `upload`: a sandboxed package; `embed`: an approved provider page framed directly. */
+  source: "upload" | "embed"
   package_id: string
   entry: "index.html"
+  /** Embed mode: the provider page, normalised by the server (e.g. Scratch `/projects/{id}/embed`). */
+  embed_url: string
+  /** Upload mode: approved origins the widget may nest in its own frames. */
+  allowed_sources: string[]
   /** 200..2000, default 600. */
   height_px: number
   allow_fullscreen: boolean
@@ -96,30 +124,74 @@ export type LearningExamBlock = {
   result?: BlockResult | null
 }
 
-/** A code block as the student sees it: no solution; hidden tests have empty `code`. */
+/** A test as the student sees it; hidden tests have empty `code`, `stdin` and `expected_stdout`. */
+export type LearningCodeTest = {
+  id: string
+  name: string
+  hidden: boolean
+  code: string
+  stdin: string
+  expected_stdout: string
+}
+
+/** A code block as the student sees it: no solution; with `grading: "isolated"` hidden tests are not listed. */
 export type LearningCodeBlock = {
   id: string
   type: "code"
-  language: CodeLanguage
+  runtime: CodeRuntime
   instructions: string
   starter: string
-  tests: { id: string; name: string; hidden: boolean; code: string }[]
+  stdin_sample: string
+  tests: LearningCodeTest[]
   time_limit_ms: number
+  memory_mb: number
+  grading: CodeGrading
+  validate_format: ValidateFormat | null
+  json_schema: Record<string, unknown> | null
+  web_files: WebFiles | null
   graded: boolean
   passed: boolean
   /** My best reported score (graded blocks). */
   result?: BlockResult | null
 }
 
+/** My saved draft of a code block (empty fields when none is saved). */
+export type LearningCodeDraft = { source: string; stdin: string; files?: WebFiles | null }
+
+/** POST .../grade: source code, or a WebAssembly module compiled in the browser (c/cpp). */
+export type LearningGradeBody = { source: string | null; wasm_b64: string | null; stdin?: string | null }
+
+export type LearningGradeTestResult = {
+  test_id: string
+  passed: boolean
+  hidden: boolean
+  stdout?: string | null
+  /** For hidden tests only an error category. */
+  error?: string | null
+}
+
+/** The server's grade: `passed` of `total` tests; `score` is 0..100. */
+export type LearningGrade = { passed: number; total: number; score: number; results: LearningGradeTestResult[] }
+
+/** An active runtime: its files are served same-origin under `base_url`; `entry` is the loader file. */
+export type ActiveRuntime = { runtime: string; version: string; base_url: string; entry: string }
+
 /** The hidden tests of a graded code block, fetched on submit. */
-export type LearningHiddenTests = { tests: { id: string; name: string; hidden: boolean; code: string }[] }
+export type LearningHiddenTests = { tests: LearningCodeTest[] }
 
 export type LearningHtmlBlock = {
   id: string
   type: "html"
   title: string
+  source: "upload" | "embed"
   package_id: string
   entry: string
+  embed_url: string
+  /** The provider's own page: always offered as "open in a new tab". */
+  open_url: string
+  /** Embed mode: the origin the frame loads from. */
+  frame_origin: string
+  allowed_sources: string[]
   height_px: number
   allow_fullscreen: boolean
   graded: boolean
@@ -230,6 +302,8 @@ export type AiReviewBlock = {
   /** At most 10. */
   reference_files: AiReviewFile[]
   web_search: boolean
+  /** Allow the reviewer to use external sources (default false). */
+  external_sources?: boolean
   /** At most 30, each up to 200 characters. */
   private_topics: string[]
   /** 1..20, default 3. */

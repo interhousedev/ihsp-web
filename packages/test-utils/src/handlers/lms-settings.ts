@@ -14,6 +14,7 @@ export const courseSettingsFixture: CourseSettingsView = {
   banner_file_id: null,
   accent_color: "#2563eb",
   language: "en",
+  languages: ["en"],
   level: "beginner",
   workload_hours_per_week: 4,
   duration_weeks: 10,

@@ -8,7 +8,9 @@ import type {
   ExamSession,
   HtmlWidgetLaunch,
   LearningHiddenTests,
+  TutorAskBody,
   TutorConversation,
+  TutorExplainBody,
   VideoCaptions,
   VideoChecks,
 } from "@ihsp/api"
@@ -79,12 +81,26 @@ const finishedExam = (blockId: string): ExamSession => ({
 
 let examAnswers: Record<string, Record<string, Answer>> = {}
 let tutorMessages: TutorConversation["messages"] = []
+let tutorRequests: Partial<TutorAskBody>[] = []
+let tutorExplainRequests: Partial<TutorExplainBody>[] = []
 let reviewMessages: AiReviewMessage[] = []
 
 export function resetLmsWidgetsState(): void {
   examAnswers = {}
   tutorMessages = []
+  tutorRequests = []
+  tutorExplainRequests = []
   reviewMessages = []
+}
+
+/** The bodies of `POST /v1/lms/steps/{id}/tutor` since the last reset, oldest first. */
+export function lmsTutorRequests(): Partial<TutorAskBody>[] {
+  return tutorRequests
+}
+
+/** The bodies of `POST /v1/lms/steps/{id}/tutor/explain-mistake` since the last reset, oldest first. */
+export function lmsTutorExplainRequests(): Partial<TutorExplainBody>[] {
+  return tutorExplainRequests
 }
 
 const launch = (kind: string, blockId: string): HtmlWidgetLaunch => ({
@@ -150,7 +166,9 @@ export const lmsWidgetsHandlers = [
   }),
   http.post(apiUrl("/v1/lms/courses/:courseId/steps/:stepId/blocks/:blockId/hidden-tests"), () => {
     const body: LearningHiddenTests = {
-      tests: [{ id: "h1", name: "hidden 1", hidden: true, code: "assert solve(2) == 4" }],
+      tests: [
+        { id: "h1", name: "hidden 1", hidden: true, code: "assert solve(2) == 4", stdin: "", expected_stdout: "" },
+      ],
     }
     return HttpResponse.json(body)
   }),
@@ -159,11 +177,24 @@ export const lmsWidgetsHandlers = [
     return HttpResponse.json(body)
   }),
   http.post(apiUrl("/v1/lms/steps/:stepId/tutor"), async ({ request }) => {
-    const { message } = await readJson<{ message: string }>(request)
+    const ask = await readJson<TutorAskBody>(request)
+    tutorRequests = [...tutorRequests, ask]
+    const { message } = ask
     tutorMessages = [
       ...tutorMessages,
       { role: "student", text: message ?? "", created_at: NOW },
       { role: "tutor", text: "What have you tried so far?", created_at: NOW },
+    ]
+    const body: TutorConversation = { messages: tutorMessages, remaining_today: 19 }
+    return HttpResponse.json(body)
+  }),
+  http.post(apiUrl("/v1/lms/steps/:stepId/tutor/explain-mistake"), async ({ request }) => {
+    const explain = await readJson<TutorExplainBody>(request)
+    tutorExplainRequests = [...tutorExplainRequests, explain]
+    tutorMessages = [
+      ...tutorMessages,
+      { role: "student", text: "Explain my mistake", created_at: NOW },
+      { role: "tutor", text: "You mixed up the order of operations.", created_at: NOW },
     ]
     const body: TutorConversation = { messages: tutorMessages, remaining_today: 19 }
     return HttpResponse.json(body)

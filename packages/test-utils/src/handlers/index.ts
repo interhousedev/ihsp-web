@@ -106,7 +106,7 @@ export { h5pPackageFixture } from "./lms-interactive"
 export { badgePublicFixture, earnedBadgeFixture, myBadgesFixture } from "./lms-badges"
 export { certSettingsFixture, resetLmsCertificatesState } from "./lms-certificates"
 export { engagementSummaryFixture, resetEngagementState } from "./lms-engagement"
-export { resetLmsWidgetsState } from "./lms-widgets"
+export { lmsTutorExplainRequests, lmsTutorRequests, resetLmsWidgetsState } from "./lms-widgets"
 export { courseLandingFixture, courseSettingsFixture, resetLmsSettings } from "./lms-settings"
 export {
   currentFactors,

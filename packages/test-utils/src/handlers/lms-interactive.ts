@@ -36,6 +36,12 @@ export const lmsInteractiveHandlers = [
       completed: Boolean(statement?.result?.completion),
     })
   }),
+  http.get(apiUrl("/v1/lms/learning/steps/:stepId/blocks/:blockId/position"), () =>
+    HttpResponse.json({ position_sec: 0 }),
+  ),
+  http.put(apiUrl("/v1/lms/learning/steps/:stepId/blocks/:blockId/position"), async ({ request }) =>
+    HttpResponse.json(await readJson<{ position_sec: number }>(request)),
+  ),
   // Option `a` is the right one of every question.
   http.post(apiUrl("/v1/lms/steps/:stepId/blocks/:blockId/interactions/:interactionId/answer"), async ({ request }) => {
     const optionIds = (await readJson<{ option_ids: string[] }>(request)).option_ids ?? []
