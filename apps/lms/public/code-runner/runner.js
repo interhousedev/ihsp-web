@@ -322,10 +322,10 @@ del pyodide, _name
       '.ihsp_in <- file("/tmp/ihsp-stdin", open = "r")\n' +
       'readline <- function(prompt = "") { cat(prompt); x <- readLines(.ihsp_in, n = 1L, warn = FALSE); if (length(x) == 0L) "" else x }\n' +
       // The usual ways of reading standard input in R scripts: file("stdin"), stdin() and readLines("stdin").
-      'stdin <- function() .ihsp_in\n' +
+      "stdin <- function() .ihsp_in\n" +
       'file <- function(description = "", ...) if (identical(description, "stdin")) .ihsp_in else base::file(description, ...)\n' +
       'readLines <- function(con = stdin(), ...) base::readLines(if (identical(con, "stdin")) .ihsp_in else con, ...)\n' +
-      'close <- function(con, ...) if (identical(con, .ihsp_in)) invisible(NULL) else base::close(con, ...)\n'
+      "close <- function(con, ...) if (identical(con, .ihsp_in)) invisible(NULL) else base::close(con, ...)\n"
     const start = async () => {
       try {
         // An opaque origin cannot start a worker from a URL: hand WebR a blob: copy of its worker script.
@@ -436,10 +436,7 @@ del pyodide, _name
             }
           }
         })
-        const Module = await Promise.race([
-          factory({ locateFile: (file) => new URL(file, loader).href }),
-          missing,
-        ])
+        const Module = await Promise.race([factory({ locateFile: (file) => new URL(file, loader).href }), missing])
         self.fetch = nativeFetch
         if (typeof Module.xkernel !== "function") throw new Error("the module has no xeus kernel")
         const kernel = new Module.xkernel()
@@ -820,7 +817,10 @@ del pyodide, _name
     entry.ready = new Promise((resolve, reject) => {
       // Loading has its own limit (the run limit starts once the runtime is ready): a runtime that never
       // answers must not hang the run, retries included.
-      const timer = setTimeout(() => reject(new Error("The runtime could not start (no answer in 60 s)")), LOAD_LIMIT_MS)
+      const timer = setTimeout(
+        () => reject(new Error("The runtime could not start (no answer in 60 s)")),
+        LOAD_LIMIT_MS,
+      )
       IhspRetry.withRetry(attempt, { deadline })
         .then(resolve, reject)
         .finally(() => clearTimeout(timer))
@@ -956,16 +956,18 @@ del pyodide, _name
   const sqlRows = (text) => {
     const lines = text.replace(/\r\n/g, "\n").split("\n")
     const separator = (line) => line !== undefined && /^-+(-\+-+)*\s*$/.test(line)
-    return lines
-      .filter((line, i) => !separator(line) && !separator(lines[i + 1]))
-      // NULL is an empty cell, as the server grader prints it.
-      .map((line) =>
-        line
-          .split("|")
-          .map((cell) => (cell.trim() === "NULL" ? "" : cell.trim()))
-          .join(" | "),
-      )
-      .join("\n")
+    return (
+      lines
+        .filter((line, i) => !separator(line) && !separator(lines[i + 1]))
+        // NULL is an empty cell, as the server grader prints it.
+        .map((line) =>
+          line
+            .split("|")
+            .map((cell) => (cell.trim() === "NULL" ? "" : cell.trim()))
+            .join(" | "),
+        )
+        .join("\n")
+    )
   }
 
   /** Assertion tests run inside the program run; the others only compare output. */
