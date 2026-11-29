@@ -61,6 +61,8 @@ export type Question = {
   formula?: { expression: string; variables: string[]; mode: "symbolic" | "numeric"; tolerance: number }
   /** Programming: no code is run; the reported output is compared, or a reviewer scores it. */
   code?: { language: string; starter: string; expected_outputs: string[] }
+  /** Exam questions: the reading passage (sanitized HTML by the server; empty: none). */
+  passage?: string
 }
 
 /** A WebVTT caption track of a video block (WCAG 1.2.2); the server fills `default`. */

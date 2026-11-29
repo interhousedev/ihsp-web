@@ -65,6 +65,10 @@ export type GroupItem = {
   unregistered_count: number
   curator: PersonRef | null
   head_student: PersonRef | null
+  /** A room name or number, up to 64 characters. */
+  homeroom?: string | null
+  /** The curator hid the student list from other groups. */
+  students_hidden?: boolean
 }
 
 export type GroupStudent = {
@@ -231,6 +235,8 @@ export type GroupPatchBody = {
   status?: "active" | "archived"
   name?: string
   current_semester?: number
+  homeroom?: string | null
+  students_hidden?: boolean
 }
 export type AdminGroupsParams = { status?: "active" | "archived"; include_hidden?: boolean }
 

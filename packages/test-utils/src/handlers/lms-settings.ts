@@ -69,6 +69,8 @@ export const courseLandingFixture: CourseLanding = {
   authors: [{ user: { id: ids.teacherRakhimov, first_name: "Timur", last_name: "Rakhimov" }, role: "Author" }],
   syllabus: [{ title: "Limits", steps: [{ title: "What is a limit?" }, { title: "Limit laws" }] }],
   enrolment: { open: true, starts_at: null, ends_at: null, can_enrol: true, enrolled: false },
+  badges: [],
+  certificate_tiers: [],
 }
 
 let settings: CourseSettingsView = structuredClone(courseSettingsFixture)

@@ -302,6 +302,8 @@ export type MediaGrant = {
 }
 export type MediaGrants = { items: MediaGrant[] }
 export type AttemptAnswersBody = { answers: Record<string, Answer> }
+/** `POST .../tests/{block_id}/check`: the guest attempt and its answers, kept by the browser until the check. */
+export type GuestCheckBody = AttemptAnswersBody & { attempt_id: string }
 export type AttemptOverrideBody = { score: number; comment: string }
 export type LmsCardReviewBody = { rating: ReviewRating }
 /** `preview=true` starts a preview attempt for staff with `view_drafts`. */

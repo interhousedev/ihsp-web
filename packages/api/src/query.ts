@@ -14,7 +14,7 @@ export function queryOptions<T>(definition: QueryDefinition<T>): QueryDefinition
 }
 
 /** Options accepted by every endpoint function as its last argument. */
-export type RequestOptions = { signal?: AbortSignal; cache?: RequestCache }
+export type RequestOptions = { signal?: AbortSignal; cache?: RequestCache; headers?: Record<string, string> }
 
 /** Encodes one path segment (slugs, tokens and ids are user-controlled strings). */
 export function seg(value: string | number): string {

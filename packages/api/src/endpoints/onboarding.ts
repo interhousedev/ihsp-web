@@ -38,3 +38,16 @@ export function postOnboardingCertificatesDone(opts?: RequestOptions): Promise<O
 export function postOnboardingRefreshEmis(opts?: RequestOptions): Promise<OnboardingEmisResult> {
   return api.post<OnboardingEmisResult>("/v1/me/onboarding/certificates/refresh-emis", undefined, opts)
 }
+
+/** The ecosystem welcome tour state: `completed_at` is null until the user finishes or skips it. */
+export type WelcomeTour = { completed_at: string | null }
+
+/** GET /v1/onboarding/welcome — whether the caller has seen the welcome tour. */
+export function getWelcomeTour(opts?: RequestOptions): Promise<WelcomeTour> {
+  return api.get<WelcomeTour>("/v1/onboarding/welcome", opts)
+}
+
+/** POST /v1/onboarding/welcome/complete — marks the welcome tour as seen (finished or skipped). */
+export function completeWelcomeTour(opts?: RequestOptions): Promise<WelcomeTour> {
+  return api.post<WelcomeTour>("/v1/onboarding/welcome/complete", undefined, opts)
+}

@@ -2,6 +2,7 @@
 
 import { api } from "../client"
 import { queryOptions, seg, type RequestOptions } from "../query"
+import type { components } from "../generated/openapi"
 
 // TODO(contract): replace with generated types once the backend publishes the routes.
 export type CourseLanguage = "uz" | "ru" | "en"
@@ -126,11 +127,17 @@ export type CourseLanding = {
   authors: { user: { id: string; first_name: string; last_name: string }; role: string }[]
   syllabus: { title: string; steps: { title: string }[] }[]
   enrolment: { open: boolean; starts_at: string | null; ends_at: string | null; can_enrol: boolean; enrolled: boolean }
+  badges: components["schemas"]["LearningLandingBadgeView"][]
+  certificate_tiers: components["schemas"]["LearningLandingTierView"][]
 }
 
 export const lmsSettingsKey = (courseId: string) => ["lms", "course", courseId, "settings"] as const
 export const lmsLinkCheckKey = (courseId: string) => ["lms", "course", courseId, "link-check"] as const
-export const lmsLandingKey = (slug: string, preview: boolean) => ["lms", "course", slug, "landing", preview] as const
+/** Prefix-matches every language: invalidating `lmsLandingKey(slug, preview)` refreshes all of them. */
+export const lmsLandingKey = (slug: string, preview: boolean, lang?: string) =>
+  lang
+    ? (["lms", "course", slug, "landing", preview, lang] as const)
+    : (["lms", "course", slug, "landing", preview] as const)
 
 /** GET /v1/lms/courses/{id}/settings — course:edit. */
 export function getLmsCourseSettings(courseId: string, opts?: RequestOptions): Promise<CourseSettingsView> {
@@ -171,25 +178,39 @@ export const getLmsCourseLinkCheckQuery = (courseId: string) =>
     queryFn: ({ signal }) => getLmsCourseLinkCheck(courseId, { signal }),
   })
 
-/** GET /v1/lms/courses/{slug}/landing[?preview=1] — the learner landing page. */
-export function getLmsCourseLanding(slug: string, preview = false, opts?: RequestOptions): Promise<CourseLanding> {
+/** GET /v1/lms/courses/{slug}/landing[?preview=1][&lang=] — the learner landing page; `lang` picks the badge texts. */
+export function getLmsCourseLanding(
+  slug: string,
+  preview = false,
+  opts?: RequestOptions & { lang?: string },
+): Promise<CourseLanding> {
+  const { lang, ...rest } = opts ?? {}
+  const query = { ...(preview ? { preview: 1 } : {}), ...(lang ? { lang } : {}) }
   return api.get<CourseLanding>(`/v1/lms/courses/${seg(slug)}/landing`, {
-    ...opts,
-    query: preview ? { preview: 1 } : undefined,
+    ...rest,
+    query: Object.keys(query).length ? query : undefined,
   })
 }
-export const getLmsCourseLandingQuery = (slug: string, preview = false) =>
+export const getLmsCourseLandingQuery = (slug: string, preview = false, lang?: string) =>
   queryOptions({
-    queryKey: lmsLandingKey(slug, preview),
-    queryFn: ({ signal }) => getLmsCourseLanding(slug, preview, { signal }),
+    queryKey: lmsLandingKey(slug, preview, lang),
+    queryFn: ({ signal }) => getLmsCourseLanding(slug, preview, { signal, lang }),
   })
 
-/** GET /v1/lms/public/courses/{slug}/landing — no token; the landing of a published public course. */
-export function getPublicLmsCourseLanding(slug: string, opts?: RequestOptions): Promise<CourseLanding> {
-  return api.get<CourseLanding>(`/v1/lms/public/courses/${seg(slug)}/landing`, { ...opts, auth: "none" })
+/** GET /v1/lms/public/courses/{slug}/landing[?lang=] — no token; the landing of a published public course. */
+export function getPublicLmsCourseLanding(
+  slug: string,
+  opts?: RequestOptions & { lang?: string },
+): Promise<CourseLanding> {
+  const { lang, ...rest } = opts ?? {}
+  return api.get<CourseLanding>(`/v1/lms/public/courses/${seg(slug)}/landing`, {
+    ...rest,
+    auth: "none",
+    query: lang ? { lang } : undefined,
+  })
 }
-export const getPublicLmsCourseLandingQuery = (slug: string) =>
+export const getPublicLmsCourseLandingQuery = (slug: string, lang?: string) =>
   queryOptions({
-    queryKey: ["lms", "public", "course", slug, "landing"] as const,
-    queryFn: ({ signal }) => getPublicLmsCourseLanding(slug, { signal }),
+    queryKey: ["lms", "public", "course", slug, "landing", ...(lang ? [lang] : [])] as const,
+    queryFn: ({ signal }) => getPublicLmsCourseLanding(slug, { signal, lang }),
   })

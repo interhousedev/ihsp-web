@@ -47,12 +47,14 @@ import type { getLmsAiReviewSession, getLmsAiReviewSessions, getLmsAiReviewSubmi
 import type { getLmsCourseAccess, getLmsCourseBroadcasts, getLmsCourseCompare, getLmsCourseDraft, getLmsCoursePending, getLmsCoursePreviewStep, getLmsCourseStaff, getLmsCourseVersion, getLmsCourseVersions, getLmsCreators, getLmsStepDiff, getLmsStepDraft, getLmsStepHistory, patchLmsCourseBroadcast, patchLmsCourseSettings, patchLmsCourseStaff, postLmsCourseBroadcast, postLmsCourseDiscard, postLmsCourseDraftOutline, postLmsCourseInviteCode, postLmsCoursePublish, postLmsCourseStaff, postLmsCourseSteps, postLmsCourseVersionRestore, postLmsCourses, postLmsStepCheckpoints, postLmsStepDiscard, postLmsStepRestore, putLmsCourseAccess, putLmsCourseDraftMeta, putLmsCreator, putLmsStepAccess, putLmsStepDraft } from "./endpoints/lms-authoring"
 import type { getCourseBadges, getMyBadges, getUserBadges, postCourseBadgeImage } from "./endpoints/lms-badges"
 import type { getCertVerification } from "./endpoints/lms-certificates"
+import type { getEmbedOrigins, putEmbedOrigins } from "./endpoints/lms-embed-origins"
 import type { getLmsCourseQuests, getLmsEngagementMastery, getLmsEngagementQuests, getLmsEngagementReview, getLmsEngagementSettings, getLmsEngagementSummary, getLmsEngagementXp, patchLmsCourseQuest, postLmsCourseQuest, postLmsEngagementReviewAnswer, postLmsEngagementReviewGrade, putLmsEngagementSettings } from "./endpoints/lms-engagement"
+import type { getLmsExamParamsSchema, getLmsExamTemplates } from "./endpoints/lms-exam-templates"
 import type { getLmsHtmlWidgetLaunch, getLmsPreviewHtmlWidgetLaunch, postLmsHtmlWidget } from "./endpoints/lms-html-widgets"
 import type { postLmsCourseCopy, postLmsCourseImport } from "./endpoints/lms-imscc"
 import type { getLmsCodeDraft, getLmsH5PLaunch, getLmsPreviewH5PLaunch, getLmsRuntimes, getLmsVideoPosition, postLmsCodeGrade, postLmsH5PPackage, postLmsH5PResult, postLmsHiddenTests, postLmsInteractionAnswer, postLmsWidgetResult, putLmsCodeDraft, putLmsVideoPosition } from "./endpoints/lms-interactive"
-import type { getLmsAttempt, getLmsCourse, getLmsCourseStep, getLmsCourseStudents, getLmsCourses, getLmsMediaGrants, getLmsMyCourses, getLmsPreviewStepCaptions, getLmsPreviewStepVideo, getLmsStepCaptions, getLmsStepCardsNext, getLmsStepVideo, getPublicLmsCourseStep, getPublicLmsCourses, postLmsAttemptOverride, postLmsAttemptSubmit, postLmsCourseEnroll, postLmsJoin, postLmsMediaRedeem, postLmsStepBlockAttempts, postLmsStepCardReview, postLmsStepViewed, putLmsAttemptAnswers } from "./endpoints/lms-learning"
-import type { getLmsCourseSettings, getPublicLmsCourseLanding, patchLmsCourseDetails, postLmsCourseJoinCode, postLmsCourseLinkCheck } from "./endpoints/lms-settings"
+import type { getLmsAttempt, getLmsCourse, getLmsCourseStep, getLmsCourseStudents, getLmsCourses, getLmsMediaGrants, getLmsMyCourses, getLmsPreviewStepCaptions, getLmsPreviewStepVideo, getLmsStepCaptions, getLmsStepCardsNext, getLmsStepVideo, getPublicLmsCourseStep, getPublicLmsCourses, postLmsAttemptOverride, postLmsAttemptSubmit, postLmsCourseEnroll, postLmsJoin, postLmsMediaRedeem, postLmsStepBlockAttempts, postLmsStepCardReview, postLmsStepViewed, postPublicLmsCodeGrade, postPublicLmsTestAttempt, postPublicLmsTestCheck, putLmsAttemptAnswers } from "./endpoints/lms-learning"
+import type { getLmsCourseSettings, patchLmsCourseDetails, postLmsCourseJoinCode, postLmsCourseLinkCheck } from "./endpoints/lms-settings"
 import type { getLmsTutor, postLmsTutor, postLmsTutorExplainMistake, postLmsVideoChecksSuggest } from "./endpoints/lms-tutor"
 import type { getAdminLoginCues, getIdLoginCueGroups, getIdLoginCueNames, postAdminLoginCue, postAdminLoginCuesBulk, postAdminLoginCuesBulkDelete, postIdRegisterCue } from "./endpoints/login-cues"
 import type { getAdminSubjectPeople, getAdminSyncRuns, getMeGrades, getMeGradesDay, getMeGroupRating, getMeLessonResults, getMeRecordBook, getMeSubject, getMeSubjectLessons, getMeSubjects, postAdminStudentSyncStop, postAdminSubjectEmisPull, postAdminSyncMaterials, postAdminSyncRun, postAdminSyncRunStop } from "./endpoints/marks"
@@ -73,7 +75,9 @@ import type { getMyOverallRating } from "./endpoints/rating"
 import type { getInternalEmisProfile, getInternalEmisRatings, getInternalEmisSubjects, postIdReclaimEmail, postIdReclaimEmis, postIdRegisterComplete, postIdRegisterEmail, postIdRegisterEmis } from "./endpoints/registration"
 import type { getAdminGroup, getAdminGroups, getAdminLessons, getAdminRooms, getAdminStudents, getAdminSubjects, getAdminTerms, getAdminTimetable, getMeProfile, getMeTimetable, getStaffGroup, getStaffGroups, getStaffTimetable, patchAdminGroup, patchAdminLesson, patchAdminRoom, patchAdminSubject, patchAdminTerm, patchAdminTimetable, postAdminGroups, postAdminLessons, postAdminRoomArchive, postAdminRoomMerge, postAdminRoomRegeneratePin, postAdminStudentsImport, postAdminStudentsImportConfirm, postAdminSubjects, postAdminTerms, postAdminTimetable, postAdminTimetableCheck, postAdminTimetableCopy, putAdminGroupHidden, putAdminGroupSubgroups, putStaffGroupSubgroups } from "./endpoints/schedule"
 import type { getFileShares, getLinkedSets, getNotebookShares, getShareRecipients, getSharedFileUrl, getSharedFiles, getSharedNotebooks, postFileShareLink, postJoinFile, postJoinNotebook, postLinkedSet, postNotebookCopy, postNotebookShareLink } from "./endpoints/sharing"
+import type { getSpGroup, getSpGroups } from "./endpoints/sp-groups"
 import type { getMeStudentCard, postMeStudentCardGoogleWallet, postMeStudentCardToken } from "./endpoints/student-card"
+import type { getMeProfilePrivacy, getStudentProfile, postMeProfileInterestsImport, putMeProfilePrivacy, searchStudents } from "./endpoints/student-profiles"
 import type { deleteAdminUserPhoto, deleteStaffMePhoto, getAdminTeacherContacts, getMeTeacher, getMeTeacherTimetable, getMeTeachers, getStaffMeContacts, putAdminTeacherContacts, putAdminUserPhoto, putStaffMeContacts, putStaffMePhoto } from "./endpoints/teachers"
 import type { getAdminWorkOffStats, getAdminWorkOffs } from "./endpoints/work-offs-admin"
 import type { getMeWorkOffs } from "./endpoints/work-offs-me"
@@ -106,7 +110,7 @@ import type { AnnotationInput, AnnotationsParams, AnnotationsSyncBody, ApproveSu
 import type { LinkCreateBody, LinkDisableBody, ModerationQueueParams, ModerationSearchParams, MyLinksParams, ResourceCreateBody, ResourceHideBody, ShareCreateBody } from "./types/links"
 import type { AccessRuleBody, CheckpointBody, CourseBroadcastBody, CourseBroadcastPatchBody, CourseCreateBody, CourseSettingsBody, CourseStaffBody, CourseStaffPatchBody, DraftMetaBody, OutlineOpsBody, PublishBody, RestoreRevisionBody, StepCreateBody, StepDraftBody, VersionCompareParams } from "./types/lms-authoring"
 import type { EngagementSettings, QuestBody, ReviewAnswerBody } from "./types/lms-engagement"
-import type { AttemptAnswersBody, AttemptOverrideBody, AttemptStartParams, CourseCatalogParams, CourseJoinBody, LmsCardReviewBody, MediaRedeemBody } from "./types/lms-learning"
+import type { AttemptAnswersBody, AttemptOverrideBody, AttemptStartParams, CourseCatalogParams, CourseJoinBody, GuestCheckBody, LmsCardReviewBody, MediaRedeemBody } from "./types/lms-learning"
 import type { LearningGradeBody } from "./types/lms-widgets"
 import type { LoginCueBody, LoginCueBulkBody, LoginCueBulkDeleteBody, LoginCuesParams, RegisterCueBody } from "./types/login-cues"
 import type { ResyncMaterialsBody, SemesterParams, SubjectEmisPullBody, SubjectLessonsParams, SyncRunBody, SyncRunsParams } from "./types/marks"
@@ -118,6 +122,7 @@ import type { ReportBody } from "./types/public"
 import type { PushSubscriptionBody, PushUnsubscribeBody } from "./types/push"
 import type { EmisRatingsParams, ReclaimCompleteBody, ReclaimEmailBody, ReclaimEmisBody, RegisterCompleteBody, RegisterEmailBody, RegisterEmisBody } from "./types/registration"
 import type { AdminGroupsParams, AdminLessonsParams, AdminRoomsParams, AdminStudentsParams, AdminSubjectsParams, AdminTimetableParams, ExtraLessonInput, GroupCreateBody, GroupPatchBody, LessonPatchBody, RoomMergeBody, RoomRenameBody, SubgroupAssignmentsBody, SubjectCreateBody, SubjectPatchBody, TermInput, TermPatch, TimetableCopyBody, TimetableEntryInput, TimetablePatchBody, TimetableRangeParams } from "./types/schedule"
+import type { ProfilePrivacyIn } from "./types/student-profiles"
 import type { TeacherContacts, TeacherTimetableParams } from "./types/teachers"
 import type { AdminWorkOffsParams, WorkOffStatsParams } from "./types/work-offs-admin"
 import type { MyWorkOffsParams } from "./types/work-offs-me"
@@ -2420,6 +2425,14 @@ export const response_getUserBadges: ResponseOf<"/v1/lms/users/{user_id}/badges"
 declare const res_getCertVerification: Awaited<ReturnType<typeof getCertVerification>>
 export const response_getCertVerification: ResponseOf<"/v1/certificates/verify/{code}", "get"> = res_getCertVerification
 
+// GET /v1/lms/embed-origins — getEmbedOrigins
+declare const res_getEmbedOrigins: Awaited<ReturnType<typeof getEmbedOrigins>>
+export const response_getEmbedOrigins: ResponseOf<"/v1/lms/embed-origins", "get"> = res_getEmbedOrigins
+
+// PUT /v1/lms/embed-origins — putEmbedOrigins
+declare const res_putEmbedOrigins: Awaited<ReturnType<typeof putEmbedOrigins>>
+export const response_putEmbedOrigins: ResponseOf<"/v1/lms/embed-origins", "put"> = res_putEmbedOrigins
+
 // GET /v1/lms/engagement/summary — getLmsEngagementSummary
 declare const res_getLmsEngagementSummary: Awaited<ReturnType<typeof getLmsEngagementSummary>>
 export const response_getLmsEngagementSummary: ResponseOf<"/v1/lms/engagement/summary", "get"> = res_getLmsEngagementSummary
@@ -2479,6 +2492,14 @@ export const request_patchLmsCourseQuest: RequestOf<"/v1/lms/courses/{course_id}
 // DELETE /v1/lms/courses/{course_id}/quests/{quest_id} — deleteLmsCourseQuest
 // no JSON success response (204, CSV, calendar or HTML): only the route is checked
 export type route_deleteLmsCourseQuest = OperationOf<"/v1/lms/courses/{course_id}/quests/{quest_id}", "delete">
+
+// GET /v1/lms/admin/exam-templates — getLmsExamTemplates
+declare const res_getLmsExamTemplates: Awaited<ReturnType<typeof getLmsExamTemplates>>
+export const response_getLmsExamTemplates: ResponseOf<"/v1/lms/admin/exam-templates", "get"> = res_getLmsExamTemplates
+
+// GET /v1/lms/exam-templates/{kind}/params-schema — getLmsExamParamsSchema
+declare const res_getLmsExamParamsSchema: Awaited<ReturnType<typeof getLmsExamParamsSchema>>
+export const response_getLmsExamParamsSchema: ResponseOf<"/v1/lms/exam-templates/{kind}/params-schema", "get"> = res_getLmsExamParamsSchema
 
 // POST /v1/lms/courses/{course_id}/html-widgets — postLmsHtmlWidget
 declare const res_postLmsHtmlWidget: Awaited<ReturnType<typeof postLmsHtmlWidget>>
@@ -2670,6 +2691,22 @@ export const query_ok_getPublicLmsCourses: QueryOf<"/v1/lms/public/courses", "ge
 declare const res_getPublicLmsCourseStep: Awaited<ReturnType<typeof getPublicLmsCourseStep>>
 export const response_getPublicLmsCourseStep: ResponseOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}", "get"> = res_getPublicLmsCourseStep
 
+// POST /v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/attempt — postPublicLmsTestAttempt
+declare const res_postPublicLmsTestAttempt: Awaited<ReturnType<typeof postPublicLmsTestAttempt>>
+export const response_postPublicLmsTestAttempt: ResponseOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/attempt", "post"> = res_postPublicLmsTestAttempt
+
+// POST /v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/check — postPublicLmsTestCheck
+declare const res_postPublicLmsTestCheck: Awaited<ReturnType<typeof postPublicLmsTestCheck>>
+export const response_postPublicLmsTestCheck: ResponseOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/check", "post"> = res_postPublicLmsTestCheck
+declare const req_postPublicLmsTestCheck: GuestCheckBody
+export const request_postPublicLmsTestCheck: RequestOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/check", "post"> = req_postPublicLmsTestCheck
+
+// POST /v1/lms/public/courses/{course_id}/steps/{step_id}/code/{block_id}/grade — postPublicLmsCodeGrade
+declare const res_postPublicLmsCodeGrade: Awaited<ReturnType<typeof postPublicLmsCodeGrade>>
+export const response_postPublicLmsCodeGrade: ResponseOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}/code/{block_id}/grade", "post"> = res_postPublicLmsCodeGrade
+declare const req_postPublicLmsCodeGrade: LearningGradeBody
+export const request_postPublicLmsCodeGrade: RequestOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}/code/{block_id}/grade", "post"> = req_postPublicLmsCodeGrade
+
 // GET /v1/lms/courses/{course_id}/settings — getLmsCourseSettings
 declare const res_getLmsCourseSettings: Awaited<ReturnType<typeof getLmsCourseSettings>>
 export const response_getLmsCourseSettings: ResponseOf<"/v1/lms/courses/{course_id}/settings", "get"> = res_getLmsCourseSettings
@@ -2685,10 +2722,6 @@ export const response_postLmsCourseJoinCode: ResponseOf<"/v1/lms/courses/{course
 // POST /v1/lms/courses/{course_id}/link-check — postLmsCourseLinkCheck
 declare const res_postLmsCourseLinkCheck: Awaited<ReturnType<typeof postLmsCourseLinkCheck>>
 export const response_postLmsCourseLinkCheck: ResponseOf<"/v1/lms/courses/{course_id}/link-check", "post"> = res_postLmsCourseLinkCheck
-
-// GET /v1/lms/public/courses/{slug}/landing — getPublicLmsCourseLanding
-declare const res_getPublicLmsCourseLanding: Awaited<ReturnType<typeof getPublicLmsCourseLanding>>
-export const response_getPublicLmsCourseLanding: ResponseOf<"/v1/lms/public/courses/{slug}/landing", "get"> = res_getPublicLmsCourseLanding
 
 // GET /v1/lms/steps/{step_id}/tutor — getLmsTutor
 declare const res_getLmsTutor: Awaited<ReturnType<typeof getLmsTutor>>
@@ -3654,6 +3687,18 @@ export type route_putFileShare = OperationOf<"/v1/files/{file_id}/shares/{user_i
 // no JSON success response (204, CSV, calendar or HTML): only the route is checked
 export type route_deleteFileShare = OperationOf<"/v1/files/{file_id}/shares/{user_id}", "delete">
 
+// GET /v1/sp/groups — getSpGroups
+declare const res_getSpGroups: Awaited<ReturnType<typeof getSpGroups>>
+export const response_getSpGroups: ResponseOf<"/v1/sp/groups", "get"> = res_getSpGroups
+
+// GET /v1/sp/groups/{group_id} — getSpGroup
+declare const res_getSpGroup: Awaited<ReturnType<typeof getSpGroup>>
+export const response_getSpGroup: ResponseOf<"/v1/sp/groups/{group_id}", "get"> = res_getSpGroup
+
+// PUT /v1/sp/groups/{group_id}/visibility — putSpGroupVisibility
+// no JSON success response (204, CSV, calendar or HTML): only the route is checked
+export type route_putSpGroupVisibility = OperationOf<"/v1/sp/groups/{group_id}/visibility", "put">
+
 // GET /v1/me/student-card — getMeStudentCard
 declare const res_getMeStudentCard: Awaited<ReturnType<typeof getMeStudentCard>>
 export const response_getMeStudentCard: ResponseOf<"/v1/me/student-card", "get"> = res_getMeStudentCard
@@ -3669,6 +3714,28 @@ export type route_getMeStudentCardApplePass = OperationOf<"/v1/me/student-card/w
 // POST /v1/me/student-card/wallet/google — postMeStudentCardGoogleWallet
 declare const res_postMeStudentCardGoogleWallet: Awaited<ReturnType<typeof postMeStudentCardGoogleWallet>>
 export const response_postMeStudentCardGoogleWallet: ResponseOf<"/v1/me/student-card/wallet/google", "post"> = res_postMeStudentCardGoogleWallet
+
+// GET /v1/id/me/profile-privacy — getMeProfilePrivacy
+declare const res_getMeProfilePrivacy: Awaited<ReturnType<typeof getMeProfilePrivacy>>
+export const response_getMeProfilePrivacy: ResponseOf<"/v1/id/me/profile-privacy", "get"> = res_getMeProfilePrivacy
+
+// PUT /v1/id/me/profile-privacy — putMeProfilePrivacy
+declare const res_putMeProfilePrivacy: Awaited<ReturnType<typeof putMeProfilePrivacy>>
+export const response_putMeProfilePrivacy: ResponseOf<"/v1/id/me/profile-privacy", "put"> = res_putMeProfilePrivacy
+declare const req_putMeProfilePrivacy: ProfilePrivacyIn
+export const request_putMeProfilePrivacy: RequestOf<"/v1/id/me/profile-privacy", "put"> = req_putMeProfilePrivacy
+
+// POST /v1/id/me/profile-privacy/interests/import-admission — postMeProfileInterestsImport
+declare const res_postMeProfileInterestsImport: Awaited<ReturnType<typeof postMeProfileInterestsImport>>
+export const response_postMeProfileInterestsImport: ResponseOf<"/v1/id/me/profile-privacy/interests/import-admission", "post"> = res_postMeProfileInterestsImport
+
+// GET /v1/sp/students/{user_id}/profile — getStudentProfile
+declare const res_getStudentProfile: Awaited<ReturnType<typeof getStudentProfile>>
+export const response_getStudentProfile: ResponseOf<"/v1/sp/students/{user_id}/profile", "get"> = res_getStudentProfile
+
+// GET /v1/sp/students/search — searchStudents
+declare const res_searchStudents: Awaited<ReturnType<typeof searchStudents>>
+export const response_searchStudents: ResponseOf<"/v1/sp/students/search", "get"> = res_searchStudents
 
 // GET /v1/me/teachers — getMeTeachers
 declare const res_getMeTeachers: Awaited<ReturnType<typeof getMeTeachers>>

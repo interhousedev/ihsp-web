@@ -14,6 +14,7 @@ import type {
   CourseCatalogParams,
   CourseJoinBody,
   CoursePage,
+  GuestCheckBody,
   GuestCoursePage,
   CourseStudent,
   LmsCardReviewBody,
@@ -27,6 +28,7 @@ import type {
   VideoCaptions,
   VideoStream,
 } from "../types/lms-learning"
+import type { LearningGrade, LearningGradeBody } from "../types/lms-widgets"
 
 /** The content language of a learner read (`?lang=`); without it the server answers in the course's source language. */
 type LangParam = { lang?: string }
@@ -338,3 +340,47 @@ export const getPublicLmsCourseStepQuery = (courseId: string, stepId: string, la
       : (["lms", "public", "course", courseId, "steps", stepId] as const),
     queryFn: ({ signal }) => getPublicLmsCourseStep(courseId, stepId, { signal, lang }),
   })
+
+/** The base of a guest action on a step of a public course. */
+const publicStep = (courseId: string, stepId: string) => `/v1/lms/public/courses/${seg(courseId)}/steps/${seg(stepId)}`
+
+/** POST /v1/lms/public/courses/{id}/steps/{step_id}/tests/{block_id}/attempt — no token; a guest attempt (nothing is stored). 429: rate-limited. */
+export function postPublicLmsTestAttempt(
+  courseId: string,
+  stepId: string,
+  blockId: string,
+  opts?: RequestOptions,
+): Promise<AttemptView> {
+  return api.post<AttemptView>(`${publicStep(courseId, stepId)}/tests/${seg(blockId)}/attempt`, undefined, {
+    ...opts,
+    auth: "none",
+  })
+}
+
+/** POST /v1/lms/public/courses/{id}/steps/{step_id}/tests/{block_id}/check — no token; grades a guest attempt. 429: rate-limited. */
+export function postPublicLmsTestCheck(
+  courseId: string,
+  stepId: string,
+  blockId: string,
+  body: GuestCheckBody,
+  opts?: RequestOptions,
+): Promise<AttemptResult> {
+  return api.post<AttemptResult>(`${publicStep(courseId, stepId)}/tests/${seg(blockId)}/check`, body, {
+    ...opts,
+    auth: "none",
+  })
+}
+
+/** POST /v1/lms/public/courses/{id}/steps/{step_id}/code/{block_id}/grade — no token; server grading of guest code. 429: rate-limited. */
+export function postPublicLmsCodeGrade(
+  courseId: string,
+  stepId: string,
+  blockId: string,
+  body: LearningGradeBody,
+  opts?: RequestOptions,
+): Promise<LearningGrade> {
+  return api.post<LearningGrade>(`${publicStep(courseId, stepId)}/code/${seg(blockId)}/grade`, body, {
+    ...opts,
+    auth: "none",
+  })
+}

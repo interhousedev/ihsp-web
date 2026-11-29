@@ -4,9 +4,19 @@
 import type { BlockResult } from "./lms-interactive"
 import type { Answer } from "./lms-learning"
 import type { Question } from "./lms-authoring"
+import type { components } from "../generated/openapi"
+
+type S = components["schemas"]
+type ExamView = S["LearningExamBlockView"]
 
 export type ExamKind = "sat" | "ap" | "custom"
-export type ExamCalculator = "none" | "scientific" | "graphing"
+export type ExamCalculator = ExamView["calculator"]
+/** `full`: scores and the review; `score`: scores only; `none`: neither. */
+export type ExamResults = NonNullable<ExamView["results"]>
+/** Rules of the sitting (custom exams set them; SAT and AP keep the defaults). */
+export type ExamSettings = Required<
+  Pick<ExamView, "break_sec" | "allow_back" | "shuffle_questions" | "shuffle_options" | "results" | "max_attempts">
+>
 /** Question types an exam module may ask. */
 export type ExamQuestionType = "single" | "multiple" | "number" | "text" | "free"
 
@@ -41,7 +51,9 @@ export type ExamBlock = {
   calculator: ExamCalculator
   sections: ExamSection[]
   scaling: ExamScaling | null
-}
+  /** Values of the admin exam template's parameters for this block (e.g. `show_desmos`). */
+  template_params?: Record<string, boolean | string | number>
+} & Partial<ExamSettings>
 
 /** The runtime profile of a code block; `web` is a live HTML/CSS/JS preview, `validate` checks a config file. */
 export type CodeRuntime = "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate"
@@ -119,10 +131,11 @@ export type LearningExamBlock = {
     modules: { id: string; title: string; time_limit_sec: number; questions_count: number }[]
   }[]
   scaling: ExamScaling | null
+  template_params?: Record<string, boolean | string | number>
   passed: boolean
   /** My exam result once finished (raw points). */
   result?: BlockResult | null
-}
+} & Partial<ExamSettings>
 
 /** A test as the student sees it; hidden tests have empty `code`, `stdin` and `expected_stdout`. */
 export type LearningCodeTest = {
@@ -221,7 +234,11 @@ export type ExamQuestion = {
   prompt: string
   points: number
   options?: { id: string; text: string }[] | null
+  passage?: S["LearningAttemptQuestionView"]["passage"]
 }
+
+/** The rendered admin exam template of one question, per device. */
+export type ExamQuestionFrame = { question_id: string; desktop_url: string; mobile_url: string }
 
 /** The open module: its server deadline, questions and my saved answers. */
 export type ExamModuleRun = ExamModuleRef & {
@@ -229,6 +246,10 @@ export type ExamModuleRun = ExamModuleRef & {
   deadline_at: string
   questions: ExamQuestion[]
   answers: Record<string, Answer>
+  /** Template pages per question (sandboxed iframes); empty when the exam kind has no template. */
+  frames?: ExamQuestionFrame[]
+  /** Furthest answered question (run order); without `allow_back`, earlier ones are locked. */
+  reached?: S["LearningExamModuleRunView"]["reached"]
 }
 
 export type ExamSectionScore = {
@@ -276,6 +297,9 @@ export type ExamSession = {
   next: ExamModuleRef | null
   next_is_new_section: boolean
   result: ExamResult | null
+  /** 1-based number of this sitting and the retakes still allowed after it. */
+  attempt?: S["LearningExamSessionView"]["attempt"]
+  attempts_left?: S["LearningExamSessionView"]["attempts_left"]
 }
 
 export type AiReviewTemplate = "review_table" | "rubric_checklist" | "strengths_cards" | "image_gallery"

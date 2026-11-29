@@ -2,6 +2,7 @@ import { privacyHandlers } from "./privacy"
 import { legalHandlers } from "./legal"
 import { studentCardHandlers } from "./student-card"
 import { honoursHandlers } from "./honours"
+import { studentProfilesHandlers } from "./student-profiles"
 import { adminAiHandlers } from "./admin-ai"
 import { aiHandlers } from "./ai"
 import { assessmentsHandlers } from "./assessments"
@@ -35,6 +36,7 @@ import { lmsLearningHandlers } from "./lms-learning"
 import { lmsImsccHandlers } from "./lms-imscc"
 import { lmsInteractiveHandlers } from "./lms-interactive"
 import { lmsSettingsHandlers } from "./lms-settings"
+import { lmsEmbedOriginsHandlers } from "./lms-embed-origins"
 import { lmsBadgesHandlers } from "./lms-badges"
 import { lmsCertificatesHandlers } from "./lms-certificates"
 import { lmsEngagementHandlers } from "./lms-engagement"
@@ -53,6 +55,7 @@ import { staffSubjectsHandlers } from "./staff-subjects"
 import { subjectMaterialsHandlers } from "./subject-materials"
 import { groupProgressHandlers } from "./group-progress"
 import { myGroupHandlers } from "./my-group"
+import { spGroupsHandlers } from "./sp-groups"
 import { teachersHandlers } from "./teachers"
 import { webSearchHandlers } from "./web-search"
 import { workOffsMeHandlers } from "./work-offs-me"
@@ -84,7 +87,14 @@ export { resetAdminVault } from "./admin-vault"
 export { resetAdminEssayKeys } from "./admin-essay-keys"
 export { aiConnectorsFixture, aiPipelinesFixture, aiRequestsFixture } from "./admin-ai-harness"
 export { resetFaces, setMyFace } from "./faces"
-export { onboardingCalls, resetOnboarding, setOnboarding, setOnboardingEmisEntries } from "./onboarding"
+export {
+  onboardingCalls,
+  resetOnboarding,
+  setOnboarding,
+  setOnboardingEmisEntries,
+  setWelcomeTourCompleted,
+  welcomeTourCompleteCalls,
+} from "./onboarding"
 export { resetAdminKnowledge } from "./admin-knowledge"
 export { resetAdminAiState } from "./admin-ai"
 export { resetAiProjectsState } from "./ai-projects"
@@ -186,6 +196,7 @@ export {
   teachersHandlers,
   groupProgressHandlers,
   myGroupHandlers,
+  spGroupsHandlers,
   webSearchHandlers,
   workOffsMeHandlers,
   excusesHandlers,
@@ -237,6 +248,7 @@ export const allHandlers = [
   ...teachersHandlers,
   ...groupProgressHandlers,
   ...myGroupHandlers,
+  ...spGroupsHandlers,
   ...temporaryMarksHandlers,
   ...classworkHandlers,
   ...workOffsMeHandlers,
@@ -265,6 +277,7 @@ export const allHandlers = [
   ...lmsImsccHandlers,
   ...lmsInteractiveHandlers,
   ...lmsSettingsHandlers,
+  ...lmsEmbedOriginsHandlers,
   ...lmsBadgesHandlers,
   ...lmsCertificatesHandlers,
   ...lmsEngagementHandlers,
@@ -276,6 +289,7 @@ export const allHandlers = [
   ...staffSubjectsHandlers,
   ...presentationPlansHandlers,
   ...honoursHandlers,
+  ...studentProfilesHandlers,
   ...studentCardHandlers,
   ...legalHandlers,
   ...privacyHandlers,
@@ -283,3 +297,9 @@ export const allHandlers = [
 export { notHeadStudentResponse } from "./group-progress"
 export { resetSharing, sharingState } from "./sharing"
 export { resetStudentCardTokens } from "./student-card"
+export {
+  profilePrivacyConfirmed,
+  resetProfilePrivacy,
+  studentProfileFixture,
+  studentSearchFixture,
+} from "./student-profiles"
