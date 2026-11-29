@@ -14,9 +14,32 @@ export type DisplayQuestion = {
 
 /** A block of a lesson draft or of a step in the course draft, reduced to what the preview needs. */
 export type DisplayBlock =
-  | { type: "text"; markdown: string }
+  | { type: "text"; html: string }
   | { type: "test"; questions: DisplayQuestion[]; passingScore: number | null }
   | { type: "flashcards"; cards: { front: string; back: string }[] }
+
+/** Plain text (a URL, a title) as one escaped paragraph of text-block HTML. */
+function paragraph(text: string): string {
+  const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  return `<p>${escaped}</p>`
+}
+
+/** The text of block HTML, one line per paragraph, heading, list item or row (for the line diff). */
+function htmlLines(html: string): string {
+  return html
+    .replace(/<(?:br|\/p|\/h[2-4]|\/li|\/tr|\/pre|\/blockquote|hr)\b[^>]*>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "")
+    .join("\n")
+}
 
 function numberAnswer(value: number | null | undefined, tolerance: number | undefined): string[] {
   if (value === null || value === undefined) return []
@@ -24,7 +47,7 @@ function numberAnswer(value: number | null | undefined, tolerance: number | unde
 }
 
 function fromDraft(block: DraftBlock): DisplayBlock {
-  if (block.type === "text") return { type: "text", markdown: block.markdown }
+  if (block.type === "text") return { type: "text", html: block.html }
   if (block.type === "flashcards")
     return { type: "flashcards", cards: block.cards.map(({ front, back }) => ({ front, back })) }
   return {
@@ -45,12 +68,12 @@ function fromDraft(block: DraftBlock): DisplayBlock {
 }
 
 function fromLms(block: Block): DisplayBlock {
-  if (block.type === "text") return { type: "text", markdown: block.markdown }
-  if (block.type === "video" || block.type === "interactive_video") return { type: "text", markdown: block.url }
-  if (block.type === "h5p") return { type: "text", markdown: block.title || "H5P" }
+  if (block.type === "text") return { type: "text", html: block.html }
+  if (block.type === "video" || block.type === "interactive_video") return { type: "text", html: paragraph(block.url) }
+  if (block.type === "h5p") return { type: "text", html: paragraph(block.title || "H5P") }
   if (block.type === "exam" || block.type === "html" || block.type === "ai_review")
-    return { type: "text", markdown: block.title }
-  if (block.type === "code") return { type: "text", markdown: block.instructions }
+    return { type: "text", html: paragraph(block.title) }
+  if (block.type === "code") return { type: "text", html: paragraph(block.instructions) }
   if (block.type === "flashcards")
     return { type: "flashcards", cards: block.cards.map(({ front, back }) => ({ front, back })) }
   return {
@@ -79,9 +102,9 @@ export function toDisplayBlocks(blocks: readonly (DraftBlock | Block)[]): Displa
   return blocks.map((block) => ("id" in block ? fromLms(block) : fromDraft(block)))
 }
 
-/** The text of a block for the line diff: Markdown as it is, cards and questions as short lines. */
+/** The text of a block for the line diff: text blocks as plain lines, cards and questions as short lines. */
 export function blockText(block: DisplayBlock): string {
-  if (block.type === "text") return block.markdown
+  if (block.type === "text") return htmlLines(block.html)
   if (block.type === "flashcards") return block.cards.map((card) => `${card.front} → ${card.back}`).join("\n")
   return block.questions.map((question) => question.prompt).join("\n")
 }
