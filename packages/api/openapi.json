@@ -153857,7 +153857,7 @@
             }
           },
           {
-            "description": "A text or video block the student opened; it is passed.",
+            "description": "The block the student opened; a text or video one passes.",
             "in": "query",
             "name": "block_id",
             "required": false,
@@ -153871,7 +153871,7 @@
                   "type": "null"
                 }
               ],
-              "description": "A text or video block the student opened; it is passed.",
+              "description": "The block the student opened; a text or video one passes.",
               "title": "Block Id"
             }
           }

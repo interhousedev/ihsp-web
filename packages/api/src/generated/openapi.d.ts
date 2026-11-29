@@ -99695,7 +99695,7 @@ export interface operations {
     mark_viewed_v1_lms_steps__step_id__viewed_post: {
         parameters: {
             query?: {
-                /** @description A text or video block the student opened; it is passed. */
+                /** @description The block the student opened; a text or video one passes. */
                 block_id?: string | null;
             };
             header?: never;
