@@ -10,6 +10,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - IHT ID: library and librarian MCP connectors, with server names and scope descriptions on the consent and connectors screens.
 - Admin: a server filter on the MCP activity page.
+- LMS player: HTML embed by URL for approved providers (Scratch player) with a per-lesson `frame-src` (`deploy/snippets/security-headers-lms-lesson.conf`).
+- LMS player: code runtimes (JavaScript, SQL, Python, C/C++, R, Haskell, web preview, YAML/JSON/TOML/INI validation) with saved drafts, stdin, Run and Stop, limits, and server-graded tests.
+- Admin: a runtime downloads page for the code runtimes.
+- LMS player: interactive video timeline with required and optional checkpoints, feedback, resume, captions and transcripts; the editor gets a timeline and a transcripts editor.
+- LMS: course content in en, uz and ru with a language switch, AI drafts, a review panel, a stale marker and fallback.
+- LMS editor: text blocks use a WYSIWYG editor and sanitized HTML; an opt-in switch lets the AI reviewer read GitHub and Drive files.
+
+### Fixed
+
+- "Explain my mistake" continues in the tutor chat with the question and the correct answer; the tutor sees the page context.
+- Text and video blocks are no longer marked done just by opening the lesson.
 
 ## [1.17.0] - 2026-11-28
 
