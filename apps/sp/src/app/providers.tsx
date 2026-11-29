@@ -65,6 +65,7 @@ async function loadAppMessages(locale: Locale): Promise<Messages> {
     import(`../../messages/${locale}/rating.json`),
     import(`../../messages/${locale}/homework-review.json`),
     import(`../../messages/${locale}/club-media.json`),
+    import(`../../messages/${locale}/student-profile.json`),
   ])
   return namespaces.reduce<Messages>(
     (merged, file) => mergeMessages(merged, file.default as Messages),

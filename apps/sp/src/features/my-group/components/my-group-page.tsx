@@ -10,10 +10,13 @@ import {
   isApiError,
 } from "@ihsp/api"
 import { GroupProgressSection, HidePhotoSwitch } from "@ihsp/features-core"
+import { CuratorVisibility } from "@/features/groups/components/curator-visibility"
 import { useT } from "@ihsp/i18n"
 import { Badge, PageContainer, StateView, UserAvatar } from "@ihsp/ui"
 import { useQuery } from "@tanstack/react-query"
+import Link from "next/link"
 import type { ReactNode } from "react"
+import { studentProfileHref } from "../../students/student-href"
 import { GroupRatingSection } from "@/features/grades/components/group-rating-section"
 import { NoStudentRecordNotice } from "../../shared/components/no-student-record-notice"
 import { studentRecordStatusOf } from "../../shared/hooks/use-student-record-state"
@@ -108,7 +111,9 @@ function MemberList({ members }: { members: GroupMemberRow[] }) {
               placeholder="person"
               className="size-10 text-sm"
             />
-            <span className="min-w-0 flex-1 break-words">{fullName(member)}</span>
+            <Link href={studentProfileHref(member.id)} className="min-w-0 flex-1 break-words hover:underline">
+              {fullName(member)}
+            </Link>
             <span className="flex shrink-0 gap-1">
               {member.is_head_student ? <Badge variant="secondary">{t("head")}</Badge> : null}
               {member.is_me ? <Badge variant="outline">{t("you")}</Badge> : null}
@@ -158,6 +163,8 @@ export function MyGroupPage() {
           <div className="bg-card rounded-card border px-4 py-1">
             <HidePhotoSwitch />
           </div>
+
+          <CuratorVisibility groupId={group.id} />
 
           {standing ? <GroupRanksSection standing={standing} /> : null}
           {standing ? <GroupTopSection standing={standing} /> : null}

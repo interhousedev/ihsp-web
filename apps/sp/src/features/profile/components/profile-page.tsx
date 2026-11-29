@@ -6,7 +6,8 @@ import { useQuery } from "@tanstack/react-query"
 import { PageContainer } from "@ihsp/ui"
 import { StudentCardButton } from "../../student-card/components/student-card-button"
 import { LinkButton } from "../../shared/components/link-button"
-import { HidePhotoSwitch, MyPhotoField, QueryState } from "@ihsp/features-core"
+import { HidePhotoSwitch, MyPhotoField, ProfilePrivacySettings, QueryState } from "@ihsp/features-core"
+import { getConfig } from "@ihsp/config"
 import { useSession } from "@ihsp/auth"
 import { NoStudentRecordNotice } from "../../shared/components/no-student-record-notice"
 import { isRecordBlocked, useStudentRecordState } from "../../shared/hooks/use-student-record-state"
@@ -26,6 +27,7 @@ export function ProfileSections() {
   const telegram = useQuery(getIdMeTelegramQuery())
   const record = useStudentRecordState()
   const t = useT("profile")
+  const tPrivacy = useT("profilePrivacy.settings")
   const { session } = useSession()
   // The photo belongs to the account, so it is offered to every role and without a student record.
   const photo = session ? (
@@ -37,16 +39,23 @@ export function ProfileSections() {
       </div>
     </ProfileCard>
   ) : null
+  const privacy = (
+    <ProfileCard title={tPrivacy("title")}>
+      <ProfilePrivacySettings retakeHref="/profile/face/" tourHref={`${getConfig().ID_URL}/welcome/?restart=1`} />
+    </ProfileCard>
+  )
   if (isRecordBlocked(record.status))
     return (
       <div className="flex flex-col gap-6">
         {photo}
+        {privacy}
         <NoStudentRecordNotice reason={record.status} />
       </div>
     )
   return (
     <div className="flex flex-col gap-6">
       {photo}
+      {privacy}
       <QueryState query={profile} rows={4}>
         {(data) => (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

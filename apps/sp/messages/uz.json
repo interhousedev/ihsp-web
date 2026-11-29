@@ -40,6 +40,29 @@
   "offline": {
     "updated": "Yangilandi: {when}"
   },
+  "groupsDirectory": {
+    "title": "Guruhlar",
+    "filterLabel": "Guruhlarni nomi boʻyicha saralash",
+    "filterPlaceholder": "Guruh nomi",
+    "searchLabel": "Talabani topish",
+    "searchPlaceholder": "Talabalarni ismi boʻyicha qidirish",
+    "searchHint": "Kamida 2 ta belgi kiriting.",
+    "searchEmpty": "Talabalar topilmadi",
+    "empty": "Hozircha guruhlar yoʻq",
+    "noMatch": "Bunday nomli guruh yoʻq",
+    "name": "Guruh",
+    "curator": "Kurator",
+    "headStudent": "Guruh sardori",
+    "homeroom": "Xona",
+    "studentsCount": "Talabalar",
+    "notSet": "Tayinlanmagan",
+    "notSelected": "Roʻyxatdan guruhni tanlang",
+    "students": "Talabalar",
+    "hiddenByCurator": "Kurator talabalar roʻyxatini yashirgan",
+    "back": "Guruhlar",
+    "hideStudents": "Talabalar roʻyxatini boshqa guruhlardan yashirish",
+    "hideStudentsHint": "Boshqa guruh talabalari sizning guruhingizda kim borligini koʻrmaydi."
+  },
   "nav": {
     "short": {
       "dashboard": "Asosiy",
@@ -67,6 +90,7 @@
     "exams": "Imtihonlar",
     "teachers": "Oʻqituvchilarim",
     "myGroup": "Mening guruhim",
+    "groups": "Guruhlar",
     "assistant": "AI chat",
     "notebooks": "Daftarlar",
     "flashcards": "Kartochkalar",

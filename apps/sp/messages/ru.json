@@ -40,6 +40,29 @@
   "offline": {
     "updated": "Обновлено {when}"
   },
+  "groupsDirectory": {
+    "title": "Группы",
+    "filterLabel": "Фильтр групп по названию",
+    "filterPlaceholder": "Название группы",
+    "searchLabel": "Найти студента",
+    "searchPlaceholder": "Поиск студентов по имени",
+    "searchHint": "Введите не менее 2 символов.",
+    "searchEmpty": "Студенты не найдены",
+    "empty": "Групп пока нет",
+    "noMatch": "Нет группы с таким названием",
+    "name": "Группа",
+    "curator": "Куратор",
+    "headStudent": "Староста",
+    "homeroom": "Кабинет",
+    "studentsCount": "Студентов",
+    "notSet": "Не назначен",
+    "notSelected": "Выберите группу из списка",
+    "students": "Студенты",
+    "hiddenByCurator": "Куратор скрыл список студентов",
+    "back": "Группы",
+    "hideStudents": "Скрыть список студентов от других групп",
+    "hideStudentsHint": "Студенты других групп не увидят, кто учится в вашей группе."
+  },
   "nav": {
     "short": {
       "dashboard": "Главная",
@@ -67,6 +90,7 @@
     "exams": "Экзамены",
     "teachers": "Мои преподаватели",
     "myGroup": "Моя группа",
+    "groups": "Группы",
     "assistant": "ИИ-чат",
     "notebooks": "Блокноты",
     "flashcards": "Карточки",

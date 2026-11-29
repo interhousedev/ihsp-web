@@ -40,6 +40,29 @@
   "offline": {
     "updated": "Updated {when}"
   },
+  "groupsDirectory": {
+    "title": "Groups",
+    "filterLabel": "Filter groups by name",
+    "filterPlaceholder": "Group name",
+    "searchLabel": "Find a student",
+    "searchPlaceholder": "Search students by name",
+    "searchHint": "Type at least 2 characters.",
+    "searchEmpty": "No students found",
+    "empty": "No groups yet",
+    "noMatch": "No group matches this name",
+    "name": "Group",
+    "curator": "Curator",
+    "headStudent": "Head student",
+    "homeroom": "Homeroom",
+    "studentsCount": "Students",
+    "notSet": "Not set",
+    "notSelected": "Choose a group from the list",
+    "students": "Students",
+    "hiddenByCurator": "The curator has hidden the student list",
+    "back": "Groups",
+    "hideStudents": "Hide the student list from other groups",
+    "hideStudentsHint": "Students of other groups will not see who is in your group."
+  },
   "nav": {
     "short": {
       "dashboard": "Home",
@@ -67,6 +90,7 @@
     "exams": "Exams",
     "teachers": "My teachers",
     "myGroup": "My group",
+    "groups": "Groups",
     "assistant": "AI chat",
     "notebooks": "Notebooks",
     "flashcards": "Flash cards",

@@ -4,6 +4,9 @@ import { getMyOverallRatingQuery, type MyRatingRow, type OverallRating, type Rat
 import { useLocale, useT } from "@ihsp/i18n"
 import { PageContainer, StateView, UserAvatar } from "@ihsp/ui"
 import { useQuery } from "@tanstack/react-query"
+import Link from "next/link"
+import { studentProfileHref } from "../../students/student-href"
+import { StudentSearch } from "../../students/components/student-search"
 import { NoStudentRecordNotice } from "../../shared/components/no-student-record-notice"
 import { studentRecordStatusOf } from "../../shared/hooks/use-student-record-state"
 
@@ -105,7 +108,9 @@ function Row({ row }: { row: RatingRow }) {
       <UserAvatar name={row.full_name} imageUrl={row.photo_url} placeholder="person" className="size-9 text-xs" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium break-words">
-          {row.full_name}
+          <Link href={studentProfileHref(row.student_id)} className="hover:underline">
+            {row.full_name}
+          </Link>
           {row.is_me ? <span className="text-primary ml-2 text-xs font-semibold">{t("you")}</span> : null}
         </p>
         <p className="text-muted-foreground text-xs">{row.group_name}</p>
@@ -140,6 +145,7 @@ export function RatingPage() {
           ) : (
             <StateView state="empty" title={t("notRanked")} description={t("notRankedHint")} />
           )}
+          <StudentSearch />
           <Explanation weights={data.weights} />
           <section aria-label={t("topTitle")} className="flex flex-col gap-2">
             <h2 className="text-sm font-semibold">{t("topTitle")}</h2>
