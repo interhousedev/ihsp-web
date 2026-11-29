@@ -590,6 +590,8 @@
       "slug-exhausted": "Could not create a short link right now. Try again."
     },
     "lms": {
+      "block-variant-invalid": "This block translation is not valid. Check the block and try again.",
+      "block-variant-not-found": "This block has no translation in this language.",
       "ai-review-closed": "AI review is closed.",
       "ai-review-file-rejected": "The file cannot be reviewed.",
       "ai-review-no-submissions-left": "No submissions left to review.",
@@ -607,6 +609,7 @@
       "content-locked": "This content is locked.",
       "exam-module-closed": "The exam is closed.",
       "exam-not-found": "Exam not found.",
+      "exam-question-locked": "This exam does not allow going back: the question is locked.",
       "h5p-invalid": "The interactive content is not valid.",
       "h5p-not-found": "Interactive content not found.",
       "html-widget-invalid": "The widget is not valid.",
@@ -2899,6 +2902,41 @@
       "stop": "Stop link",
       "stopTitle": "Stop this link?",
       "stopDescription": "The link stops working for everyone at once."
+    }
+  },
+  "profilePrivacy": {
+    "dialog": {
+      "title": "Who can see your profile?",
+      "intro": "Other students can open your profile. You decide what they see. Please choose now.",
+      "photosTitle": "Two different photos",
+      "idPhoto": "Your identification photo is never shown to classmates or teachers. We use it only to check that it is you.",
+      "profilePhoto": "Your profile photo is shown only if you allow it below.",
+      "retakeText": "Did you upload something that is not your face? You can take the identification photo again.",
+      "retake": "Retake my identification photo",
+      "later": "You can change all of this at any time in Profile → Privacy.",
+      "submit": "Save my choices"
+    },
+    "fields": {
+      "showPhoto": "Show my profile photo",
+      "showPhotoHint": "If this is off, others see your initials.",
+      "showCertificates": "Show my certificates",
+      "showCourses": "Show the courses I passed",
+      "showBadges": "Show my badges",
+      "discoverable": "Allow other students to find me by my interests, portfolio, certificates and admission details for projects and ideas",
+      "interests": "My interests",
+      "interestsHint": "Up to 1000 characters.",
+      "import": "Import from my admission documents",
+      "importDone": "Interests imported. Check them and save.",
+      "importNone": "We found no admission documents to import from."
+    },
+    "settings": {
+      "title": "Privacy",
+      "save": "Save",
+      "saved": "Saved",
+      "retakeLink": "Retake identification photo",
+      "idPhotoNote": "The identification photo is never shown to other users.",
+      "tourTitle": "Welcome tour",
+      "tour": "Restart the welcome tour"
     }
   },
   "onboarding": {

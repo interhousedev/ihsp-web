@@ -79,6 +79,12 @@ export function resetAuthState(): void {
 
 // - - - Helpers - - -
 
+/** A course page is public: the login page may offer "Continue as a guest" and comes back to it (`return_to`). */
+function courseReturn(returnTo: string): { return_to?: string } {
+  if (returnTo !== "/course" && !returnTo.startsWith("/course/")) return {}
+  return { return_to: `${window.location.origin}${returnTo}` }
+}
+
 function currentPath(): string {
   return `${window.location.pathname}${window.location.search}`
 }
@@ -286,12 +292,13 @@ async function startLogin(returnTo: string, options: LoginOptions): Promise<void
   const config = getConfig()
   const verifier = generateCodeVerifier()
   const state = randomString(32)
-  writePending({
+  const pending = {
     state,
     verifier,
     returnTo: safeReturnTo(returnTo),
     ...(options.silent ? { silent: true } : {}),
-  })
+  }
+  writePending(pending)
 
   const url = new URL("/oauth2/auth", config.HYDRA_URL)
   url.search = new URLSearchParams({
@@ -304,6 +311,7 @@ async function startLogin(returnTo: string, options: LoginOptions): Promise<void
     code_challenge: await codeChallengeS256(verifier),
     code_challenge_method: "S256",
     ...(options.silent ? { prompt: "none" } : {}),
+    ...courseReturn(pending.returnTo),
   }).toString()
   navigation.replace(url.toString())
 }

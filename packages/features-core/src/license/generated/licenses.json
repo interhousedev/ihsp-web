@@ -43,6 +43,27 @@
       "ecosystem": "npm"
     },
     {
+      "name": "@codemirror/lang-cpp",
+      "version": "6.0.3",
+      "license": "MIT",
+      "url": "https://github.com/codemirror/lang-cpp",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@codemirror/lang-css",
+      "version": "6.3.1",
+      "license": "MIT",
+      "url": "https://github.com/codemirror/lang-css",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@codemirror/lang-html",
+      "version": "6.4.12",
+      "license": "MIT",
+      "url": "https://code.haverbeke.berlin/codemirror/lang-html",
+      "ecosystem": "npm"
+    },
+    {
       "name": "@codemirror/lang-javascript",
       "version": "6.2.5",
       "license": "MIT",
@@ -68,6 +89,13 @@
       "version": "6.13.1",
       "license": "MIT",
       "url": "https://code.haverbeke.berlin/codemirror/language",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@codemirror/legacy-modes",
+      "version": "6.5.5",
+      "license": "MIT",
+      "url": "https://code.haverbeke.berlin/codemirror/legacy-modes",
       "ecosystem": "npm"
     },
     {
@@ -309,10 +337,31 @@
       "ecosystem": "npm"
     },
     {
+      "name": "@lezer/cpp",
+      "version": "1.1.6",
+      "license": "MIT",
+      "url": "https://code.haverbeke.berlin/lezer/cpp",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@lezer/css",
+      "version": "1.3.9",
+      "license": "MIT",
+      "url": "https://code.haverbeke.berlin/lezer/css",
+      "ecosystem": "npm"
+    },
+    {
       "name": "@lezer/highlight",
       "version": "1.2.5",
       "license": "MIT",
       "url": "https://code.haverbeke.berlin/lezer/highlight",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@lezer/html",
+      "version": "1.3.13",
+      "license": "MIT",
+      "url": "https://github.com/lezer-parser/html",
       "ecosystem": "npm"
     },
     {

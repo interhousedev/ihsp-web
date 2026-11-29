@@ -1,7 +1,8 @@
 "use client"
 
 import { MATH_OPTIONS, cn, useKatex } from "@ihsp/ui"
-import { useEffect, useRef } from "react"
+import { useEffect, useMemo, useRef } from "react"
+import { gateFrames, type FrameGate } from "./frames"
 
 /** The typography of text blocks (the same look the Markdown renderer gave them), for the reader and the editor. */
 export const RICH_HTML_CLASSES = cn(
@@ -22,15 +23,23 @@ export const RICH_HTML_CLASSES = cn(
   "[&_th]:border-border [&_th]:border [&_th]:px-2 [&_th]:py-1 [&_th]:text-start [&_th]:font-medium",
   "[&_td]:border-border [&_td]:border [&_td]:px-2 [&_td]:py-1 [&_td]:align-top",
   "[&_span.math-display]:my-2 [&_span.math-display]:block [&_span.math-display]:overflow-x-auto",
+  "[&_.ihsp-embed]:bg-muted [&_.ihsp-embed]:my-3 [&_.ihsp-embed]:w-full [&_.ihsp-embed]:overflow-hidden [&_.ihsp-embed]:rounded-lg [&_.ihsp-embed]:border",
+  "[&_.ihsp-embed-frame]:block [&_.ihsp-embed-frame]:size-full [&_.ihsp-embed-frame]:border-0",
+  "[&_.ihsp-embed-link]:my-3 [&_.ihsp-embed-link]:flex [&_.ihsp-embed-link]:flex-col [&_.ihsp-embed-link]:gap-1 [&_.ihsp-embed-link]:rounded-lg [&_.ihsp-embed-link]:border [&_.ihsp-embed-link]:p-3",
+  "[&_.ihsp-embed-link_a]:inline-flex [&_.ihsp-embed-link_a]:min-h-11 [&_.ihsp-embed-link_a]:items-center [&_.ihsp-embed-link_a]:break-all md:[&_.ihsp-embed-link_a]:min-h-8",
+  "[&_.ihsp-embed-link-label]:!m-0 [&_.ihsp-embed-link-label]:font-medium [&_.ihsp-embed-link-note]:!m-0 [&_.ihsp-embed-link-note]:text-muted-foreground [&_.ihsp-embed-link-note]:text-xs",
 )
 
 /**
  * The HTML of a text block. The server sanitizes it on every save (a small tag allowlist, links forced to open in a new
  * tab), so it goes into the DOM as is; `span.math-inline` / `span.math-display` hold TeX that KaTeX renders in place.
  * Images uploaded to the files module are stored as `/files/<id>`; the server signs them in every view it returns.
+ * Each `<iframe>` passes `frameGate` before the HTML is injected (see `gateFrames`); without a gate it is a link card.
+ * Pass a stable `frameGate` (memoized): a new one re-parses the HTML.
  */
-export function RichHtml({ html, className }: { html: string; className?: string }) {
+export function RichHtml({ html, className, frameGate }: { html: string; className?: string; frameGate?: FrameGate }) {
   const root = useRef<HTMLDivElement>(null)
+  const gated = useMemo(() => gateFrames(html, frameGate), [html, frameGate])
   const katex = useKatex()
 
   useEffect(() => {
@@ -38,7 +47,7 @@ export function RichHtml({ html, className }: { html: string; className?: string
       link.setAttribute("target", "_blank")
       link.setAttribute("rel", "noopener noreferrer nofollow")
     }
-  }, [html])
+  }, [gated])
 
   useEffect(() => {
     const element = root.current
@@ -52,7 +61,7 @@ export function RichHtml({ html, className }: { html: string; className?: string
         span.textContent = source
       }
     }
-  }, [html, katex])
+  }, [gated, katex])
 
-  return <div ref={root} className={cn(RICH_HTML_CLASSES, className)} dangerouslySetInnerHTML={{ __html: html }} />
+  return <div ref={root} className={cn(RICH_HTML_CLASSES, className)} dangerouslySetInnerHTML={{ __html: gated }} />
 }

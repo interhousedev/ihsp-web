@@ -590,6 +590,8 @@
       "slug-exhausted": "Qisqa havola yaratib boʻlmadi. Qayta urinib koʻring."
     },
     "lms": {
+      "block-variant-invalid": "Blok tarjimasi notoʻgʻri. Blokni tekshirib, qayta urinib koʻring.",
+      "block-variant-not-found": "Bu blokning ushbu tildagi tarjimasi yoʻq.",
       "ai-review-closed": "AI tekshiruvi yopilgan.",
       "ai-review-file-rejected": "Bu faylni tekshirib boʻlmaydi.",
       "ai-review-no-submissions-left": "Tekshiriladigan ishlar qolmadi.",
@@ -607,6 +609,7 @@
       "content-locked": "Bu material yopiq.",
       "exam-module-closed": "Imtihon yopilgan.",
       "exam-not-found": "Imtihon topilmadi.",
+      "exam-question-locked": "Bu imtihonda orqaga qaytib boʻlmaydi: savol yopilgan.",
       "h5p-invalid": "Interaktiv material yaroqsiz.",
       "h5p-not-found": "Interaktiv material topilmadi.",
       "html-widget-invalid": "Vidjet yaroqsiz.",
@@ -2899,6 +2902,41 @@
       "stop": "Havolani toʻxtatish",
       "stopTitle": "Bu havola toʻxtatilsinmi?",
       "stopDescription": "Havola hamma uchun darhol ishlamay qoladi."
+    }
+  },
+  "profilePrivacy": {
+    "dialog": {
+      "title": "Profilingizni kim koʻra oladi?",
+      "intro": "Boshqa oʻquvchilar profilingizni ochishi mumkin. Nimani koʻrishini oʻzingiz hal qilasiz. Iltimos, hozir tanlang.",
+      "photosTitle": "Ikki xil rasm",
+      "idPhoto": "Identifikatsiya uchun rasmingiz sinfdoshlarga va oʻqituvchilarga hech qachon koʻrsatilmaydi. Biz uni faqat bu siz ekaningizni tekshirish uchun ishlatamiz.",
+      "profilePhoto": "Profil rasmingiz faqat quyida ruxsat bersangiz koʻrsatiladi.",
+      "retakeText": "Yuzingiz boʻlmagan rasm yuklaganmisiz? Identifikatsiya rasmini qaytadan olishingiz mumkin.",
+      "retake": "Identifikatsiya rasmini qayta olish",
+      "later": "Bularning hammasini istalgan vaqtda Profil → Maxfiylik boʻlimida oʻzgartirishingiz mumkin.",
+      "submit": "Tanlovimni saqlash"
+    },
+    "fields": {
+      "showPhoto": "Profil rasmimni koʻrsatish",
+      "showPhotoHint": "Oʻchiq boʻlsa, boshqalar ismingizning bosh harflarini koʻradi.",
+      "showCertificates": "Sertifikatlarimni koʻrsatish",
+      "showCourses": "Tugatgan kurslarimni koʻrsatish",
+      "showBadges": "Nishonlarimni koʻrsatish",
+      "discoverable": "Boshqa oʻquvchilarga loyihalar va gʻoyalar uchun meni qiziqishlarim, portfolioim, sertifikatlarim va qabul maʼlumotlarim boʻyicha topishga ruxsat berish",
+      "interests": "Qiziqishlarim",
+      "interestsHint": "1000 belgigacha.",
+      "import": "Qabul hujjatlarimdan import qilish",
+      "importDone": "Qiziqishlar import qilindi. Tekshirib, saqlang.",
+      "importNone": "Import qilish uchun qabul hujjatlari topilmadi."
+    },
+    "settings": {
+      "title": "Maxfiylik",
+      "save": "Saqlash",
+      "saved": "Saqlandi",
+      "retakeLink": "Identifikatsiya rasmini qayta olish",
+      "idPhotoNote": "Identifikatsiya rasmi boshqa foydalanuvchilarga hech qachon koʻrsatilmaydi.",
+      "tourTitle": "Xush kelibsiz turi",
+      "tour": "Xush kelibsiz turini qayta boshlash"
     }
   },
   "onboarding": {
