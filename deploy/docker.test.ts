@@ -371,11 +371,10 @@ describe("templates", () => {
     expect(csp).not.toContain("scratch.mit.edu")
   })
 
-  it("security headers of the lesson routes: the LMS ones plus the approved embed origins, only there", () => {
+  it("security headers of the lesson routes: the LMS ones plus any https frame, only there", () => {
     const lesson = cspHeader(read("snippets", "security-headers-lms-lesson.conf"))
-    expect(lesson).toContain(
-      "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://scratch.mit.edu https://www.geogebra.org https://www.desmos.com;",
-    )
+    expect(lesson).toContain("frame-src 'self' https:;")
+    expect(lesson).not.toMatch(/frame-src[^;]*(\*|http:|data:|blob:)/)
     const base = cspHeader(read("snippets", "security-headers-lms.conf"))
     const rest = (csp: string) => cspDirectives(csp).filter((d) => !d.startsWith("frame-src"))
     expect(rest(lesson)).toEqual(rest(base))

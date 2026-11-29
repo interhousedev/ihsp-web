@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-## [1.18.0] - 2026-11-29
+## [1.18.0] - 2026-11-30
 
 ### Added
 
@@ -16,11 +16,21 @@ All notable changes to this project are documented here. The format follows [Kee
 - LMS player: interactive video timeline with required and optional checkpoints, feedback, resume, captions and transcripts; the editor gets a timeline and a transcripts editor.
 - LMS: course content in en, uz and ru with a language switch, AI drafts, a review panel, a stale marker and fallback.
 - LMS editor: text blocks use a WYSIWYG editor and sanitized HTML; an opt-in switch lets the AI reviewer read GitHub and Drive files.
+- Guest mode: a public course opens without signing in, with practice only and no saved progress; a course about page with cover, outline and join button; course covers.
+- Duolingo-style player skin: higher contrast, 44px pill buttons and an edge fade.
+- LMS editor: block variants (a translated copy of a block), the TEST picker with exam templates and Desmos, a language flag dropdown.
+- Exam player in the SAT style: top and bottom bars, a navigator, a review page, highlights and notes, and an ABC answer eliminator.
+- Multi-language code blocks with syntax highlighting, LeetCode-style test cases and bulk test add; a shared runner, warm-up and gzip for wasm start code faster; Haskell is a labelled pilot.
+- Embeds with an admin list of origins and a matching CSP; runtime limits.
+- Student profile page and search, privacy settings with a mandatory first-entry dialog (the identification photo is never shown), interests imported from admission and student suggestions for project ideas.
+- Groups directory with the homeroom teacher and a hide-list toggle.
+- IHT ID: a welcome tour.
 
 ### Fixed
 
 - "Explain my mistake" continues in the tutor chat with the question and the correct answer; the tutor sees the page context.
 - Text and video blocks are no longer marked done just by opening the lesson.
+- The R runtime starts again; video captions follow the course language and the watch gate counts only watched time.
 
 ## [1.17.0] - 2026-11-28
 
