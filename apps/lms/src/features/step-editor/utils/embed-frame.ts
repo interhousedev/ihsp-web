@@ -26,9 +26,9 @@ export function embedSrcFrom(input: string): string | null {
   const text = input.trim()
   let raw = text
   if (/^<iframe[\s>]/i.test(text)) {
-    // DOMParser builds an inert document: parsing the code runs and loads nothing.
-    const frame = new DOMParser().parseFromString(text, "text/html").querySelector("iframe")
-    raw = frame?.getAttribute("src") ?? ""
+    // Read `src` of the opening tag as text ("…", '…' or unquoted); no HTML is parsed.
+    const match = text.match(/^<iframe\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i)
+    raw = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").replace(/&amp;/gi, "&")
   }
   let url: URL
   try {

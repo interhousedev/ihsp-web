@@ -40,6 +40,7 @@ import { lmsEmbedOriginsHandlers } from "./lms-embed-origins"
 import { lmsBadgesHandlers } from "./lms-badges"
 import { lmsCertificatesHandlers } from "./lms-certificates"
 import { lmsEngagementHandlers } from "./lms-engagement"
+import { lmsTranslationsHandlers } from "./lms-translations"
 import { lmsWidgetsHandlers } from "./lms-widgets"
 import { marksHandlers } from "./marks"
 import { groupRatingHandlers } from "./group-rating"
@@ -181,6 +182,7 @@ export {
   lmsBadgesHandlers,
   lmsCertificatesHandlers,
   lmsEngagementHandlers,
+  lmsTranslationsHandlers,
   lmsWidgetsHandlers,
   marksHandlers,
   notebooksHandlers,
@@ -281,6 +283,7 @@ export const allHandlers = [
   ...lmsBadgesHandlers,
   ...lmsCertificatesHandlers,
   ...lmsEngagementHandlers,
+  ...lmsTranslationsHandlers,
   ...lmsWidgetsHandlers,
   ...lmsLearningHandlers,
   ...lmsAuthoringHandlers,
