@@ -2653,7 +2653,10 @@
       "lms": "LMS kurslari",
       "admin": "Maʼmuriyat",
       "teacher": "Oʻqituvchilar",
-      "app": "Barcha maktab vositalarim"
+      "app": "Barcha maktab vositalarim",
+      "admission": "Qabul",
+      "library": "Kutubxona",
+      "librarian": "Kutubxonachilar"
     },
     "presets": {
       "study_planner": "Oʻqish rejalashtiruvchisi",
@@ -2667,6 +2670,17 @@
       "timetable_viewer": "Dars jadvalini koʻrish"
     },
     "scopeHints": {
+      "books_search": "Kutubxona katalogidan qidirish.",
+      "pages_read": "Kutubxona kitoblari sahifalarini oʻqish.",
+      "shelf_write": "Kutubxona javoningiz va oʻqish jarayonini yangilash.",
+      "catalogue_read": "Kutubxona katalogini, jumladan qoralamalarni oʻqish.",
+      "catalogue_write": "Katalogga kitob qoʻshish va tahrirlash.",
+      "files_write": "Kitob fayllari va muqovalarini yuklash.",
+      "lists_write": "Oʻqish roʻyxatlarini yaratish va tahrirlash.",
+      "taxonomy_write": "Kutubxona turkumlari va teglarini tahrirlash.",
+      "external_write": "Tashqi manbalardan kitob import qilish.",
+      "moderation_write": "Kutubxona materiallarini tekshirish va moderatsiya qilish.",
+      "stats_read": "Kutubxona statistikasini koʻrish.",
       "lms_courses_read": "Kurs, qadam va urinishlarni oʻqish.",
       "lms_courses_write": "Kurs yaratish va tahrirlash.",
       "lms_courses_delete": "Kurslarni arxivlash.",

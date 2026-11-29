@@ -4,8 +4,10 @@ import {
   getAdminMcpActivityQuery,
   getAdminMcpActivitySummaryQuery,
   MCP_OUTCOMES,
+  MCP_SERVERS,
   type AdminMcpActivityItem,
   type McpOutcome,
+  type McpServerName,
 } from "@ihsp/api"
 import { useFormatters, useT } from "@ihsp/i18n"
 import { Badge, Button, Dropdown, PageContainer, type DropdownOption } from "@ihsp/ui"
@@ -43,19 +45,29 @@ function CallRow({ call }: { call: AdminMcpActivityItem }) {
 /** MCP activity (admin, B1): calls and errors per tool, then every call with filters; each read is audited. */
 export function McpActivityPage() {
   const t = useT("mcpActivity")
-  const [{ outcome, user }, setFilters] = useQueryStates({
+  const [{ outcome, user, server }, setFilters] = useQueryStates({
     outcome: parseAsStringLiteral(MCP_OUTCOMES),
     user: parseAsString,
+    server: parseAsStringLiteral(MCP_SERVERS),
   })
   const [cursors, setCursors] = useState<string[]>([])
   const userId = user && UUID_PATTERN.test(user) ? user : undefined
   const summary = useQuery(getAdminMcpActivitySummaryQuery())
   const query = useQuery(
-    getAdminMcpActivityQuery({ outcome: outcome ?? undefined, user_id: userId, cursor: cursors.at(-1) }),
+    getAdminMcpActivityQuery({
+      outcome: outcome ?? undefined,
+      user_id: userId,
+      server: server ?? undefined,
+      cursor: cursors.at(-1),
+    }),
   )
   const options: DropdownOption[] = [
     { value: ALL, label: t("outcomeAll") },
     ...MCP_OUTCOMES.map((value) => ({ value, label: t(`outcomes.${value}`) })),
+  ]
+  const serverOptions: DropdownOption[] = [
+    { value: ALL, label: t("serverAll") },
+    ...MCP_SERVERS.map((value) => ({ value, label: value })),
   ]
 
   return (
@@ -84,7 +96,7 @@ export function McpActivityPage() {
 
         <section className="grid gap-3">
           <h2 className="font-medium">{t("callsTitle")}</h2>
-          <div className="grid gap-3 sm:max-w-2xl sm:grid-cols-2">
+          <div className="grid gap-3 sm:max-w-2xl sm:grid-cols-3">
             <Dropdown
               aria-label={t("outcome")}
               value={outcome ?? ALL}
@@ -92,6 +104,15 @@ export function McpActivityPage() {
               onValueChange={(value) => {
                 setCursors([])
                 void setFilters({ outcome: value === ALL ? null : (value as McpOutcome) })
+              }}
+            />
+            <Dropdown
+              aria-label={t("server")}
+              value={server ?? ALL}
+              options={serverOptions}
+              onValueChange={(value) => {
+                setCursors([])
+                void setFilters({ server: value === ALL ? null : (value as McpServerName) })
               }}
             />
             <UserPicker

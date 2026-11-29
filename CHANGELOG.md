@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-11-29
+
+### Added
+
+- IHT ID: library and librarian MCP connectors, with server names and scope descriptions on the consent and connectors screens.
+- Admin: a server filter on the MCP activity page.
+
 ## [1.17.0] - 2026-11-28
 
 ### Added

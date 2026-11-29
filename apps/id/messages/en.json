@@ -97,6 +97,8 @@
       "admin": "Administration",
       "teacher": "Teachers",
       "app": "All my school tools",
+      "library": "Library",
+      "librarian": "Library staff",
       "admission": "Admission"
     },
     "admissionStaffGroup": "Students' data",
