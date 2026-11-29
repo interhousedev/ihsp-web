@@ -64,7 +64,7 @@ import type { getMyGroup } from "./endpoints/my-group"
 import type { getAdminReconcileStatus, getAdminSubjectMaterialGroups, getAdminSubjectMaterials, getArtifact, getArtifacts, getNotebook, getNotebookAutoSubject, getNotebookChat, getNotebookLabels, getNotebookSearch, getNotebookSource, getNotebookSourceFileUrl, getNotebookSources, getNotebookSubjectSlots, getNotebookUsage, getNotebooks, getPassage, getSourcePassages, getStaffReconcileStatus, getStaffSubjectMaterials, getStaffSubjects, patchArtifact, patchNotebook, patchNotebookLabel, patchNotebookSource, postAdminReconcileSubjectMaterials, postAdminSubjectMaterial, postArtifact, postArtifactAsSource, postArtifactAttachToLesson, postArtifactCancel, postArtifactFlashcardSet, postArtifactRetry, postArtifactSaveToFiles, postArtifactSlidesRevise, postExerciseFeedback, postFlashcardWorkspace, postNotebook, postNotebookAutoSubject, postNotebookDiscover, postNotebookLabel, postNotebookLabelsAuto, postNotebookMessage, postNotebookRegenerate, postNotebookSourceReread, postNotebookSourceSync, postNotebookSources, postNotebookSourcesSelect, postSaveNote, postStaffReconcileSubjectMaterials, postStaffSubjectMaterial, putArtifactSlides, putNotebookSourceLabels } from "./endpoints/notebooks"
 import type { getNotifications, getNotificationsUnreadCount } from "./endpoints/notifications"
 import type { postOauthLogout, postOauthRefresh, postOauthTelegram, postOauthToken, postOauthTokenHook } from "./endpoints/oauth"
-import type { getOnboarding, postOnboardingCertificatesDone, postOnboardingRefreshEmis } from "./endpoints/onboarding"
+import type { completeWelcomeTour, getOnboarding, getWelcomeTour, postOnboardingCertificatesDone, postOnboardingRefreshEmis } from "./endpoints/onboarding"
 import type { confirmPresentationPlan, getPresentationPlan, patchPresentationPlan, postPresentationPlan } from "./endpoints/presentation-plans"
 import type { deleteMePrivacyErasure, getAdminErasureRequests, getMePrivacyErasure, getMePrivacyExportDownload, getMePrivacyExports, postAdminErasureApprove, postAdminErasureReject, postMePrivacyExport } from "./endpoints/privacy"
 import type { getPublicShare, postPublicReports } from "./endpoints/public"
@@ -3260,6 +3260,14 @@ export const response_postOnboardingCertificatesDone: ResponseOf<"/v1/me/onboard
 // POST /v1/me/onboarding/certificates/refresh-emis — postOnboardingRefreshEmis
 declare const res_postOnboardingRefreshEmis: Awaited<ReturnType<typeof postOnboardingRefreshEmis>>
 export const response_postOnboardingRefreshEmis: ResponseOf<"/v1/me/onboarding/certificates/refresh-emis", "post"> = res_postOnboardingRefreshEmis
+
+// GET /v1/onboarding/welcome — getWelcomeTour
+declare const res_getWelcomeTour: Awaited<ReturnType<typeof getWelcomeTour>>
+export const response_getWelcomeTour: ResponseOf<"/v1/onboarding/welcome", "get"> = res_getWelcomeTour
+
+// POST /v1/onboarding/welcome/complete — completeWelcomeTour
+declare const res_completeWelcomeTour: Awaited<ReturnType<typeof completeWelcomeTour>>
+export const response_completeWelcomeTour: ResponseOf<"/v1/onboarding/welcome/complete", "post"> = res_completeWelcomeTour
 
 // POST /v1/notebooks/{notebook_id}/presentation-plans — postPresentationPlan
 declare const res_postPresentationPlan: Awaited<ReturnType<typeof postPresentationPlan>>

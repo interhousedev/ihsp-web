@@ -22851,6 +22851,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/onboarding/welcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Welcome
+         * @description When the caller finished the welcome tour (null: show it).
+         */
+        get: operations["get_welcome_v1_onboarding_welcome_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/welcome/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Welcome
+         * @description Mark the welcome tour finished or skipped; it is not shown again.
+         */
+        post: operations["complete_welcome_v1_onboarding_welcome_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/admission/essay-review/comments": {
         parameters: {
             query?: never;
@@ -61480,6 +61520,17 @@ export interface components {
         WebSearchSuggestion: {
             /** Query */
             query: string;
+        };
+        /**
+         * WelcomeTourOut
+         * @description Whether the caller finished the ecosystem welcome tour.
+         */
+        WelcomeTourOut: {
+            /**
+             * Completed At
+             * @description When the tour was finished or skipped; null while it is not.
+             */
+            completed_at: string | null;
         };
         /**
          * WhenDenied
@@ -108945,6 +108996,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_welcome_v1_onboarding_welcome_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WelcomeTourOut"];
+                };
+            };
+        };
+    };
+    complete_welcome_v1_onboarding_welcome_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WelcomeTourOut"];
                 };
             };
         };
