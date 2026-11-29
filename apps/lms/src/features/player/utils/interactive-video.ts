@@ -154,11 +154,13 @@ export function parseVtt(source: string): Cue[] {
     const [from, to] = lines[timing]!.split("-->")
     const start = cueSeconds(from ?? "")
     const end = cueSeconds((to ?? "").trim().split(/\s+/)[0] ?? "")
-    const text = lines
-      .slice(timing + 1)
-      .join(" ")
-      .replace(/<[^>]*>/g, "")
-      .trim()
+    let text = lines.slice(timing + 1).join(" ")
+    // Strip tags until none is left: one pass could join fragments such as `<<b>script>` into a new tag.
+    for (let previous = ""; previous !== text;) {
+      previous = text
+      text = text.replace(/<[^>]*>/g, "")
+    }
+    text = text.replace(/[<>]/g, "").trim()
     if (start !== null && end !== null && text) cues.push({ start, end, text })
   }
   return cues

@@ -26,10 +26,8 @@ export function embedSrcFrom(input: string): string | null {
   const text = input.trim()
   let raw = text
   if (/^<iframe[\s>]/i.test(text)) {
-    // A template is inert: parsing the code loads nothing.
-    const template = document.createElement("template")
-    template.innerHTML = text
-    const frame = template.content.querySelector("iframe")
+    // DOMParser builds an inert document: parsing the code runs and loads nothing.
+    const frame = new DOMParser().parseFromString(text, "text/html").querySelector("iframe")
     raw = frame?.getAttribute("src") ?? ""
   }
   let url: URL

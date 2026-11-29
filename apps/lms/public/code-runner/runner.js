@@ -242,6 +242,8 @@ del pyodide, _name
       }
     }
     self.onmessage = (event) => {
+      // A dedicated worker only hears its creator, whose messages carry an empty origin; refuse anything else.
+      if (event.origin !== "") return
       const message = event.data
       if (!run || !message || message.kind !== "run") return
       output.reset()
@@ -284,6 +286,7 @@ del pyodide, _name
       }
     }
     self.onmessage = (event) => {
+      if (event.origin !== "") return
       const message = event.data
       if (!SQL || !message || message.kind !== "run") return
       output.reset()
@@ -354,6 +357,7 @@ del pyodide, _name
       }
     }
     self.onmessage = async (event) => {
+      if (event.origin !== "") return
       const message = event.data
       if (!webR || !message || message.kind !== "run") return
       output.reset()
@@ -459,6 +463,7 @@ del pyodide, _name
     }
     let counter = 0
     self.onmessage = async (event) => {
+      if (event.origin !== "") return
       const message = event.data
       if (!server || !message || message.kind !== "run") return
       output.reset()
@@ -517,6 +522,7 @@ del pyodide, _name
       }
     }
     self.onmessage = async (event) => {
+      if (event.origin !== "") return
       const message = event.data
       if (!runClang || !message || message.kind !== "compile") return
       const cpp = message.lang === "cpp"
@@ -567,6 +573,7 @@ del pyodide, _name
       }
     }
     self.onmessage = async (event) => {
+      if (event.origin !== "") return
       const message = event.data
       if (!message || message.kind !== "run") return
       let memory = null
