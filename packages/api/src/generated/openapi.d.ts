@@ -37640,7 +37640,7 @@ export interface components {
         FlashcardsBlockInput: {
             /**
              * Cards
-             * @description Cards to add (at most 200).
+             * @description Cards to add.
              */
             cards: components["schemas"]["FlashcardInput"][];
             /**
@@ -47261,7 +47261,7 @@ export interface components {
             correct?: boolean;
             /**
              * Pinned
-             * @description Keep this option in place when options are shuffled, e.g. "None of the above".
+             * @description Stays in place on shuffle, e.g. "None of the above".
              * @default false
              */
             pinned?: boolean;
@@ -51027,7 +51027,7 @@ export interface components {
         };
         /**
          * QuestionInput
-         * @description A test question. Fill the fields that belong to its type.
+         * @description A test question; fill the fields of its type.
          */
         QuestionInput: {
             /**
@@ -51097,7 +51097,7 @@ export interface components {
             pairs?: components["schemas"]["PairInput"][] | null;
             /**
              * Passage
-             * @description Exam questions: a reading passage as HTML (sanitized).
+             * @description Exam reading passage, HTML.
              * @default
              */
             passage?: string;
@@ -51130,7 +51130,7 @@ export interface components {
             tolerance?: number;
             /**
              * Type
-             * @description single: one correct option; multiple: several; text; number; sorting: `items` in the right order; matching: `pairs`; table: `rows`, `columns`, `correct_cells`; blanks: `blanks`; random_number: `variables` and `formula`; formula: `expression`; code: optional `expected_outputs`; free: graded by a teacher.
+             * @description single: one correct option; multiple: several; text; number; sorting: `items` in order; matching: `pairs`; table: `rows`, `columns`, `correct_cells`; blanks; random_number: `variables`, `formula`; formula: `expression`; code: optional `expected_outputs`; free: teacher-graded.
              * @enum {string}
              */
             type: "single" | "multiple" | "text" | "number" | "sorting" | "matching" | "table" | "blanks" | "random_number" | "formula" | "free" | "code";
@@ -51266,7 +51266,7 @@ export interface components {
         };
         /**
          * QuizSettingsInput
-         * @description Settings of a test block; omitted fields get the defaults shown.
+         * @description Test block settings.
          */
         QuizSettingsInput: {
             /** Cooldown Sec */
@@ -59125,7 +59125,7 @@ export interface components {
         TextBlockInput: {
             /**
              * Html
-             * @description Sanitized HTML, headings from h3, img https or /files/. Math: <span class="math-inline">x^2</span>, <span class="math-display">..</span>. Embeds: <iframe src="https://..." title=".."></iframe> (approved sites frame, others show as a link).
+             * @description HTML: headings from h3; img https or /files/; math in <span class="math-inline"> or "math-display"; <iframe src="https://..."> embeds (unapproved sites become links).
              */
             html: string;
             /**
