@@ -21,15 +21,17 @@ import {
 } from "@ihsp/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type FormEvent, useEffect, useId, useRef, useState } from "react"
+import { useTutorBlockContext, useTutorOpenRequest } from "../utils/tutor-context"
 
 const MESSAGE_MAX = 2000
 
 /**
  * The Socratic step tutor: an "Ask the tutor" button under the step that opens a side panel (a bottom sheet on a
  * phone). The tutor answers with hints and questions, never with the answer. Nothing shows when the course turned the
- * tutor off (`403 lms/tutor-disabled`) or the caller may not use it.
+ * tutor off (`403 lms/tutor-disabled`) or the caller may not use it. Each question carries the page context: the block
+ * on screen (`blockId`), the attempt shown in a test block and the last run output of a code block.
  */
-export function TutorPanel({ stepId }: { stepId: string }) {
+export function TutorPanel({ stepId, blockId }: { stepId: string; blockId?: string }) {
   const t = useT("player")
   const errorMessage = useErrorMessage()
   const locale = useLocale() as TutorLanguage
@@ -40,9 +42,26 @@ export function TutorPanel({ stepId }: { stepId: string }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState("")
   const conversation = useQuery({ ...getLmsTutorQuery(stepId), retry: false })
+  const context = useTutorBlockContext(blockId)
+
+  // "Continue in chat" from an explanation opens the panel; requests made before this panel mounted are ignored.
+  const openRequest = useTutorOpenRequest(stepId)
+  const seenRequest = useRef(openRequest)
+  useEffect(() => {
+    if (openRequest === seenRequest.current) return
+    seenRequest.current = openRequest
+    setOpen(true)
+  }, [openRequest])
 
   const ask = useMutation<TutorConversation, unknown, string>({
-    mutationFn: (message) => postLmsTutor(stepId, { message, language: locale }),
+    mutationFn: (message) =>
+      postLmsTutor(stepId, {
+        message,
+        language: locale,
+        block_id: blockId ?? null,
+        attempt_id: context.attemptId ?? null,
+        code_output: context.codeOutput ?? null,
+      }),
     onSuccess: (next) => {
       queryClient.setQueryData(keys.lms.tutor(stepId), next)
       setDraft("")
