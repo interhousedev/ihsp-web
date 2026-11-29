@@ -2653,7 +2653,10 @@
       "lms": "LMS Course",
       "admin": "Administration",
       "teacher": "Teachers",
-      "app": "All my school tools"
+      "app": "All my school tools",
+      "admission": "Admission",
+      "library": "Library",
+      "librarian": "Library staff"
     },
     "presets": {
       "study_planner": "Study planner",
@@ -2667,6 +2670,17 @@
       "timetable_viewer": "Timetable viewer"
     },
     "scopeHints": {
+      "books_search": "Search the library catalogue.",
+      "pages_read": "Read the pages of library books.",
+      "shelf_write": "Update your library shelf and reading progress.",
+      "catalogue_read": "Read the library catalogue, including drafts.",
+      "catalogue_write": "Add and edit books in the catalogue.",
+      "files_write": "Upload book files and covers.",
+      "lists_write": "Create and edit reading lists.",
+      "taxonomy_write": "Edit library categories and tags.",
+      "external_write": "Import books from external sources.",
+      "moderation_write": "Review and moderate library submissions.",
+      "stats_read": "See library statistics.",
       "lms_courses_read": "Read courses, steps and attempts.",
       "lms_courses_write": "Create and edit courses.",
       "lms_courses_delete": "Archive courses.",

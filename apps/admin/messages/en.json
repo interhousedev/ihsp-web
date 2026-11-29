@@ -2319,6 +2319,8 @@
     "userId": "User ID",
     "outcome": "Result",
     "outcomeAll": "All results",
+    "server": "Server",
+    "serverAll": "All servers",
     "empty": "No calls match these filters.",
     "deletedKey": "Deleted key",
     "duration": "{ms} ms",

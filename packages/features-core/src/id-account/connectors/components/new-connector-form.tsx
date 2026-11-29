@@ -29,6 +29,9 @@ const SERVER_KEYS = {
   admin: "connectors.server.admin",
   teacher: "connectors.server.teacher",
   app: "connectors.server.app",
+  admission: "connectors.server.admission",
+  library: "connectors.server.library",
+  librarian: "connectors.server.librarian",
 } as const
 
 type NewConnectorFormProps = {

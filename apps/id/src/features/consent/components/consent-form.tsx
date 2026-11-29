@@ -20,6 +20,8 @@ const SERVER_KEYS = {
   teacher: "consent.server.teacher",
   app: "consent.server.app",
   admission: "consent.server.admission",
+  library: "consent.server.library",
+  librarian: "consent.server.librarian",
 } as const
 
 type ConsentFormProps = { challenge: string; info: ConsentInfo; catalog: ScopeCatalog | undefined }

@@ -2319,6 +2319,8 @@
     "userId": "Foydalanuvchi IDsi",
     "outcome": "Natija",
     "outcomeAll": "Barcha natijalar",
+    "server": "Server",
+    "serverAll": "Barcha serverlar",
     "empty": "Bu filtrlarga mos chaqiruvlar yoʻq.",
     "deletedKey": "Oʻchirilgan kalit",
     "duration": "{ms} ms",
