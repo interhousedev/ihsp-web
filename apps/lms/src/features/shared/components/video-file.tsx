@@ -11,6 +11,7 @@ export function VideoFile({
   poster,
   onError,
   tracks = [],
+  onPlayerTime,
 }: {
   src: string
   label: string
@@ -20,6 +21,8 @@ export function VideoFile({
   onError?: () => void
   /** WebVTT caption tracks (WCAG 1.2.2), already turned into local `blob:` URLs. */
   tracks?: CaptionSource[]
+  /** The current time and the duration, reported while the video loads, plays and seeks (the editor timeline). */
+  onPlayerTime?: (current: number, duration: number) => void
 }) {
   const position = useVideoPosition(positionKey)
   return (
@@ -31,8 +34,15 @@ export function VideoFile({
       preload="metadata"
       poster={poster}
       aria-label={label}
-      onLoadedMetadata={position.onLoadedMetadata}
-      onTimeUpdate={position.onTimeUpdate}
+      onLoadedMetadata={(event) => {
+        position.onLoadedMetadata(event)
+        onPlayerTime?.(event.currentTarget.currentTime, event.currentTarget.duration)
+      }}
+      onTimeUpdate={(event) => {
+        position.onTimeUpdate(event)
+        onPlayerTime?.(event.currentTarget.currentTime, event.currentTarget.duration)
+      }}
+      onSeeked={(event) => onPlayerTime?.(event.currentTarget.currentTime, event.currentTarget.duration)}
       onPause={position.onPause}
       onEnded={position.onEnded}
       onError={onError}

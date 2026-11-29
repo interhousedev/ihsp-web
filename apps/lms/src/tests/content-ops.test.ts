@@ -77,7 +77,7 @@ describe("remapIds", () => {
   })
 
   it("is the identity when nothing was renamed", () => {
-    const content: StepContent = { title: "T", blocks: [{ id: "b1", type: "text", markdown: "x" }] }
+    const content: StepContent = { title: "T", blocks: [{ id: "b1", type: "text", html: "<p>x</p>" }] }
     expect(remapIds(content, content, content)).toEqual({ content, aliases: [] })
   })
 })

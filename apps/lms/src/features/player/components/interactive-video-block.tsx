@@ -3,24 +3,47 @@
 import {
   getLmsPreviewStepVideoQuery,
   getLmsStepVideoQuery,
+  getLmsVideoPosition,
   postLmsInteractionAnswer,
+  putLmsVideoPosition,
   type InteractionAnswer,
+  type InteractionResult,
   type LearningInteraction,
   type LearningInteractiveVideoBlock,
+  type VideoCaption,
+  type VideoTranscript,
 } from "@ihsp/api"
-import { useErrorMessage, useT } from "@ihsp/i18n"
-import { Alert, AlertDescription, Button, Icons } from "@ihsp/ui"
+import { useErrorMessage, useLocale, useT } from "@ihsp/i18n"
+import { Alert, AlertDescription, Badge, Button, Icons } from "@ihsp/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { refreshProgress } from "../utils/fresh"
-import { dueInteraction, embedUrl, formatTime, sortInteractions, videoSource } from "../utils/interactive-video"
+import {
+  dueInteraction,
+  embedUrl,
+  formatTime,
+  isRequired,
+  parseVtt,
+  pausesAt,
+  pickCaptionLang,
+  requiredProgress,
+  SEEK_JUMP_SEC,
+  seekBlocker,
+  sortInteractions,
+  videoSource,
+} from "../utils/interactive-video"
 import { nativeController, vimeoController, youtubeController, type VideoController } from "../utils/video-controller"
+
+/** Saves the position at most this often while the video plays. */
+const SAVE_EVERY_MS = 10_000
 
 /**
  * An interactive video: the player stops at each pause the author placed (a question, a note or a link), shows it
  * under the video and goes on when the student continues. The first answer to a question is graded by the server
- * and counts; a preview grades nothing.
+ * and counts; a preview grades nothing. A required question cannot be skipped by seeking past it (the player snaps
+ * back to it); the block is complete once every required question is answered. The position is saved for a resume.
  */
+
 export function InteractiveVideoBlock({
   block,
   courseId,
@@ -35,27 +58,117 @@ export function InteractiveVideoBlock({
   preview: boolean
 }) {
   const t = useT("player")
+  const locale = useLocale()
   const queryClient = useQueryClient()
   const sorted = useMemo(() => sortInteractions(block.interactions), [block.interactions])
+  const captions = block.captions ?? []
+  const transcripts = block.transcripts ?? []
   const [answers, setAnswers] = useState<Record<string, InteractionAnswer>>(block.answers ?? {})
   const [seen, setSeen] = useState<Set<string>>(() => new Set(Object.keys(block.answers ?? {})))
   const [active, setActive] = useState<LearningInteraction | null>(null)
+  const [ready, setReady] = useState(false)
+  const [lang, setLang] = useState<string | null>(
+    () => pickCaptionLang(captions, locale) ?? transcripts[0]?.lang ?? null,
+  )
   const controller = useRef<VideoController | null>(null)
   const last = useRef(0)
   const activeRef = useRef<LearningInteraction | null>(null)
+  const pausedByUs = useRef(false)
   const seenRef = useRef(seen)
   seenRef.current = seen
+  const answeredIds = useMemo(() => new Set(Object.keys(answers)), [answers])
+  const answeredRef = useRef(answeredIds)
+  answeredRef.current = answeredIds
+  const progress = requiredProgress(sorted, answeredIds)
+
+  // --- resume: the saved position is read once, seeked to once, and saved again while watching
+  const position = useQuery({
+    queryKey: ["lms", "video-position", stepId, block.id] as const,
+    queryFn: ({ signal }) => getLmsVideoPosition(stepId, block.id, { signal }),
+    enabled: !preview,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+  const resumed = useRef(false)
+  const saved = useRef({ at: 0, value: -1 })
+  const save = useCallback(
+    (force: boolean) => {
+      const value = Math.floor(last.current)
+      if (preview || !resumed.current || value <= 0 || value === saved.current.value) return
+      const now = Date.now()
+      if (!force && now - saved.current.at < SAVE_EVERY_MS) return
+      saved.current = { at: now, value }
+      // a failed background save only loses the resume point
+      void putLmsVideoPosition(stepId, block.id, value).catch(() => undefined)
+    },
+    [preview, stepId, block.id],
+  )
+  const saveRef = useRef(save)
+  saveRef.current = save
+
+  useEffect(() => {
+    if (preview) resumed.current = true
+    if (resumed.current || !ready || position.data === undefined) return
+    resumed.current = true
+    let target = position.data.position_sec
+    const blocker = sorted.find((item) => isRequired(item) && !answeredRef.current.has(item.id) && item.at_sec < target)
+    if (blocker) target = blocker.at_sec
+    if (target > 1) {
+      last.current = target
+      controller.current?.seek(target)
+    }
+  }, [preview, ready, position.data, position.isError, sorted])
+  // a failed read must not block saving forever
+  useEffect(() => {
+    if (position.isError) resumed.current = true
+  }, [position.isError])
+
+  useEffect(() => {
+    const flush = () => saveRef.current(true)
+    window.addEventListener("pagehide", flush)
+    return () => {
+      window.removeEventListener("pagehide", flush)
+      flush()
+    }
+  }, [])
+
+  // --- captions of the YouTube / Vimeo player (a native video shows its <track>s)
+  useEffect(() => {
+    if (ready && lang && captions.some((c) => c.lang === lang)) controller.current?.setCaptionLanguage?.(lang)
+  }, [ready, lang, captions])
+
+  function open(item: LearningInteraction) {
+    if (pausesAt(item)) {
+      controller.current?.pause()
+      pausedByUs.current = true
+    }
+    activeRef.current = item
+    setActive(item)
+  }
 
   function onTime(seconds: number) {
     const previous = last.current
-    last.current = seconds
-    if (activeRef.current) return
-    const due = dueInteraction(sorted, previous, seconds, seenRef.current)
-    if (due) {
-      controller.current?.pause()
-      activeRef.current = due
-      setActive(due)
+    if (!preview) {
+      const blocker = seekBlocker(sorted, previous, seconds, answeredRef.current, activeRef.current?.id ?? null)
+      if (blocker) {
+        // a jump past a required question: back to it, and keep it open
+        controller.current?.seek(blocker.at_sec)
+        last.current = blocker.at_sec
+        if (activeRef.current?.id !== blocker.id) open(blocker)
+        else if (pausesAt(blocker)) controller.current?.pause()
+        return
+      }
     }
+    last.current = seconds
+    save(false)
+    if (activeRef.current) return
+    // a forward jump skips the checkpoints it crosses (required ones were handled above)
+    if (seconds - previous > SEEK_JUMP_SEC) return
+    const done = new Set([...seenRef.current, ...answeredRef.current])
+    const due = dueInteraction(sorted, previous, seconds, done)
+    if (due) open(due)
   }
 
   function close() {
@@ -68,7 +181,8 @@ export function InteractiveVideoBlock({
     }
     activeRef.current = null
     setActive(null)
-    controller.current?.play()
+    if (pausedByUs.current) controller.current?.play()
+    pausedByUs.current = false
   }
 
   return (
@@ -80,8 +194,22 @@ export function InteractiveVideoBlock({
         preview={preview}
         controller={controller}
         onTime={onTime}
+        onPause={() => save(true)}
+        onReady={setReady}
+        captions={captions}
+        lang={lang}
       />
       {block.caption ? <figcaption className="text-muted-foreground text-sm">{block.caption}</figcaption> : null}
+      {progress.total > 0 ? (
+        <p
+          role="status"
+          className={progress.answered === progress.total ? "text-sm text-success" : "text-muted-foreground text-sm"}
+        >
+          {progress.answered === progress.total
+            ? t("interactive.complete")
+            : t("interactive.progress", { answered: progress.answered, total: progress.total })}
+        </p>
+      ) : null}
       {active ? (
         <InteractionPanel
           key={active.id}
@@ -118,12 +246,100 @@ export function InteractiveVideoBlock({
                 <span>
                   {formatTime(item.at_sec)} · {t(`interactive.kinds.${item.kind}`)}
                 </span>
+                {isRequired(item) ? <Badge variant="outline">{t("interactive.required")}</Badge> : null}
               </li>
             )
           })}
         </ol>
       ) : null}
+      {transcripts.length > 0 ? (
+        <TranscriptPanel
+          transcripts={transcripts}
+          captions={captions}
+          lang={lang}
+          onLang={setLang}
+          onSeek={(seconds) => controller.current?.seek(seconds)}
+        />
+      ) : null}
     </figure>
+  )
+}
+
+/** The transcript of the chosen language; cue times come from the caption file it was made from, else plain text. */
+function TranscriptPanel({
+  transcripts,
+  captions,
+  lang,
+  onLang,
+  onSeek,
+}: {
+  transcripts: VideoTranscript[]
+  captions: VideoCaption[]
+  lang: string | null
+  onLang: (lang: string) => void
+  onSeek: (seconds: number) => void
+}) {
+  const t = useT("player")
+  const current = transcripts.find((item) => item.lang === lang) ?? transcripts[0]!
+  const text = current.text ?? ""
+  const track =
+    (current.file_id ? captions.find((c) => c.file_id === current.file_id) : undefined) ??
+    (!text && !current.file_id ? captions.find((c) => c.lang === current.lang) : undefined)
+  const url = track?.url || null
+  const vtt = useQuery({
+    queryKey: ["lms", "vtt", url] as const,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(url!, { signal, credentials: "omit" })
+      if (!response.ok) throw new Error(String(response.status))
+      return parseVtt(await response.text())
+    },
+    enabled: url !== null,
+    staleTime: Infinity,
+    retry: false,
+  })
+  const cues = vtt.data ?? []
+  return (
+    <details className="bg-card rounded-lg border p-3" data-transcript>
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{t("interactive.transcript")}</summary>
+      {transcripts.length > 1 ? (
+        <div role="group" aria-label={t("interactive.transcriptLang")} className="flex flex-wrap gap-2 pb-2">
+          {transcripts.map((item) => (
+            <Button
+              key={item.lang}
+              type="button"
+              size="sm"
+              variant={item.lang === current.lang ? "default" : "outline"}
+              aria-pressed={item.lang === current.lang}
+              onClick={() => onLang(item.lang)}
+              className="min-h-11 md:min-h-8"
+            >
+              {item.lang.toUpperCase()}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {url !== null && vtt.isPending ? (
+        <div className="bg-muted h-16 w-full animate-pulse rounded-md" aria-hidden />
+      ) : cues.length > 0 ? (
+        <ol className="flex max-h-64 flex-col overflow-y-auto">
+          {cues.map((cue, index) => (
+            <li key={`${cue.start}-${index}`}>
+              <button
+                type="button"
+                onClick={() => onSeek(cue.start)}
+                aria-label={t("interactive.seekTo", { time: formatTime(cue.start) })}
+                className="hover:bg-muted flex min-h-11 w-full items-start gap-3 rounded-md px-2 py-2 text-start text-sm"
+              >
+                <span className="text-muted-foreground shrink-0 tabular-nums">{formatTime(cue.start)}</span>
+                <span className="break-words">{cue.text}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : text ? (
+        <p className="max-h-64 overflow-y-auto text-sm break-words whitespace-pre-line">{text}</p>
+      ) : null}
+    </details>
   )
 }
 
@@ -134,6 +350,10 @@ function Player({
   preview,
   controller,
   onTime,
+  onPause,
+  onReady,
+  captions,
+  lang,
 }: {
   block: LearningInteractiveVideoBlock
   courseId: string
@@ -141,10 +361,16 @@ function Player({
   preview: boolean
   controller: React.MutableRefObject<VideoController | null>
   onTime: (seconds: number) => void
+  onPause: () => void
+  onReady: (ready: boolean) => void
+  captions: VideoCaption[]
+  lang: string | null
 }) {
   const t = useT("player")
   const listener = useRef(onTime)
   listener.current = onTime
+  const pauseListener = useRef(onPause)
+  pauseListener.current = onPause
   const upload = block.source === "upload" && block.file_id !== null
   const stream = useQuery({
     ...(preview
@@ -163,21 +389,26 @@ function Player({
 
   useEffect(() => {
     const report = (seconds: number) => listener.current(seconds)
+    const paused = () => pauseListener.current()
     let made: VideoController | null = null
-    if (video.current) made = nativeController(video.current, report)
-    else if (frame.current && source?.kind === "youtube") made = youtubeController(frame.current, report)
-    else if (frame.current && source?.kind === "vimeo") made = vimeoController(frame.current, report)
+    if (video.current) made = nativeController(video.current, report, paused)
+    else if (frame.current && source?.kind === "youtube")
+      made = youtubeController(frame.current, report, window, paused)
+    else if (frame.current && source?.kind === "vimeo") made = vimeoController(frame.current, report, window, paused)
     controller.current = made
+    onReady(made !== null)
     return () => {
       made?.destroy()
       controller.current = null
+      onReady(false)
     }
-  }, [controller, source?.kind, src])
+  }, [controller, onReady, source?.kind, src])
 
   if (upload && stream.isPending)
     return <div className="bg-muted aspect-video w-full animate-pulse rounded-lg" aria-hidden />
   if (src) {
     return (
+      // oxlint-disable-next-line jsx-a11y/media-has-caption -- the captions <track> elements are rendered from `captions` below
       <video
         ref={video}
         src={src}
@@ -185,9 +416,22 @@ function Player({
         playsInline
         preload="metadata"
         aria-label={label}
+        // tracks from another origin (the file storage) are loaded with CORS
+        crossOrigin={captions.some((c) => c.url) ? "anonymous" : undefined}
         className="aspect-video w-full rounded-lg border bg-black"
       >
-        <track kind="captions" />
+        {captions
+          .filter((c) => c.url)
+          .map((c) => (
+            <track
+              key={`${c.lang}-${c.url}`}
+              kind="captions"
+              src={c.url}
+              srcLang={c.lang}
+              label={c.label}
+              default={c.lang === lang}
+            />
+          ))}
       </video>
     )
   }
@@ -231,16 +475,20 @@ function InteractionPanel({
   const t = useT("player")
   const errorMessage = useErrorMessage()
   const [chosen, setChosen] = useState<string[]>(answer?.option_ids ?? [])
-  const [correctIds, setCorrectIds] = useState<string[] | null>(null)
+  const [graded, setGraded] = useState<InteractionResult | null>(null)
+  const correctIds = graded?.correct_option_ids ?? null
   const submit = useMutation({
     mutationFn: () => postLmsInteractionAnswer(stepId, blockId, item.id, chosen),
     onSuccess: (result) => {
-      setCorrectIds(result.correct_option_ids)
+      setGraded(result)
       onAnswered(result.answer)
     },
   })
+  const required = isRequired(item)
   const continueButton = useRef<HTMLButtonElement>(null)
   const done = answer !== undefined || item.kind !== "question"
+  // a required question cannot be left unanswered (a preview grades nothing, so it may go on)
+  const canLeave = done || preview || !required
 
   useEffect(() => {
     if (done) continueButton.current?.focus()
@@ -267,8 +515,9 @@ function InteractionPanel({
       aria-label={t(`interactive.kinds.${item.kind}`)}
       className="bg-card flex scroll-mb-44 flex-col gap-3 rounded-lg border p-4"
     >
-      <p className="text-muted-foreground text-xs">
+      <p className="text-muted-foreground flex items-center gap-2 text-xs">
         {formatTime(item.at_sec)} · {t(`interactive.kinds.${item.kind}`)}
+        {required ? <Badge variant="outline">{t("interactive.required")}</Badge> : null}
       </p>
       {item.text ? <p className="text-base break-words whitespace-pre-line">{item.text}</p> : null}
       {item.kind === "link" && item.url ? (
@@ -286,24 +535,29 @@ function InteractionPanel({
           <legend className="sr-only">{item.text}</legend>
           {item.options.map((option) => {
             const right = correctIds?.includes(option.id)
+            const optionFeedback = graded?.option_feedback?.[option.id]
             return (
-              <label
-                key={option.id}
-                className="has-[:checked]:border-primary flex min-h-11 cursor-pointer items-center gap-3 rounded-md border p-2"
-                data-correct={right === undefined ? undefined : String(right)}
-              >
-                <input
-                  type={item.multiple ? "checkbox" : "radio"}
-                  name={`interaction-${item.id}`}
-                  checked={chosen.includes(option.id)}
-                  onChange={() => toggle(option.id)}
-                  className="size-4"
-                />
-                <span className="break-words">{option.text}</span>
-                {right ? (
-                  <Icons.check aria-label={t("interactive.rightOption")} className="ms-auto size-4 text-success" />
+              <div key={option.id} className="flex flex-col gap-1">
+                <label
+                  className="has-[:checked]:border-primary flex min-h-11 cursor-pointer items-center gap-3 rounded-md border p-2"
+                  data-correct={right === undefined ? undefined : String(right)}
+                >
+                  <input
+                    type={item.multiple ? "checkbox" : "radio"}
+                    name={`interaction-${item.id}`}
+                    checked={chosen.includes(option.id)}
+                    onChange={() => toggle(option.id)}
+                    className="size-4"
+                  />
+                  <span className="break-words">{option.text}</span>
+                  {right ? (
+                    <Icons.check aria-label={t("interactive.rightOption")} className="ms-auto size-4 text-success" />
+                  ) : null}
+                </label>
+                {optionFeedback ? (
+                  <p className="text-muted-foreground ps-3 text-sm break-words whitespace-pre-line">{optionFeedback}</p>
                 ) : null}
-              </label>
+              </div>
             )
           })}
         </fieldset>
@@ -313,6 +567,7 @@ function InteractionPanel({
           {answer.correct ? t("interactive.correct") : t("interactive.wrong")}
         </p>
       ) : null}
+      {graded?.feedback ? <p className="text-sm break-words whitespace-pre-line">{graded.feedback}</p> : null}
       {submit.error ? (
         <Alert variant="destructive">
           <AlertDescription>{errorMessage(submit.error)}</AlertDescription>
@@ -329,16 +584,18 @@ function InteractionPanel({
             {t("interactive.answer")}
           </Button>
         ) : null}
-        <Button
-          ref={continueButton}
-          type="button"
-          variant={done || preview ? "default" : "outline"}
-          onClick={onContinue}
-          className="min-h-11 md:min-h-8"
-        >
-          <Icons.chevronRight aria-hidden />
-          {done || preview ? t("interactive.continue") : t("interactive.skip")}
-        </Button>
+        {canLeave ? (
+          <Button
+            ref={continueButton}
+            type="button"
+            variant={done || preview ? "default" : "outline"}
+            onClick={onContinue}
+            className="min-h-11 md:min-h-8"
+          >
+            <Icons.chevronRight aria-hidden />
+            {done || preview ? t("interactive.continue") : t("interactive.skip")}
+          </Button>
+        ) : null}
       </div>
     </section>
   )

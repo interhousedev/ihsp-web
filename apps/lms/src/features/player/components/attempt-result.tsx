@@ -15,12 +15,10 @@ import { ExplainMistake } from "./explain-mistake"
 export function AttemptResultView({
   attemptId,
   stepId,
-  blockId,
   result,
 }: {
   attemptId: string
   stepId: string
-  blockId: string
   result: Pick<AttemptResult, "score" | "max_score" | "passed">
 }) {
   const t = useT("test")
@@ -70,7 +68,7 @@ export function AttemptResultView({
                   ) : null}
                   {allowed && item.explanation ? <p className="text-muted-foreground">{item.explanation}</p> : null}
                   {allowed && question ? (
-                    <ExplainMistake stepId={stepId} blockId={blockId} answer={given || t("noAnswer")} />
+                    <ExplainMistake stepId={stepId} attemptId={attemptId} questionId={item.question_id} />
                   ) : null}
                 </li>
               )

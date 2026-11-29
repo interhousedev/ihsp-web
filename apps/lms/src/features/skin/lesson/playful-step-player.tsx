@@ -172,7 +172,7 @@ export function PlayfulStepPlayer({
           <p className="px-4 py-5 text-sm opacity-70">{t("lesson.empty")}</p>
         )}
         {/* The same tutor as in Classic; this player never opens for previews or guests. */}
-        {current && !step.preview ? <TutorPanel stepId={step.step_id} /> : null}
+        {current && !step.preview ? <TutorPanel stepId={step.step_id} blockId={current.id} /> : null}
       </main>
 
       <footer className="pl-footer" data-feedback={feedback ? (feedback.correct ? "correct" : "wrong") : undefined}>

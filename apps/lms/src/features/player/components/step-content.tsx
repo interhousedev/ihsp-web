@@ -3,7 +3,7 @@
 import type { StepView } from "@ihsp/api"
 import { useSession } from "@ihsp/auth"
 import { useT } from "@ihsp/i18n"
-import { Markdown } from "@ihsp/ui"
+import { RichHtml } from "@ihsp/features-core/rich-text"
 import { useEffect, useRef } from "react"
 import { SignInButton } from "../../shell/components/sign-in-button"
 import { FlashcardsBlock } from "./flashcards-block"
@@ -19,7 +19,7 @@ import { VideoBlock } from "./video-block"
 type Block = StepView["blocks"][number]
 
 /**
- * The open step (block) of the lesson: Markdown text, a test or a flash card session. After the learner moves to
+ * The open step (block) of the lesson: formatted text, a test or a flash card session. After the learner moves to
  * another step the focus goes to this region so keyboard and screen reader users start at the new content.
  */
 export function StepContent({
@@ -68,9 +68,7 @@ export function StepContent({
           <SignInButton />
         </div>
       ) : block.type === "text" ? (
-        <Markdown key={block.id} className="text-base">
-          {block.markdown}
-        </Markdown>
+        <RichHtml key={block.id} html={block.html} className="text-base" />
       ) : block.type === "video" ? (
         <VideoBlock
           key={block.id}

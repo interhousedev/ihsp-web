@@ -1,6 +1,6 @@
 "use client"
 
-import { postLmsStepCheckpoints, postLmsStepDiscard, type StepDraft } from "@ihsp/api"
+import { postLmsStepCheckpoints, postLmsStepDiscard, type StepDraft, type TranslationLang } from "@ihsp/api"
 import { useErrorMessage, useT } from "@ihsp/i18n"
 import {
   AiMark,
@@ -27,6 +27,7 @@ import { CheckpointDialog } from "./checkpoint-dialog"
 import { ConflictDialog } from "./conflict-dialog"
 import { ContentIssues } from "./content-issues"
 import { HistorySheet } from "./history-sheet"
+import { LanguageBar, TranslationPanel } from "./translation-panel"
 import { LinkButton } from "../../shared/components/link-button"
 
 /** The step editor (UF-LMS-08, 13, 14): title, blocks, test builder, save state, conflict, checkpoints and history. */
@@ -51,6 +52,7 @@ export function StepEditorBody({
   const [checkpointOpen, setCheckpointOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [discardOpen, setDiscardOpen] = useState(false)
+  const [translating, setTranslating] = useState<TranslationLang | null>(null)
 
   const checkpoint = useMutation({
     mutationFn: async (label: string) => {
@@ -138,44 +140,51 @@ export function StepEditorBody({
         </Alert>
       ) : null}
 
-      <Field>
-        <FieldLabel htmlFor="step-title">{t("stepTitle")}</FieldLabel>
-        <Input
-          id="step-title"
-          value={editor.content.title}
-          onChange={(event) =>
-            editor.edit((current) => ({
-              ...current,
-              title: event.target.value,
-            }))
-          }
-          disabled={!canEdit}
-          maxLength={200}
-          className="h-11 md:h-8"
-        />
-      </Field>
+      <LanguageBar courseId={draft.course_id} value={translating} onChange={setTranslating} />
+      {translating ? (
+        <TranslationPanel courseId={draft.course_id} stepId={draft.step_id} lang={translating} canEdit={canEdit} />
+      ) : (
+        <>
+          <Field>
+            <FieldLabel htmlFor="step-title">{t("stepTitle")}</FieldLabel>
+            <Input
+              id="step-title"
+              value={editor.content.title}
+              onChange={(event) =>
+                editor.edit((current) => ({
+                  ...current,
+                  title: event.target.value,
+                }))
+              }
+              disabled={!canEdit}
+              maxLength={200}
+              className="h-11 md:h-8"
+            />
+          </Field>
 
-      <ContentIssues content={editor.content} />
+          <ContentIssues content={editor.content} />
 
-      {editor.content.blocks.length === 0 ? <p className="text-muted-foreground text-sm">{t("noBlocks")}</p> : null}
-      <BlockList
-        content={editor.content}
-        keyOf={editor.keyOf}
-        edit={canEdit ? editor.edit : () => undefined}
-        canEdit={canEdit}
-        courseId={draft.course_id}
-        stepId={draft.step_id}
-      />
-      {canEdit ? (
-        <AddBlockBar
-          onAdd={(block) =>
-            editor.edit((current) => ({
-              ...current,
-              blocks: [...current.blocks, block],
-            }))
-          }
-        />
-      ) : null}
+          {editor.content.blocks.length === 0 ? <p className="text-muted-foreground text-sm">{t("noBlocks")}</p> : null}
+          <BlockList
+            content={editor.content}
+            keyOf={editor.keyOf}
+            edit={canEdit ? editor.edit : () => undefined}
+            canEdit={canEdit}
+            courseId={draft.course_id}
+            stepId={draft.step_id}
+          />
+          {canEdit ? (
+            <AddBlockBar
+              onAdd={(block) =>
+                editor.edit((current) => ({
+                  ...current,
+                  blocks: [...current.blocks, block],
+                }))
+              }
+            />
+          ) : null}
+        </>
+      )}
 
       {editor.conflict ? (
         <ConflictDialog

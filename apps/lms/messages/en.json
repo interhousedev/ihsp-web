@@ -1,4 +1,45 @@
 {
+  "translations": {
+    "title": "Translations",
+    "language": "Language",
+    "source": "Source",
+    "translation": "Translation",
+    "sourceLang": "Source language ({lang})",
+    "stale": "Source changed",
+    "missing": "Missing",
+    "current": "Up to date",
+    "draft": "Draft",
+    "reviewed": "Reviewed",
+    "ai": "AI",
+    "human": "Human",
+    "aiDraft": "Draft with AI",
+    "drafting": "Drafting…",
+    "draftDone": "AI drafts are ready for review",
+    "draftFailed": "The AI draft failed. Try again.",
+    "markReviewed": "Mark reviewed",
+    "save": "Save translation",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "filterAll": "All",
+    "filterMissing": "Missing",
+    "filterStale": "Stale",
+    "empty": "Nothing to translate here.",
+    "noLanguages": "Add a language in the course settings first.",
+    "placeholder": "Translation in {lang}",
+    "loadFailed": "Could not load the translations.",
+    "kind": {
+      "course": "Course",
+      "section": "Section",
+      "module": "Module",
+      "step": "Step"
+    },
+    "hint": "A saved edit counts as reviewed. AI drafts need your review before they are final.",
+    "languages": {
+      "uz": "Oʻzbekcha",
+      "ru": "Русский",
+      "en": "English"
+    }
+  },
   "app": {
     "name": "{appLms}"
   },
@@ -277,6 +318,8 @@
     "invalid": "Invite not valid. Check the code or ask for a new one."
   },
   "player": {
+    "contentLanguage": "Content language",
+    "languages": { "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
     "title": "Lesson",
     "backToEditor": "Back to the editor",
     "completed": "Completed",
@@ -335,7 +378,13 @@
       "wrong": "Not quite. The correct answer is marked.",
       "answer": "Answer",
       "continue": "Continue",
-      "skip": "Skip"
+      "skip": "Skip",
+      "required": "Required",
+      "progress": "{answered} of {total} required answered",
+      "complete": "All required questions answered",
+      "transcript": "Transcript",
+      "transcriptLang": "Transcript language",
+      "seekTo": "Jump to {time}"
     },
     "h5p": {
       "title": "Interactive task",
@@ -404,7 +453,9 @@
       "fullscreen": "Full screen",
       "exitFullscreen": "Exit full screen",
       "passed": "Passed",
-      "score": "Score: {score} of {max}"
+      "score": "Score: {score} of {max}",
+      "openInNewTab": "Open in new tab",
+      "openInScratch": "Open in Scratch"
     },
     "tutor": {
       "open": "Ask the tutor",
@@ -420,7 +471,17 @@
       "send": "Send",
       "limitReached": "You have used all your tutor questions for today. Come back tomorrow."
     },
-    "captionsEmbedUnsupported": "Captions from this lesson play only in the built-in player. Use the YouTube or Vimeo player's own captions."
+    "captionsEmbedUnsupported": "Captions from this lesson play only in the built-in player. Use the YouTube or Vimeo player's own captions.",
+    "code": {
+      "validate": {
+        "valid": "Valid {format}",
+        "line": "Line {line}"
+      },
+      "web": {
+        "refresh": "Refresh",
+        "title": "Page preview"
+      }
+    }
   },
   "test": {
     "title": "Test",
@@ -461,6 +522,7 @@
     "explainMistake": "Explain my mistake",
     "explaining": "Explaining…",
     "explainUnavailable": "Could not get an explanation. Try again later.",
+    "continueInChat": "Continue in chat",
     "correct": "Correct",
     "incorrect": "Incorrect",
     "yourAnswer": "Your answer",
@@ -593,7 +655,7 @@
       "code": "Code",
       "html": "HTML widget"
     },
-    "markdownLabel": "Markdown of block {number}",
+    "textLabel": "Text of block {number}",
     "moveBlockUp": "Move block {number} up",
     "moveBlockDown": "Move block {number} down",
     "removeBlock": "Delete block {number}",
@@ -740,7 +802,17 @@
       "question": "Question",
       "text": "Text",
       "url": "Link",
-      "multiple": "Several correct answers"
+      "multiple": "Several correct answers",
+      "marker": "{kind} at {time}",
+      "addNow": {
+        "question": "Question at {time}",
+        "note": "Note at {time}",
+        "link": "Link at {time}"
+      },
+      "pause": "Pause the video",
+      "required": "Required to complete",
+      "feedbackCorrect": "Feedback for a correct answer",
+      "feedbackIncorrect": "Feedback for a wrong answer"
     },
     "aiReview": {
       "publicSection": "What students see",
@@ -775,6 +847,7 @@
       "sources": "Sources",
       "courseMaterials": "Search the course materials",
       "webSearch": "Search the web",
+      "externalSources": "Allow reading GitHub / Google Drive links",
       "maxSubmissions": "Submissions per student",
       "maxSubmissionsHint": "From 1 to 20.",
       "passThreshold": "Pass mark, %",
@@ -847,7 +920,21 @@
       "graded": "Count the score",
       "gradedHint": "The widget reports a score with IHSP.reportScore; the best score is kept.",
       "preview": "Preview",
-      "saveToPreview": "Save the step to preview the widget."
+      "saveToPreview": "Save the step to preview the widget.",
+      "sourceLabel": "Content source",
+      "sourceUpload": "Upload",
+      "sourceEmbed": "Embed URL",
+      "embedUrl": "Embed link",
+      "embedHint": "A link to a Scratch project, YouTube or Vimeo video, GeoGebra material or Desmos graph.",
+      "embedDetected": "{provider} link recognised",
+      "embedEmpty": "Paste a link to embed.",
+      "embedMalformed": "This is not a valid link.",
+      "embedNotHttps": "Use a plain https link without a port or login.",
+      "embedUnknownHost": "Only Scratch, YouTube, Vimeo, GeoGebra and Desmos links can be embedded.",
+      "embedBadPath": "This {provider} link cannot be embedded: use a project, video or material page.",
+      "scratchEditorNote": "The Scratch editor cannot be shown inside the lesson; learners see the project player and a link to open it in Scratch.",
+      "allowedSources": "Sites the widget may show",
+      "allowedSourcesHint": "Tick the sites the uploaded widget may place in its own frames. Nothing else can be framed."
     },
     "videoChecks": {
       "open": "Suggest checks from transcript",
@@ -882,6 +969,9 @@
       "cardsAdded": "The recap cards were added as a flash cards block after this video.",
       "length": "Video length (if the transcript has no times)"
     },
+    "transcripts": {
+      "title": "Transcripts"
+    },
     "captions": {
       "title": "Captions (WebVTT)",
       "hint": "Upload a .vtt file for each language, up to 1 MB. Captions play on uploaded videos and direct video links.",
@@ -896,10 +986,36 @@
       "uploading": "Uploading…",
       "file": "Captions file for {language} (.vtt)",
       "label": "Label in the player",
+      "url": "Or a link to a .vtt file",
       "default": "Show by default",
       "none": "No captions in this language.",
       "rejected": "The file was not accepted as WebVTT captions. It must start with WEBVTT."
     }
+  },
+  "richTextEditor": {
+    "toolbar": "Text formatting",
+    "h2": "Heading 2",
+    "h3": "Heading 3",
+    "h4": "Heading 4",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strike": "Strikethrough",
+    "code": "Inline code",
+    "codeBlock": "Code block",
+    "quote": "Quote",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "link": "Link",
+    "table": "Insert table",
+    "rule": "Horizontal line",
+    "undo": "Undo",
+    "redo": "Redo",
+    "linkUrl": "Link address",
+    "linkApply": "Apply",
+    "linkCancel": "Cancel",
+    "linkInvalid": "Use an address starting with https://, http:// or mailto:",
+    "placeholder": "Write the text of the lesson…"
   },
   "markdownEditor": {
     "write": "Write",
@@ -1054,6 +1170,8 @@
     "optionPlaceholder": "Option text",
     "pinned": "Keep in place",
     "addOption": "Add option",
+    "optionFeedback": "Feedback for option {number}",
+    "optionFeedbackPlaceholder": "Shown when the student picks this option (optional)",
     "moveOptionUp": "Move option {number} up",
     "moveOptionDown": "Move option {number} down",
     "removeOption": "Delete option {number}",
@@ -1517,6 +1635,8 @@
     "openFailed": "The AI workspace could not be opened"
   },
   "courseSettings": {
+    "translationLanguages": "Translation languages",
+    "translationLanguagesHint": "The course language is the source and always stays on. Learners can switch between the languages you tick; a missing translation shows the source text.",
     "title": "Course settings",
     "tabs": "Settings sections",
     "tab": {
@@ -2044,12 +2164,53 @@
     "loading": "Loading the runtime…",
     "running": "Running…",
     "timedOut": "Time limit exceeded: the program was stopped.",
+    "stop": "Stop",
+    "stopped": "Stopped: the program was terminated.",
+    "runtimeMissing": "This runtime is not installed on the server yet. Ask an administrator to install it.",
+    "pilot": "Pilot",
+    "pilotHint": "Haskell runs in a pilot runtime; it may not work in every browser.",
     "truncated": "Output truncated at 64 KB.",
     "idle": "Press Run to see the output.",
     "noOutput": "No output.",
     "unnamedTest": "Test",
+    "stdin": "Input (stdin)",
+    "limitSeconds": "Limit: {seconds} s",
+    "compiling": "Compiling…",
+    "gradeSummary": "{passed} of {total} tests passed",
+    "hiddenResult": "Hidden test {n}",
+    "tooLarge": "The program is too large to submit.",
+    "tooManyRuns": "Too many submissions. Wait a minute and try again.",
+    "webFiles": "Page files",
+    "runtimeLabels": {
+      "javascript": "JavaScript",
+      "sql": "SQL",
+      "python": "Python",
+      "c": "C",
+      "cpp": "C++",
+      "r": "R",
+      "haskell": "Haskell",
+      "web": "HTML/CSS/JS",
+      "validate": "Config check"
+    },
     "hiddenTest": "Hidden",
-    "language": "Language",
+    "runtime": "Runtime",
+    "pilotTag": "pilot",
+    "stdinSample": "Sample input (stdin)",
+    "memory": "Memory, MB",
+    "grading": "Grading",
+    "gradingBrowser": "In the student's browser",
+    "gradingIsolated": "On the server (isolated)",
+    "gradingIsolatedUnavailable": "Server grading is not available for this runtime.",
+    "validateFormat": "Config format",
+    "jsonSchema": "JSON Schema (optional)",
+    "jsonSchemaValid": "The schema is valid JSON.",
+    "jsonSchemaInvalid": "Not valid JSON: {message}",
+    "jsonSchemaNotObject": "The schema must be a JSON object.",
+    "webHtml": "HTML",
+    "webCss": "CSS",
+    "webJs": "JavaScript",
+    "testStdin": "Input (stdin)",
+    "testExpected": "Expected output (stdout)",
     "timeLimit": "Time limit, s",
     "graded": "Graded",
     "instructions": "Instructions",
@@ -2068,15 +2229,11 @@
     "solutionPasses": "The solution passes every test.",
     "solutionFails": "The solution scores {score}%.",
     "solutionFailsHint": "Fix the solution or the tests before publishing.",
-    "languages": {
-      "python": "Python",
-      "javascript": "JavaScript",
-      "sql": "SQL"
-    },
     "testHints": {
-      "python": "Python: assert statements run after the student code, e.g. assert add(2, 3) == 5",
-      "javascript": "JavaScript: use assert(condition, message), e.g. assert(add(2, 3) === 5, \"2 + 3\")",
-      "sql": "SQL: a query whose result must equal the result of the student's last query"
+      "python": "Python: optional assert statements run after the student code, e.g. assert add(2, 3) == 5",
+      "javascript": "JavaScript: optional assert(condition, message), e.g. assert(add(2, 3) === 5, \"2 + 3\")",
+      "sql": "SQL: a query whose result must equal the result of the student's last query",
+      "stdio": "The program gets the input on stdin; its stdout must equal the expected output (trailing whitespace is ignored)."
     }
   },
   "engagement": {

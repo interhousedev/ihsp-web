@@ -1,4 +1,45 @@
 {
+  "translations": {
+    "title": "Tarjimalar",
+    "language": "Til",
+    "source": "Asl matn",
+    "translation": "Tarjima",
+    "sourceLang": "Asl til ({lang})",
+    "stale": "Asl matn oʻzgargan",
+    "missing": "Yoʻq",
+    "current": "Dolzarb",
+    "draft": "Qoralama",
+    "reviewed": "Tekshirilgan",
+    "ai": "AI",
+    "human": "Inson",
+    "aiDraft": "AI bilan qoralama",
+    "drafting": "Qoralama tayyorlanmoqda…",
+    "draftDone": "AI qoralamalari tekshirish uchun tayyor",
+    "draftFailed": "AI qoralamasi muvaffaqiyatsiz tugadi. Qayta urinib koʻring.",
+    "markReviewed": "Tekshirilgan deb belgilash",
+    "save": "Tarjimani saqlash",
+    "saving": "Saqlanmoqda…",
+    "saved": "Saqlandi",
+    "filterAll": "Hammasi",
+    "filterMissing": "Yoʻq",
+    "filterStale": "Eskirgan",
+    "empty": "Bu yerda tarjima qilinadigan narsa yoʻq.",
+    "noLanguages": "Avval kurs sozlamalarida til qoʻshing.",
+    "placeholder": "{lang} tilidagi tarjima",
+    "loadFailed": "Tarjimalarni yuklab boʻlmadi.",
+    "kind": {
+      "course": "Kurs",
+      "section": "Boʻlim",
+      "module": "Modul",
+      "step": "Qadam"
+    },
+    "hint": "Saqlangan tahrir tekshirilgan hisoblanadi. AI qoralamalari yakuniy boʻlishi uchun sizning tekshiruvingiz kerak.",
+    "languages": {
+      "uz": "Oʻzbekcha",
+      "ru": "Русский",
+      "en": "English"
+    }
+  },
   "app": {
     "name": "{appLms}"
   },
@@ -277,6 +318,8 @@
     "invalid": "Taklif yaroqsiz. Kodni tekshiring yoki yangisini soʻrang."
   },
   "player": {
+    "contentLanguage": "Kontent tili",
+    "languages": { "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
     "title": "Dars",
     "backToEditor": "Muharrirga qaytish",
     "completed": "Tugatilgan",
@@ -335,7 +378,13 @@
       "wrong": "Unchalik emas. Toʻgʻri javob belgilangan.",
       "answer": "Javob berish",
       "continue": "Davom etish",
-      "skip": "Oʻtkazib yuborish"
+      "skip": "Oʻtkazib yuborish",
+      "required": "Majburiy",
+      "progress": "Majburiy savollarga javob: {answered} / {total}",
+      "complete": "Barcha majburiy savollarga javob berildi",
+      "transcript": "Transkript",
+      "transcriptLang": "Transkript tili",
+      "seekTo": "{time} ga oʻtish"
     },
     "h5p": {
       "title": "Interaktiv topshiriq",
@@ -404,7 +453,9 @@
       "fullscreen": "Toʻliq ekran",
       "exitFullscreen": "Toʻliq ekrandan chiqish",
       "passed": "Oʻtdi",
-      "score": "Natija: {score} / {max}"
+      "score": "Natija: {score} / {max}",
+      "openInNewTab": "Yangi oynada ochish",
+      "openInScratch": "Scratchʼda ochish"
     },
     "tutor": {
       "open": "Tyutordan soʻrash",
@@ -420,7 +471,17 @@
       "send": "Yuborish",
       "limitReached": "Bugungi tyutor savollaringiz tugadi. Ertaga qayting."
     },
-    "captionsEmbedUnsupported": "Dars subtitrlari faqat ichki pleerda koʻrsatiladi. YouTube yoki Vimeo pleerining oʻz subtitrlaridan foydalaning."
+    "captionsEmbedUnsupported": "Dars subtitrlari faqat ichki pleerda koʻrsatiladi. YouTube yoki Vimeo pleerining oʻz subtitrlaridan foydalaning.",
+    "code": {
+      "validate": {
+        "valid": "{format}: xatolar yoʻq",
+        "line": "{line}-qator"
+      },
+      "web": {
+        "refresh": "Yangilash",
+        "title": "Sahifa koʻrinishi"
+      }
+    }
   },
   "test": {
     "title": "Test",
@@ -461,6 +522,7 @@
     "explainMistake": "Xatomni tushuntir",
     "explaining": "Tushuntiryapman…",
     "explainUnavailable": "Tushuntirishni olib boʻlmadi. Keyinroq urinib koʻring.",
+    "continueInChat": "Chatda davom ettirish",
     "correct": "Toʻgʻri",
     "incorrect": "Notoʻgʻri",
     "yourAnswer": "Sizning javobingiz",
@@ -593,7 +655,7 @@
       "code": "Kod",
       "html": "HTML vidjet"
     },
-    "markdownLabel": "{number}-blok Markdown matni",
+    "textLabel": "{number}-blok matni",
     "moveBlockUp": "{number}-blokni yuqoriga",
     "moveBlockDown": "{number}-blokni pastga",
     "removeBlock": "{number}-blokni oʻchirish",
@@ -740,7 +802,17 @@
       "question": "Savol",
       "text": "Matn",
       "url": "Havola",
-      "multiple": "Bir nechta toʻgʻri javob"
+      "multiple": "Bir nechta toʻgʻri javob",
+      "marker": "{time}: {kind}",
+      "addNow": {
+        "question": "{time}da savol",
+        "note": "{time}da eslatma",
+        "link": "{time}da havola"
+      },
+      "pause": "Videoni toʻxtatish",
+      "required": "Yakunlash uchun majburiy",
+      "feedbackCorrect": "Toʻgʻri javobga izoh",
+      "feedbackIncorrect": "Notoʻgʻri javobga izoh"
     },
     "aiReview": {
       "publicSection": "Talabalar nimani koʻradi",
@@ -775,6 +847,7 @@
       "sources": "Manbalar",
       "courseMaterials": "Kurs materiallaridan qidirish",
       "webSearch": "Internetdan qidirish",
+      "externalSources": "GitHub / Google Drive havolalarini oʻqishga ruxsat berish",
       "maxSubmissions": "Har bir talaba uchun urinishlar",
       "maxSubmissionsHint": "1 dan 20 gacha.",
       "passThreshold": "Oʻtish bali, %",
@@ -847,7 +920,21 @@
       "graded": "Natijani hisobga olish",
       "gradedHint": "Vidjet natijani IHSP.reportScore orqali yuboradi; eng yaxshisi saqlanadi.",
       "preview": "Oldindan koʻrish",
-      "saveToPreview": "Vidjetni koʻrish uchun qadamni saqlang."
+      "saveToPreview": "Vidjetni koʻrish uchun qadamni saqlang.",
+      "sourceLabel": "Kontent manbai",
+      "sourceUpload": "Yuklash",
+      "sourceEmbed": "Joylash havolasi",
+      "embedUrl": "Joylash havolasi",
+      "embedHint": "Scratch loyihasi, YouTube yoki Vimeo videosi, GeoGebra materiali yoki Desmos grafigi havolasi.",
+      "embedDetected": "{provider} havolasi aniqlandi",
+      "embedEmpty": "Joylash uchun havolani kiriting.",
+      "embedMalformed": "Bu havolaga oʻxshamaydi.",
+      "embedNotHttps": "Port va loginsiz oddiy https havola kerak.",
+      "embedUnknownHost": "Faqat Scratch, YouTube, Vimeo, GeoGebra va Desmos havolalarini joylash mumkin.",
+      "embedBadPath": "Bu {provider} havolasini joylab boʻlmaydi: loyiha, video yoki material sahifasi kerak.",
+      "scratchEditorNote": "Scratch muharririni dars ichida koʻrsatib boʻlmaydi: oʻquvchilar loyiha pleyerini va Scratchʼda ochish havolasini koʻradi.",
+      "allowedSources": "Vidjet koʻrsatishi mumkin boʻlgan saytlar",
+      "allowedSourcesHint": "Yuklangan vidjet oʻz freymlarida joylashi mumkin boʻlgan saytlarni belgilang. Boshqasi bloklanadi."
     },
     "videoChecks": {
       "open": "Transkript asosida tekshiruvlar taklif qilish",
@@ -882,6 +969,9 @@
       "cardsAdded": "Takrorlash kartalari shu videodan keyin kartalar bloki sifatida qoʻshildi.",
       "length": "Video davomiyligi (transkriptda vaqt boʻlmasa)"
     },
+    "transcripts": {
+      "title": "Matnli yozuvlar"
+    },
     "captions": {
       "title": "Subtitrlar (WebVTT)",
       "hint": "Har bir til uchun .vtt faylini yuklang, 1 MB gacha. Subtitrlar yuklangan videolar va videofaylga toʻgʻridan-toʻgʻri havolalarda ishlaydi.",
@@ -896,10 +986,36 @@
       "uploading": "Yuklanmoqda…",
       "file": "{language} subtitr fayli (.vtt)",
       "label": "Pleerdagi nomi",
+      "url": "Yoki .vtt fayliga havola",
       "default": "Standart holatda koʻrsatish",
       "none": "Bu tilda subtitr yoʻq.",
       "rejected": "Fayl WebVTT subtitri sifatida qabul qilinmadi. U WEBVTT bilan boshlanishi kerak."
     }
+  },
+  "richTextEditor": {
+    "toolbar": "Matnni bezash",
+    "h2": "Sarlavha 2",
+    "h3": "Sarlavha 3",
+    "h4": "Sarlavha 4",
+    "bold": "Qalin",
+    "italic": "Kursiv",
+    "underline": "Tagiga chizilgan",
+    "strike": "Ustidan chizilgan",
+    "code": "Qatordagi kod",
+    "codeBlock": "Kod bloki",
+    "quote": "Iqtibos",
+    "bulletList": "Belgili roʻyxat",
+    "orderedList": "Raqamli roʻyxat",
+    "link": "Havola",
+    "table": "Jadval qoʻshish",
+    "rule": "Gorizontal chiziq",
+    "undo": "Bekor qilish",
+    "redo": "Qaytarish",
+    "linkUrl": "Havola manzili",
+    "linkApply": "Qoʻllash",
+    "linkCancel": "Bekor qilish",
+    "linkInvalid": "https://, http:// yoki mailto: bilan boshlanadigan manzilni kiriting",
+    "placeholder": "Dars matnini yozing…"
   },
   "markdownEditor": {
     "write": "Matn",
@@ -1054,6 +1170,8 @@
     "optionPlaceholder": "Variant matni",
     "pinned": "Joyida qoldirish",
     "addOption": "Variant qoʻshish",
+    "optionFeedback": "{number}-variant uchun izoh",
+    "optionFeedbackPlaceholder": "Oʻquvchi shu variantni tanlaganda koʻrsatiladi (ixtiyoriy)",
     "moveOptionUp": "{number}-variantni yuqoriga",
     "moveOptionDown": "{number}-variantni pastga",
     "removeOption": "{number}-variantni oʻchirish",
@@ -1517,6 +1635,8 @@
     "openFailed": "AI ish maydonini ochib boʻlmadi"
   },
   "courseSettings": {
+    "translationLanguages": "Tarjima tillari",
+    "translationLanguagesHint": "Kurs tili asosiy til boʻlib, har doim yoqilgan. Oʻquvchilar siz belgilagan tillar orasida almashtira oladi; tarjima boʻlmasa, asl matn koʻrsatiladi.",
     "title": "Kurs sozlamalari",
     "tabs": "Sozlamalar boʻlimlari",
     "tab": {
@@ -2044,12 +2164,53 @@
     "loading": "Muhit yuklanmoqda…",
     "running": "Bajarilmoqda…",
     "timedOut": "Vaqt tugadi: dastur toʻxtatildi.",
+    "stop": "Toʻxtatish",
+    "stopped": "Toʻxtatildi: dastur uzildi.",
+    "runtimeMissing": "Bu muhit serverga hali oʻrnatilmagan. Administratordan uni oʻrnatishni soʻrang.",
+    "pilot": "Sinov",
+    "pilotHint": "Haskell sinov muhitida ishlaydi; ayrim brauzerlarda ishlamasligi mumkin.",
     "truncated": "Natija 64 KB gacha qisqartirildi.",
     "idle": "Natijani koʻrish uchun «Ishga tushirish»ni bosing.",
     "noOutput": "Natija yoʻq.",
     "unnamedTest": "Test",
+    "stdin": "Kirish (stdin)",
+    "limitSeconds": "Chegara: {seconds} s",
+    "compiling": "Kompilyatsiya…",
+    "gradeSummary": "{total} ta testdan {passed} tasi oʻtdi",
+    "hiddenResult": "Yashirin test {n}",
+    "tooLarge": "Dastur yuborish uchun juda katta.",
+    "tooManyRuns": "Juda koʻp yuborish. Bir daqiqa kuting va qayta urinib koʻring.",
+    "webFiles": "Sahifa fayllari",
+    "runtimeLabels": {
+      "javascript": "JavaScript",
+      "sql": "SQL",
+      "python": "Python",
+      "c": "C",
+      "cpp": "C++",
+      "r": "R",
+      "haskell": "Haskell",
+      "web": "HTML/CSS/JS",
+      "validate": "Konfiguratsiyani tekshirish"
+    },
     "hiddenTest": "Yashirin",
-    "language": "Til",
+    "runtime": "Ishga tushirish muhiti",
+    "pilotTag": "sinov",
+    "stdinSample": "Kirish namunasi (stdin)",
+    "memory": "Xotira, MB",
+    "grading": "Tekshirish",
+    "gradingBrowser": "Talabaning brauzerida",
+    "gradingIsolated": "Serverda (izolyatsiyalangan)",
+    "gradingIsolatedUnavailable": "Bu muhit uchun serverda tekshirish mavjud emas.",
+    "validateFormat": "Konfiguratsiya formati",
+    "jsonSchema": "JSON Schema (ixtiyoriy)",
+    "jsonSchemaValid": "Sxema toʻgʻri JSON.",
+    "jsonSchemaInvalid": "Notoʻgʻri JSON: {message}",
+    "jsonSchemaNotObject": "Sxema JSON obyekti boʻlishi kerak.",
+    "webHtml": "HTML",
+    "webCss": "CSS",
+    "webJs": "JavaScript",
+    "testStdin": "Kirish (stdin)",
+    "testExpected": "Kutilgan chiqish (stdout)",
     "timeLimit": "Vaqt chegarasi, s",
     "graded": "Baholanadi",
     "instructions": "Topshiriq",
@@ -2068,15 +2229,11 @@
     "solutionPasses": "Yechim barcha testlardan oʻtadi.",
     "solutionFails": "Yechim {score}% toʻplaydi.",
     "solutionFailsHint": "Eʼlon qilishdan oldin yechim yoki testlarni tuzating.",
-    "languages": {
-      "python": "Python",
-      "javascript": "JavaScript",
-      "sql": "SQL"
-    },
     "testHints": {
-      "python": "Python: assert ifodalari talaba kodidan keyin bajariladi, masalan assert add(2, 3) == 5",
-      "javascript": "JavaScript: assert(shart, xabar) dan foydalaning, masalan assert(add(2, 3) === 5, \"2 + 3\")",
-      "sql": "SQL: natijasi talabaning oxirgi soʻrovi natijasiga teng boʻlishi kerak boʻlgan soʻrov"
+      "python": "Python: ixtiyoriy assert ifodalari talaba kodidan keyin bajariladi, masalan assert add(2, 3) == 5",
+      "javascript": "JavaScript: ixtiyoriy assert(shart, xabar), masalan assert(add(2, 3) === 5, \"2 + 3\")",
+      "sql": "SQL: natijasi talabaning oxirgi soʻrovi natijasiga teng boʻlishi kerak boʻlgan soʻrov",
+      "stdio": "Dastur kirishni stdin orqali oladi; uning stdout kutilgan chiqishga teng boʻlishi kerak (oxiridagi boʻshliqlar eʼtiborga olinmaydi)."
     }
   },
   "engagement": {

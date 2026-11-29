@@ -13,7 +13,15 @@ import { ProfileMenu } from "../../shell/components/profile-menu"
  * The dark top bar of the lesson player: the menu button (phones), the brand, the step strip in the middle and the
  * profile menu. The brand takes the width of the sidebar below it on desktop, as on Stepik.
  */
-export function LearnerTopBar({ strip, onOpenContents }: { strip: ReactNode; onOpenContents: () => void }) {
+export function LearnerTopBar({
+  strip,
+  tools,
+  onOpenContents,
+}: {
+  strip: ReactNode
+  tools?: ReactNode
+  onOpenContents: () => void
+}) {
   const t = useT("player")
   const app = useT("app")
   return (
@@ -43,6 +51,7 @@ export function LearnerTopBar({ strip, onOpenContents }: { strip: ReactNode; onO
       </Link>
       <div className="min-w-0 flex-1">{strip}</div>
       <div className="flex shrink-0 items-center">
+        {tools}
         <AssistantEntry />
         <ProfileMenu />
       </div>

@@ -6,7 +6,10 @@
       The code runner of code blocks. It is framed by the LMS with sandbox="allow-scripts" (no allow-same-origin: an
       opaque origin, so no cookies, storage or API tokens of the LMS are reachable) and runs learner code only in Web
       Workers it creates from blob: URLs (they inherit this policy). See runner.js.
-      - script-src 'self': runner.js and the self-hosted runtimes (/pyodide/, /sqljs/) only.
+      - script-src 'self': runner.js and the runtimes installed by administrators, served by the LMS origin under
+        /v1/lms/runtimes/ (Pyodide, sql.js, YoWASP clang, WebR, xeus-haskell). From this opaque origin the module
+        loaders and their files are CORS requests, so the runtime files must be served with
+        Access-Control-Allow-Origin.
       - 'wasm-unsafe-eval': compiling the Pyodide and sql.js WebAssembly.
       - 'unsafe-eval': Pyodide's Emscripten loader evaluates the EM_ASM/EM_JS snippets of its modules with eval();
         Python does not start without it. It only applies inside this opaque-origin frame.

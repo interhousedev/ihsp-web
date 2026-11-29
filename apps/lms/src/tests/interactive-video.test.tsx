@@ -199,15 +199,15 @@ describe("interactive video player", () => {
 
     const at = (seconds: number) =>
       act(() => {
-        Object.defineProperty(video, "currentTime", { value: seconds, configurable: true })
+        Object.defineProperty(video, "currentTime", { value: seconds, configurable: true, writable: true })
         fireEvent.timeUpdate(video)
       })
 
-    at(11)
-    // a jump past both pauses stops at the note of 0:04 first, then at the question of 0:10
+    for (const seconds of [1, 2, 3, 4.2]) at(seconds)
+    // the note of 0:04 stops the video; a jump past the required question of 0:10 snaps back to it
     expect(await screen.findByText("Look here")).toBeTruthy()
     await user.click(screen.getByRole("button", { name: "Continue" }))
-    at(11.2)
+    at(10.1)
     expect(await screen.findByText("Which one?", { selector: "p" })).toBeTruthy()
     expect(paused).toBe(2)
 
@@ -248,15 +248,18 @@ describe("interactive video player", () => {
     })
     const source = frame.contentWindow as unknown as MessageEventSource
 
-    act(() => {
-      window.dispatchEvent(
-        new MessageEvent("message", {
-          origin: "https://www.youtube-nocookie.com",
-          source,
-          data: JSON.stringify({ event: "infoDelivery", info: { currentTime: 5 } }),
-        }),
-      )
-    })
+    // playback, not a jump: the update steps are small
+    for (const currentTime of [1, 2, 3, 4.2]) {
+      act(() => {
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            origin: "https://www.youtube-nocookie.com",
+            source,
+            data: JSON.stringify({ event: "infoDelivery", info: { currentTime } }),
+          }),
+        )
+      })
+    }
     expect(await screen.findByText("Look here")).toBeTruthy()
     expect(posted.some((message) => message.includes("pauseVideo"))).toBe(true)
 

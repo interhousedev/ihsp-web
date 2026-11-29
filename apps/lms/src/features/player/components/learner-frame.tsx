@@ -14,8 +14,11 @@ import { LearnerTopBar } from "./learner-topbar"
 export function LearnerFrame({
   strip,
   sidebar,
+  tools,
   children,
 }: {
+  /** Extra controls of the top bar (the content language). */
+  tools?: ReactNode
   strip: ReactNode
   sidebar: ReactNode
   children: ReactNode
@@ -24,7 +27,7 @@ export function LearnerFrame({
   const [open, setOpen] = useState(false)
   return (
     <div className="lms-stepik bg-background text-foreground flex h-dvh flex-col">
-      <LearnerTopBar strip={strip} onOpenContents={() => setOpen(true)} />
+      <LearnerTopBar tools={tools} strip={strip} onOpenContents={() => setOpen(true)} />
       <div className="flex min-h-0 flex-1">
         <aside className="lms-chrome hidden w-64 shrink-0 lg:block">{sidebar}</aside>
         <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>

@@ -21,9 +21,10 @@ export function useGuest(): boolean {
 export const reads = {
   courses: (guest: boolean, query: string) =>
     guest ? getPublicLmsCoursesQuery(query ? { query } : undefined) : getLmsCoursesQuery(query ? { query } : undefined),
-  course: (guest: boolean, ref: string) => (guest ? getPublicLmsCourseQuery(ref) : getLmsCourseQuery(ref)),
+  course: (guest: boolean, ref: string, lang?: string) =>
+    guest ? getPublicLmsCourseQuery(ref, lang) : getLmsCourseQuery(ref, lang),
   landing: (guest: boolean, slug: string, preview = false) =>
     guest ? getPublicLmsCourseLandingQuery(slug) : getLmsCourseLandingQuery(slug, preview),
-  step: (guest: boolean, courseId: string, stepId: string) =>
-    guest ? getPublicLmsCourseStepQuery(courseId, stepId) : getLmsCourseStepQuery(courseId, stepId),
+  step: (guest: boolean, courseId: string, stepId: string, lang?: string) =>
+    guest ? getPublicLmsCourseStepQuery(courseId, stepId, lang) : getLmsCourseStepQuery(courseId, stepId, lang),
 }

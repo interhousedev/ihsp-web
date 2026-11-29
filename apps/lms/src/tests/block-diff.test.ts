@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test"
 import type { StepContent } from "@ihsp/api"
 import { diffBlocks, hasContentChanges, jsonEqual } from "../features/shared/utils/block-diff"
 
-const text = (id: string, markdown: string) => ({ id, type: "text" as const, markdown })
+const text = (id: string, html: string) => ({ id, type: "text" as const, html })
 
 describe("diffBlocks", () => {
   const live: StepContent = { title: "Step", blocks: [text("b1", "one"), text("b2", "two"), text("b3", "three")] }

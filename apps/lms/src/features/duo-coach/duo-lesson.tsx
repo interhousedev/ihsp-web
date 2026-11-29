@@ -62,10 +62,10 @@ function StepLesson({ course, step, stepId }: { course: DuoCourse; step: StepVie
   const ctx = lessonCtx(course, stepId, step.title)
   const kind = stepKind(step)
   const back = pathHref(course.slug)
-  useMarkViewed({ courseId: course.id, stepId, slug: course.slug, step, enabled: true })
 
   const [block, setBlock] = useState(() => firstOpenBlock(step.blocks))
   const current = step.blocks[block]
+  useMarkViewed({ courseId: course.id, stepId, slug: course.slug, step, block: current, enabled: true })
   const lastBlock = block >= step.blocks.length - 1
   const nextHref = ctx.nextStepId ? lessonHref(course.slug, ctx.nextStepId) : back
 

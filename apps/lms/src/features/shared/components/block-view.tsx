@@ -5,6 +5,7 @@ import { useT } from "@ihsp/i18n"
 import { Badge, Icons, Markdown } from "@ihsp/ui"
 import { parsePattern } from "../../step-editor/utils/answer-pattern"
 import { secondsToMinutes } from "../utils/time"
+import { RichHtml } from "@ihsp/features-core/rich-text"
 
 /** A pattern for readers: «Contains "x"» for a generated one, the raw expression otherwise. */
 function describePattern(regex: string, t: ReturnType<typeof useT>): string {
@@ -122,10 +123,10 @@ function QuestionSummary({ question, index }: { question: Question; index: numbe
 export function BlockView({ block }: { block: Block }) {
   const t = useT("blocks")
   if (block.type === "text") {
-    return block.markdown.trim() === "" ? (
+    return block.html.trim() === "" ? (
       <p className="text-muted-foreground text-sm italic">{t("emptyText")}</p>
     ) : (
-      <Markdown>{block.markdown}</Markdown>
+      <RichHtml html={block.html} />
     )
   }
   if (block.type === "video") {

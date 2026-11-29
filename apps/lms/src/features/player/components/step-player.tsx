@@ -15,6 +15,8 @@ import { useStepOutline } from "../hooks/use-step-outline"
 import { blockTargets, firstOpenBlock, resolveBlock, type NavTarget } from "../utils/block-nav"
 import { courseProgress } from "../../shared/utils/course-progress"
 import { CourseSections } from "./course-sections"
+import { useCourseLang } from "../hooks/use-course-lang"
+import { LanguageSwitch } from "./language-switch"
 import { LearnerFrame } from "./learner-frame"
 import { LearnerSidebar } from "./learner-sidebar"
 import { LessonFooter } from "./lesson-footer"
@@ -50,9 +52,11 @@ export function StepPlayer({
   const tGuest = useT("guest")
   const preview = mode === "preview"
   const guest = useSession().status === "anonymous"
-  const step = useQuery(preview ? getLmsCoursePreviewStepQuery(courseId, stepId) : reads.step(guest, courseId, stepId))
-  const around = useStepOutline({ courseId, slug, preview })
-  useMarkViewed({ courseId, stepId, slug: around.slug, step: step.data, enabled: !preview && !guest })
+  const { lang, setLang } = useCourseLang(courseId)
+  const step = useQuery(
+    preview ? getLmsCoursePreviewStepQuery(courseId, stepId) : reads.step(guest, courseId, stepId, lang),
+  )
+  const around = useStepOutline({ courseId, slug, preview, lang })
   const { skin } = useSkin()
 
   // Without `block` in the address the first step not passed opens, and stays open while the passes change.
@@ -63,6 +67,14 @@ export function StepPlayer({
 
   const blocks = step.data?.blocks ?? []
   const index = resolveBlock(block, blocks, entry)
+  useMarkViewed({
+    courseId,
+    stepId,
+    slug: around.slug,
+    step: step.data,
+    block: blocks[index],
+    enabled: !preview && !guest,
+  })
 
   const stepHref = (id: string, number?: number) =>
     preview ? hrefs.preview(courseId, id, number) : hrefs.step(courseId, id, number)
@@ -132,7 +144,9 @@ export function StepPlayer({
             ) : (
               <p className="text-muted-foreground px-4 py-5 text-sm md:px-6">{t("emptyStep")}</p>
             )}
-            {current && !preview && !guest && !data.preview ? <TutorPanel stepId={stepId} /> : null}
+            {current && !preview && !guest && !data.preview ? (
+              <TutorPanel stepId={stepId} blockId={current.id} />
+            ) : null}
             <LessonFooter previous={previous} next={next} hrefFor={targetHref} finishHref={backHref} />
           </>
         )
@@ -142,6 +156,16 @@ export function StepPlayer({
 
   return (
     <LearnerFrame
+      tools={
+        preview || !around.course?.languages ? null : (
+          <LanguageSwitch
+            languages={around.course.languages}
+            source={around.course.language ?? around.course.languages[0] ?? "en"}
+            value={lang}
+            onChange={setLang}
+          />
+        )
+      }
       strip={<StepStrip blocks={blocks} current={index} hrefFor={(position) => stepHref(stepId, position + 1)} />}
       sidebar={
         <LearnerSidebar

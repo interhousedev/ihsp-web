@@ -38,6 +38,8 @@ describe("parseRunnerMessage", () => {
       id: "r",
       error: null,
       timedOut: false,
+      stopped: false,
+      missingRuntime: false,
       truncated: false,
       tests: [{ id: "t", passed: true, message: "" }],
     })
@@ -79,16 +81,19 @@ describe("run requests and scores", () => {
     const request = runRequest(
       "r",
       "python",
+      null,
       "x = 1",
+      "",
       [
-        { id: "a", name: "A", code: "assert x" },
-        { id: "b", name: "B", code: "  " },
+        { id: "a", name: "A", code: "assert x", stdin: "", expected_stdout: "" },
+        { id: "b", name: "B", code: "  ", stdin: "", expected_stdout: "" },
+        { id: "c", name: "C", code: "", stdin: "1", expected_stdout: "2" },
       ],
       90_000,
     )
-    expect(request.tests.map((test) => test.id)).toEqual(["a"])
-    expect(request.timeLimitMs).toBe(30_000)
-    expect(runRequest("r", "sql", "", [], 10).timeLimitMs).toBe(1000)
+    expect(request.tests.map((test) => test.id)).toEqual(["a", "c"])
+    expect(request.timeLimitMs).toBe(60_000)
+    expect(runRequest("r", "sql", null, "", "", [], 10).timeLimitMs).toBe(1000)
   })
 
   test("caps the output", () => {
@@ -104,7 +109,7 @@ describe("run requests and scores", () => {
       { id: "a", passed: true, message: "" },
       { id: "b", passed: false, message: "" },
     ]
-    const base = { error: null, timedOut: false, truncated: false, tests }
+    const base = { error: null, timedOut: false, stopped: false, missingRuntime: false, truncated: false, tests }
     expect(scoreOf(base, ["a", "b"])).toEqual({ scorePct: 50, passed: false })
     expect(scoreOf(base, ["a"])).toEqual({ scorePct: 100, passed: true })
     expect(scoreOf({ ...base, timedOut: true }, ["a"])).toEqual({ scorePct: 0, passed: false })

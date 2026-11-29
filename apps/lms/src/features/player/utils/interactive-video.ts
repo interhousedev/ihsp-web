@@ -76,3 +76,90 @@ export function embedUrl(source: { kind: "youtube" | "vimeo"; id: string }, orig
   }
   return `https://player.vimeo.com/video/${source.id}?api=1&playsinline=1`
 }
+
+/** A forward jump (a drag on the slider, a keyboard skip) rather than normal playback: time updates come every ~0.25 s. */
+export const SEEK_JUMP_SEC = 1.5
+
+type Checkpoint = Pick<LearningInteraction, "id" | "at_sec" | "kind" | "required" | "pause">
+
+/** Only a question can be required, and it is unless the author turned that off. */
+export function isRequired(item: Pick<Checkpoint, "kind" | "required">): boolean {
+  return item.kind === "question" && item.required !== false
+}
+
+/** Whether playback stops at the checkpoint (default yes). */
+export function pausesAt(item: Pick<Checkpoint, "pause">): boolean {
+  return item.pause !== false
+}
+
+/**
+ * The required checkpoint a forward seek from `previous` to `current` must not pass: the first required one not
+ * answered at or before `current`, past `previous` (or the one still open). Optional checkpoints may be skipped.
+ */
+export function seekBlocker<T extends Checkpoint>(
+  sorted: readonly T[],
+  previous: number,
+  current: number,
+  answered: ReadonlySet<string>,
+  openId: string | null = null,
+): T | null {
+  if (current - previous <= SEEK_JUMP_SEC) return null
+  return (
+    sorted.find(
+      (item) =>
+        isRequired(item) &&
+        !answered.has(item.id) &&
+        item.at_sec <= current &&
+        (item.at_sec > previous || item.id === openId),
+    ) ?? null
+  )
+}
+
+/** How many required questions exist and how many of them have an answer. */
+export function requiredProgress(
+  items: readonly Checkpoint[],
+  answered: ReadonlySet<string>,
+): { answered: number; total: number } {
+  const required = items.filter(isRequired)
+  return { answered: required.filter((item) => answered.has(item.id)).length, total: required.length }
+}
+
+export type Cue = { start: number; end: number; text: string }
+
+function cueSeconds(text: string): number | null {
+  const match = /^(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?$/.exec(text.trim())
+  if (!match) return null
+  const fraction = match[4] ? Number(`0.${match[4]}`) : 0
+  return Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]) + fraction
+}
+
+/** The cues of a WebVTT file (start, end and plain text; markup tags are dropped). */
+export function parseVtt(source: string): Cue[] {
+  const cues: Cue[] = []
+  for (const block of source
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n")
+    .split(/\n{2,}/)) {
+    const lines = block.split("\n")
+    const timing = lines.findIndex((line) => line.includes("-->"))
+    if (timing < 0) continue
+    const [from, to] = lines[timing]!.split("-->")
+    const start = cueSeconds(from ?? "")
+    const end = cueSeconds((to ?? "").trim().split(/\s+/)[0] ?? "")
+    const text = lines
+      .slice(timing + 1)
+      .join(" ")
+      .replace(/<[^>]*>/g, "")
+      .trim()
+    if (start !== null && end !== null && text) cues.push({ start, end, text })
+  }
+  return cues
+}
+
+/** The caption language to show: the author's default, else the interface language, else the first track. */
+export function pickCaptionLang(
+  captions: readonly { lang: string; default?: boolean }[],
+  locale: string,
+): string | null {
+  return (captions.find((c) => c.default) ?? captions.find((c) => c.lang === locale) ?? captions[0])?.lang ?? null
+}

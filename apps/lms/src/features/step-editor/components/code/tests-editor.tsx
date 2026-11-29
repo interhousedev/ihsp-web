@@ -1,36 +1,44 @@
 "use client"
 
-import type { CodeLanguage, CodeTest } from "@ihsp/api"
+import type { CodeRuntime, CodeTest } from "@ihsp/api"
 import { useT } from "@ihsp/i18n"
-import { Button, Icons, Input, Switch } from "@ihsp/ui"
+import { Button, Field, FieldLabel, Icons, Input, Switch, Textarea } from "@ihsp/ui"
 import { useId } from "react"
 import { CodeEditor } from "../../../player/components/code/code-editor"
 
 const MAX_TESTS = 30
+/** Runtimes whose tests are assertion scripts (the `code` field). */
+const SCRIPT_RUNTIMES: CodeRuntime[] = ["python", "javascript", "sql"]
 
-/** The tests of a code block: a name, the test code and whether students see only the name. */
+/** The tests of a code block: a name, stdin and expected stdout and/or a script, and whether students see only the name. */
 export function TestsEditor({
   tests,
-  language,
+  runtime,
   onChange,
 }: {
   tests: CodeTest[]
-  language: CodeLanguage
+  runtime: CodeRuntime
   onChange: (tests: CodeTest[]) => void
 }) {
   const t = useT("codeRunner")
   const baseId = useId()
+  const hasScript = SCRIPT_RUNTIMES.includes(runtime)
+  const hasStdio = runtime !== "sql"
+  const hint = hasStdio && !hasScript ? "stdio" : runtime
 
   const update = (index: number, patch: Partial<CodeTest>) =>
     onChange(tests.map((test, i) => (i === index ? { ...test, ...patch } : test)))
 
   function add() {
-    onChange([...tests, { id: `t-${crypto.randomUUID().slice(0, 8)}`, name: "", code: "", hidden: false }])
+    onChange([
+      ...tests,
+      { id: `t-${crypto.randomUUID().slice(0, 8)}`, name: "", code: "", stdin: "", expected_stdout: "", hidden: false },
+    ])
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-xs">{t(`testHints.${language}`)}</p>
+      <p className="text-muted-foreground text-xs">{t(`testHints.${hint}`)}</p>
       {tests.map((test, index) => (
         <fieldset key={test.id} className="flex flex-col gap-2 rounded-md border p-3" data-test-id={test.id}>
           <legend className="sr-only">{t("testNumber", { n: index + 1 })}</legend>
@@ -62,13 +70,41 @@ export function TestsEditor({
               <Icons.trash aria-hidden />
             </Button>
           </div>
-          <CodeEditor
-            value={test.code}
-            onChange={(code) => update(index, { code: code.slice(0, 5000) })}
-            language={language}
-            label={t("testCode")}
-            minLines={2}
-          />
+          {hasStdio ? (
+            <div className="grid gap-2 md:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor={`${baseId}-${index}-in`}>{t("testStdin")}</FieldLabel>
+                <Textarea
+                  id={`${baseId}-${index}-in`}
+                  value={test.stdin}
+                  rows={2}
+                  maxLength={10000}
+                  onChange={(event) => update(index, { stdin: event.target.value })}
+                  className="font-mono text-base md:text-sm"
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={`${baseId}-${index}-out`}>{t("testExpected")}</FieldLabel>
+                <Textarea
+                  id={`${baseId}-${index}-out`}
+                  value={test.expected_stdout}
+                  rows={2}
+                  maxLength={10000}
+                  onChange={(event) => update(index, { expected_stdout: event.target.value })}
+                  className="font-mono text-base md:text-sm"
+                />
+              </Field>
+            </div>
+          ) : null}
+          {hasScript ? (
+            <CodeEditor
+              value={test.code}
+              onChange={(code) => update(index, { code: code.slice(0, 5000) })}
+              language={runtime}
+              label={t("testCode")}
+              minLines={2}
+            />
+          ) : null}
         </fieldset>
       ))}
       <Button

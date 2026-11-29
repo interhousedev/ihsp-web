@@ -6,6 +6,7 @@ import { Button } from "@ihsp/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import { refreshProgress } from "../utils/fresh"
+import { embedSandbox, openLabelKey } from "../utils/embed-providers"
 import { HTML_WIDGET_SANDBOX, clampWidgetHeight, htmlWidgetUrl, parseWidgetMessage } from "../utils/html-widget"
 
 /**
@@ -32,7 +33,7 @@ export function HtmlBlock({
   const queryClient = useQueryClient()
   const launch = useQuery({
     ...getLmsHtmlWidgetLaunchQuery(courseId, stepId, block.id, mode === "preview", block.package_id),
-    enabled: block.package_id !== "",
+    enabled: block.source !== "embed" && block.package_id !== "",
     staleTime: 30 * 60_000, // the signed URL lives for an hour
     refetchOnWindowFocus: false,
     retry: false,
@@ -50,7 +51,10 @@ export function HtmlBlock({
       if (!message) return
       if (message.kind === "size") return setHeight(message.height)
       if (mode !== "learn" || !block.graded) return
-      void postLmsWidgetResult(courseId, stepId, block.id, { score_pct: message.scorePct, passed: message.passed })
+      void postLmsWidgetResult(courseId, stepId, block.id, {
+        score_pct: message.scorePct,
+        passed: message.passed,
+      })
         .then((saved) => {
           void refreshProgress(queryClient, { courseId, stepId, slug })
           setResult(saved)
@@ -73,10 +77,12 @@ export function HtmlBlock({
     else void wrapper.current?.requestFullscreen().catch(() => undefined)
   }
 
-  if (!block.package_id || launch.isError) {
+  const embed = block.source === "embed"
+  if (embed ? !block.embed_url : !block.package_id || launch.isError) {
     return <p className="text-muted-foreground text-sm">{t("html.unavailable")}</p>
   }
   const title = block.title || t("html.title")
+  const openUrl = embed ? block.open_url || block.embed_url : launch.data ? htmlWidgetUrl(launch.data.entry_url) : ""
   return (
     <figure className="flex flex-col gap-2" data-html-widget={block.id}>
       {block.title || block.allow_fullscreen ? (
@@ -95,7 +101,19 @@ export function HtmlBlock({
         </div>
       ) : null}
       <div ref={wrapper} className="bg-background w-full overflow-hidden rounded-lg border">
-        {launch.isPending ? (
+        {embed ? (
+          <iframe
+            src={block.embed_url}
+            sandbox={embedSandbox(block.frame_origin)}
+            referrerPolicy="strict-origin-when-cross-origin"
+            loading="lazy"
+            title={title}
+            allowFullScreen={block.allow_fullscreen}
+            data-embed-frame={block.id}
+            className="block w-full border-0"
+            style={{ height: fullscreen ? "100vh" : height }}
+          />
+        ) : launch.isPending ? (
           <div className="bg-muted w-full animate-pulse" style={{ height }} aria-hidden />
         ) : launch.data ? (
           <iframe
@@ -112,6 +130,17 @@ export function HtmlBlock({
           />
         ) : null}
       </div>
+      {openUrl ? (
+        <a
+          href={openUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-open-url
+          className="text-primary inline-flex min-h-11 items-center self-start text-sm underline-offset-4 hover:underline md:min-h-8"
+        >
+          {t(embed ? `html.${openLabelKey(block.frame_origin)}` : "html.openInNewTab")}
+        </a>
+      ) : null}
       {mode === "learn" && block.graded && (result || passed) ? (
         <p role="status" className="text-muted-foreground text-sm">
           {passed ? t("html.passed") : null}

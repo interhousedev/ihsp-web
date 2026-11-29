@@ -23,10 +23,13 @@ export function useStepOutline({
   courseId,
   slug,
   preview,
+  lang,
 }: {
   courseId: string
   slug: string | null
   preview: boolean
+  /** The content language the learner picked; `undefined` is the course's source language. */
+  lang?: string
 }): StepOutline {
   // The course page is served by slug only and the player's address has the id: the student's courses map one to the other.
   // A guest has no courses of their own: the public page takes the id as well.
@@ -40,7 +43,7 @@ export function useStepOutline({
   const known =
     slug ?? [...(mine.data?.enrolled ?? []), ...(mine.data?.managed ?? [])].find((item) => item.id === courseId)?.slug
   const course = useQuery({
-    ...reads.course(guest, known ?? courseId),
+    ...reads.course(guest, known ?? courseId, lang),
     enabled: !preview && (guest || known !== undefined || !mine.isPending),
     retry: false,
   })

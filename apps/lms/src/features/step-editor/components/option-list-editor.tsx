@@ -5,6 +5,9 @@ import { useT } from "@ihsp/i18n"
 import { Button, Icons, Input } from "@ihsp/ui"
 import { moveItem, newOption, type QuestionOption } from "../utils/content-ops"
 
+/** A question option, with the explanation an interactive video shows after the answer. */
+type EditableOption = QuestionOption & { feedback?: string }
+
 /**
  * The options of a single or multiple choice question: text, correct (one for single choice), pinned (keeps its place
  * when options are shuffled, for "None of the above"), reorder and remove.
@@ -15,17 +18,20 @@ export function OptionListEditor({
   options,
   keyOf,
   onChange,
+  showFeedback = false,
 }: {
   questionId: string
   type: Question["type"]
-  options: QuestionOption[]
+  options: EditableOption[]
   keyOf: (id: string) => string
-  onChange: (options: QuestionOption[]) => void
+  onChange: (options: EditableOption[]) => void
+  /** Interactive video: a short explanation per option, shown after the answer. */
+  showFeedback?: boolean
 }) {
   const t = useT("testBuilder")
   const single = type === "single"
 
-  function update(index: number, patch: Partial<QuestionOption>) {
+  function update(index: number, patch: Partial<EditableOption>) {
     onChange(options.map((option, i) => (i === index ? { ...option, ...patch } : option)))
   }
 
@@ -100,6 +106,15 @@ export function OptionListEditor({
                 <Icons.trash aria-hidden />
               </Button>
             </div>
+            {showFeedback ? (
+              <Input
+                value={option.feedback ?? ""}
+                onChange={(event) => update(index, { feedback: event.target.value })}
+                aria-label={t("optionFeedback", { number: index + 1 })}
+                placeholder={t("optionFeedbackPlaceholder")}
+                className="h-11 basis-full md:h-8"
+              />
+            ) : null}
           </li>
         ))}
       </ul>

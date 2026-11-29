@@ -1,4 +1,45 @@
 {
+  "translations": {
+    "title": "Переводы",
+    "language": "Язык",
+    "source": "Оригинал",
+    "translation": "Перевод",
+    "sourceLang": "Исходный язык ({lang})",
+    "stale": "Оригинал изменился",
+    "missing": "Нет перевода",
+    "current": "Актуален",
+    "draft": "Черновик",
+    "reviewed": "Проверен",
+    "ai": "ИИ",
+    "human": "Человек",
+    "aiDraft": "Черновик от ИИ",
+    "drafting": "Готовим черновик…",
+    "draftDone": "Черновики ИИ готовы к проверке",
+    "draftFailed": "Не удалось подготовить черновик ИИ. Попробуйте ещё раз.",
+    "markReviewed": "Отметить проверенным",
+    "save": "Сохранить перевод",
+    "saving": "Сохранение…",
+    "saved": "Сохранено",
+    "filterAll": "Все",
+    "filterMissing": "Без перевода",
+    "filterStale": "Устарели",
+    "empty": "Здесь нечего переводить.",
+    "noLanguages": "Сначала добавьте язык в настройках курса.",
+    "placeholder": "Перевод на язык: {lang}",
+    "loadFailed": "Не удалось загрузить переводы.",
+    "kind": {
+      "course": "Курс",
+      "section": "Раздел",
+      "module": "Модуль",
+      "step": "Шаг"
+    },
+    "hint": "Сохранённая правка считается проверенной. Черновики ИИ нужно проверить, прежде чем они станут окончательными.",
+    "languages": {
+      "uz": "Oʻzbekcha",
+      "ru": "Русский",
+      "en": "English"
+    }
+  },
   "app": {
     "name": "{appLms}"
   },
@@ -277,6 +318,8 @@
     "invalid": "Приглашение недействительно. Проверьте код или попросите новый."
   },
   "player": {
+    "contentLanguage": "Язык содержания",
+    "languages": { "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
     "title": "Урок",
     "backToEditor": "К редактору",
     "completed": "Пройден",
@@ -335,7 +378,13 @@
       "wrong": "Не совсем. Правильный ответ отмечен.",
       "answer": "Ответить",
       "continue": "Продолжить",
-      "skip": "Пропустить"
+      "skip": "Пропустить",
+      "required": "Обязательно",
+      "progress": "Отвечено на обязательные: {answered} из {total}",
+      "complete": "Все обязательные вопросы отвечены",
+      "transcript": "Расшифровка",
+      "transcriptLang": "Язык расшифровки",
+      "seekTo": "Перейти к {time}"
     },
     "h5p": {
       "title": "Интерактивное задание",
@@ -404,7 +453,9 @@
       "fullscreen": "На весь экран",
       "exitFullscreen": "Выйти из полноэкранного режима",
       "passed": "Пройдено",
-      "score": "Результат: {score} из {max}"
+      "score": "Результат: {score} из {max}",
+      "openInNewTab": "Открыть в новой вкладке",
+      "openInScratch": "Открыть в Scratch"
     },
     "tutor": {
       "open": "Спросить тьютора",
@@ -420,7 +471,17 @@
       "send": "Отправить",
       "limitReached": "Вы использовали все вопросы к тьютору на сегодня. Возвращайтесь завтра."
     },
-    "captionsEmbedUnsupported": "Субтитры урока показываются только во встроенном плеере. Используйте субтитры плеера YouTube или Vimeo."
+    "captionsEmbedUnsupported": "Субтитры урока показываются только во встроенном плеере. Используйте субтитры плеера YouTube или Vimeo.",
+    "code": {
+      "validate": {
+        "valid": "{format}: ошибок нет",
+        "line": "Строка {line}"
+      },
+      "web": {
+        "refresh": "Обновить",
+        "title": "Предпросмотр страницы"
+      }
+    }
   },
   "test": {
     "title": "Тест",
@@ -461,6 +522,7 @@
     "explainMistake": "Объясни мою ошибку",
     "explaining": "Объясняю…",
     "explainUnavailable": "Не удалось получить объяснение. Попробуйте позже.",
+    "continueInChat": "Продолжить в чате",
     "correct": "Верно",
     "incorrect": "Неверно",
     "yourAnswer": "Ваш ответ",
@@ -593,7 +655,7 @@
       "code": "Код",
       "html": "HTML-виджет"
     },
-    "markdownLabel": "Markdown блока {number}",
+    "textLabel": "Текст блока {number}",
     "moveBlockUp": "Поднять блок {number}",
     "moveBlockDown": "Опустить блок {number}",
     "removeBlock": "Удалить блок {number}",
@@ -740,7 +802,17 @@
       "question": "Вопрос",
       "text": "Текст",
       "url": "Ссылка",
-      "multiple": "Несколько правильных ответов"
+      "multiple": "Несколько правильных ответов",
+      "marker": "{kind} на {time}",
+      "addNow": {
+        "question": "Вопрос на {time}",
+        "note": "Заметка на {time}",
+        "link": "Ссылка на {time}"
+      },
+      "pause": "Останавливать видео",
+      "required": "Обязателен для завершения",
+      "feedbackCorrect": "Пояснение к верному ответу",
+      "feedbackIncorrect": "Пояснение к неверному ответу"
     },
     "aiReview": {
       "publicSection": "Что видят студенты",
@@ -775,6 +847,7 @@
       "sources": "Источники",
       "courseMaterials": "Искать в материалах курса",
       "webSearch": "Искать в интернете",
+      "externalSources": "Разрешить читать ссылки GitHub / Google Drive",
       "maxSubmissions": "Попыток на студента",
       "maxSubmissionsHint": "От 1 до 20.",
       "passThreshold": "Проходной балл, %",
@@ -847,7 +920,21 @@
       "graded": "Учитывать результат",
       "gradedHint": "Виджет сообщает результат через IHSP.reportScore; сохраняется лучший.",
       "preview": "Предпросмотр",
-      "saveToPreview": "Сохраните шаг, чтобы посмотреть виджет."
+      "saveToPreview": "Сохраните шаг, чтобы посмотреть виджет.",
+      "sourceLabel": "Источник содержимого",
+      "sourceUpload": "Загрузка",
+      "sourceEmbed": "Ссылка для встраивания",
+      "embedUrl": "Ссылка для встраивания",
+      "embedHint": "Ссылка на проект Scratch, видео YouTube или Vimeo, материал GeoGebra или график Desmos.",
+      "embedDetected": "Ссылка {provider} распознана",
+      "embedEmpty": "Вставьте ссылку для встраивания.",
+      "embedMalformed": "Это не похоже на ссылку.",
+      "embedNotHttps": "Нужна обычная https-ссылка без порта и логина.",
+      "embedUnknownHost": "Встраивать можно только ссылки Scratch, YouTube, Vimeo, GeoGebra и Desmos.",
+      "embedBadPath": "Эту ссылку {provider} встроить нельзя: нужна страница проекта, видео или материала.",
+      "scratchEditorNote": "Редактор Scratch нельзя показать внутри урока: ученики увидят плеер проекта и ссылку для открытия в Scratch.",
+      "allowedSources": "Сайты, которые может показывать виджет",
+      "allowedSourcesHint": "Отметьте сайты, которые загруженный виджет может открывать в своих фреймах. Всё остальное заблокировано."
     },
     "videoChecks": {
       "open": "Предложить проверки по расшифровке",
@@ -882,6 +969,9 @@
       "cardsAdded": "Карточки для повторения добавлены блоком карточек после этого видео.",
       "length": "Длина видео (если в расшифровке нет времени)"
     },
+    "transcripts": {
+      "title": "Расшифровки"
+    },
     "captions": {
       "title": "Субтитры (WebVTT)",
       "hint": "Загрузите файл .vtt для каждого языка, до 1 МБ. Субтитры работают для загруженных видео и прямых ссылок на видеофайл.",
@@ -896,10 +986,36 @@
       "uploading": "Загрузка…",
       "file": "Файл субтитров: {language} (.vtt)",
       "label": "Название в плеере",
+      "url": "Или ссылка на файл .vtt",
       "default": "Показывать по умолчанию",
       "none": "Субтитров на этом языке нет.",
       "rejected": "Файл не принят как субтитры WebVTT. Он должен начинаться с WEBVTT."
     }
+  },
+  "richTextEditor": {
+    "toolbar": "Оформление текста",
+    "h2": "Заголовок 2",
+    "h3": "Заголовок 3",
+    "h4": "Заголовок 4",
+    "bold": "Жирный",
+    "italic": "Курсив",
+    "underline": "Подчёркнутый",
+    "strike": "Зачёркнутый",
+    "code": "Код в строке",
+    "codeBlock": "Блок кода",
+    "quote": "Цитата",
+    "bulletList": "Маркированный список",
+    "orderedList": "Нумерованный список",
+    "link": "Ссылка",
+    "table": "Вставить таблицу",
+    "rule": "Горизонтальная линия",
+    "undo": "Отменить",
+    "redo": "Повторить",
+    "linkUrl": "Адрес ссылки",
+    "linkApply": "Применить",
+    "linkCancel": "Отмена",
+    "linkInvalid": "Укажите адрес, начинающийся с https://, http:// или mailto:",
+    "placeholder": "Напишите текст урока…"
   },
   "markdownEditor": {
     "write": "Текст",
@@ -1054,6 +1170,8 @@
     "optionPlaceholder": "Текст варианта",
     "pinned": "Не перемещать",
     "addOption": "Добавить вариант",
+    "optionFeedback": "Пояснение к варианту {number}",
+    "optionFeedbackPlaceholder": "Показывается, если ученик выбрал этот вариант (необязательно)",
     "moveOptionUp": "Поднять вариант {number}",
     "moveOptionDown": "Опустить вариант {number}",
     "removeOption": "Удалить вариант {number}",
@@ -1517,6 +1635,8 @@
     "openFailed": "Не удалось открыть ИИ-пространство"
   },
   "courseSettings": {
+    "translationLanguages": "Языки перевода",
+    "translationLanguagesHint": "Язык курса — исходный, он всегда включён. Учащиеся смогут переключаться между отмеченными языками; если перевода нет, показывается исходный текст.",
     "title": "Настройки курса",
     "tabs": "Разделы настроек",
     "tab": {
@@ -2044,12 +2164,53 @@
     "loading": "Загружаем среду выполнения…",
     "running": "Выполняется…",
     "timedOut": "Превышено время: программа остановлена.",
+    "stop": "Остановить",
+    "stopped": "Остановлено: программа прервана.",
+    "runtimeMissing": "Эта среда выполнения ещё не установлена на сервере. Попросите администратора установить её.",
+    "pilot": "Пилот",
+    "pilotHint": "Haskell работает в пилотной среде; в некоторых браузерах он может не запуститься.",
     "truncated": "Вывод обрезан до 64 КБ.",
     "idle": "Нажмите «Запустить», чтобы увидеть вывод.",
     "noOutput": "Нет вывода.",
     "unnamedTest": "Тест",
+    "stdin": "Ввод (stdin)",
+    "limitSeconds": "Лимит: {seconds} с",
+    "compiling": "Компиляция…",
+    "gradeSummary": "Пройдено тестов: {passed} из {total}",
+    "hiddenResult": "Скрытый тест {n}",
+    "tooLarge": "Программа слишком велика для отправки.",
+    "tooManyRuns": "Слишком много отправок. Подождите минуту и повторите.",
+    "webFiles": "Файлы страницы",
+    "runtimeLabels": {
+      "javascript": "JavaScript",
+      "sql": "SQL",
+      "python": "Python",
+      "c": "C",
+      "cpp": "C++",
+      "r": "R",
+      "haskell": "Haskell",
+      "web": "HTML/CSS/JS",
+      "validate": "Проверка конфигурации"
+    },
     "hiddenTest": "Скрытый",
-    "language": "Язык",
+    "runtime": "Среда выполнения",
+    "pilotTag": "пилот",
+    "stdinSample": "Пример ввода (stdin)",
+    "memory": "Память, МБ",
+    "grading": "Проверка",
+    "gradingBrowser": "В браузере студента",
+    "gradingIsolated": "На сервере (изолированно)",
+    "gradingIsolatedUnavailable": "Проверка на сервере недоступна для этой среды.",
+    "validateFormat": "Формат конфигурации",
+    "jsonSchema": "JSON Schema (необязательно)",
+    "jsonSchemaValid": "Схема — корректный JSON.",
+    "jsonSchemaInvalid": "Некорректный JSON: {message}",
+    "jsonSchemaNotObject": "Схема должна быть JSON-объектом.",
+    "webHtml": "HTML",
+    "webCss": "CSS",
+    "webJs": "JavaScript",
+    "testStdin": "Ввод (stdin)",
+    "testExpected": "Ожидаемый вывод (stdout)",
     "timeLimit": "Лимит времени, с",
     "graded": "Оценивается",
     "instructions": "Задание",
@@ -2068,15 +2229,11 @@
     "solutionPasses": "Решение проходит все тесты.",
     "solutionFails": "Решение набирает {score}%.",
     "solutionFailsHint": "Исправьте решение или тесты перед публикацией.",
-    "languages": {
-      "python": "Python",
-      "javascript": "JavaScript",
-      "sql": "SQL"
-    },
     "testHints": {
-      "python": "Python: операторы assert выполняются после кода студента, например assert add(2, 3) == 5",
-      "javascript": "JavaScript: используйте assert(условие, сообщение), например assert(add(2, 3) === 5, \"2 + 3\")",
-      "sql": "SQL: запрос, результат которого должен совпасть с результатом последнего запроса студента"
+      "python": "Python: необязательные операторы assert выполняются после кода студента, например assert add(2, 3) == 5",
+      "javascript": "JavaScript: необязательный assert(условие, сообщение), например assert(add(2, 3) === 5, \"2 + 3\")",
+      "sql": "SQL: запрос, результат которого должен совпасть с результатом последнего запроса студента",
+      "stdio": "Программа получает ввод через stdin; её stdout должен совпасть с ожидаемым выводом (пробелы в конце игнорируются)."
     }
   },
   "engagement": {

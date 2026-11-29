@@ -11,10 +11,11 @@ import {
 import { useErrorMessage, useFormatters, useT } from "@ihsp/i18n"
 import { Alert, AlertDescription, Badge, Card, CardContent, LoadingButton } from "@ihsp/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { secondsToMinutes } from "../../shared/utils/time"
 import { formatPoints } from "../../shared/utils/course-progress"
 import { refreshProgress } from "../utils/fresh"
+import { setTutorAttempt } from "../utils/tutor-context"
 import { AttemptResultView } from "./attempt-result"
 import { AttemptRunner } from "./attempt-runner"
 
@@ -86,6 +87,13 @@ export function TestBlock({
     refresh()
   }, [refresh])
 
+  // The attempt on screen (open, just submitted or the last one) is the tutor's page context for this block.
+  const shownAttemptId =
+    attempt?.id ?? finished?.result.id ?? (!preview && best ? (block.last_attempt_id ?? null) : null)
+  useEffect(() => {
+    if (!preview) setTutorAttempt(block.id, shownAttemptId)
+  }, [block.id, preview, shownAttemptId])
+
   const noAttemptsLeft = rules.attempts_left === 0 && !preview && block.open_attempt_id === null
   const pauseUntil = start.isError ? availableAt(start.error) : null
 
@@ -140,14 +148,9 @@ export function TestBlock({
             ) : null}
 
             {finished ? (
-              <AttemptResultView
-                attemptId={finished.result.id}
-                stepId={stepId}
-                blockId={block.id}
-                result={finished.result}
-              />
+              <AttemptResultView attemptId={finished.result.id} stepId={stepId} result={finished.result} />
             ) : !preview && best && block.last_attempt_id ? (
-              <AttemptResultView attemptId={block.last_attempt_id} stepId={stepId} blockId={block.id} result={best} />
+              <AttemptResultView attemptId={block.last_attempt_id} stepId={stepId} result={best} />
             ) : null}
 
             {start.isError ? (

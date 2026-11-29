@@ -1,48 +1,92 @@
-// The code runner of code blocks (Python via Pyodide, JavaScript, SQL via sql.js). Learner code never runs on the
-// server and never in the LMS page: this page is framed with sandbox="allow-scripts" (opaque origin) and runs each
-// program in a dedicated Web Worker built from a blob: URL.
+// The code runner of code blocks. Learner code never runs on the server and never in the LMS page: this page is
+// framed with sandbox="allow-scripts" (opaque origin) and runs each program in a dedicated Web Worker built from a
+// blob: URL. The runtimes are installed by administrators (GET /v1/lms/runtimes); the parent passes the directory
+// and loader of the needed one with every request and the frame loads it on demand:
+//   python   Pyodide (pyodide.mjs)             sql      sql.js (sql-wasm.js)
+//   c, cpp   YoWASP clang (gen/bundle.js) -> wasm32-wasi, run by the minimal WASI shim below
+//   r        WebR (webr.mjs)                  haskell  xeus-haskell (bin/xhaskell.js), a pilot
+//   javascript needs nothing: a fresh worker per run.
 //
 // Protocol (window.postMessage, every message has `type: "ihsp-code"`):
-//   frame -> parent  {kind: "hello"}                                    the frame is listening
-//   parent -> frame  {kind: "run", id, language, code, tests, timeLimitMs}
+//   frame -> parent  {kind: "hello"}                                     the frame is listening
+//   parent -> frame  {kind: "run", id, runtime, asset, code, stdin, tests, timeLimitMs}
+//   parent -> frame  {kind: "compile", id, runtime: "c" | "cpp", asset, code}
 //   frame -> parent  {kind: "status", id, status: "loading" | "running"}
 //   frame -> parent  {kind: "output", id, stream: "stdout" | "stderr", text}
 //   frame -> parent  {kind: "result", id, error, timedOut, truncated, tests: [{id, passed, message}]}
-// The frame only accepts messages of its parent window from the LMS origin (the origin this page is served from)
-// and only posts to that origin. The parent checks source (this frame) and origin ("null", the opaque origin).
+//   frame -> parent  {kind: "compiled", id, wasm: Uint8Array | null, error}
+// `asset` is {base, entry}: an absolute directory URL of the LMS origin and a relative loader path in it.
+// The frame only accepts messages of its parent window from the LMS origin and only posts to that origin.
 //
-// Limits: the time limit is enforced by terminating the worker (a fresh one is made for the next run); output is
-// capped at 64 KB per run; a crashing worker (memory exhaustion) ends the run with an error. Before learner code
-// runs, the worker removes fetch, XMLHttpRequest, WebSocket, EventSource, importScripts, nested workers and its
-// own postMessage; the page policy (runner.html) allows no other origin anyway.
+// Tests: `code` is an assertion script (python, javascript, sql) run after the program; `expected_stdout` (when
+// set) is compared with the output of a separate run fed with the test's `stdin`.
+//
+// Limits: every execution has the time limit (1..60 s, not counting the runtime download) and is enforced by
+// terminating its worker; output is capped at 64 KB per execution; a crashing worker ends the run with an error.
+// Stop is done by the parent, which destroys this frame. Before learner code runs, the worker removes fetch,
+// XMLHttpRequest, WebSocket, EventSource, importScripts, nested workers and its own postMessage; the page policy
+// (runner.html) allows no other origin anyway. Compiling C/C++ keeps fetch (clang loads its sysroot) but runs no
+// learner code: the module it produces runs in a fresh locked-down worker.
 "use strict"
 ;(() => {
   const TYPE = "ihsp-code"
   const LMS_ORIGIN = new URL(location.href).origin
   const OUTPUT_CAP = 64 * 1024
-  const LANGUAGES = ["python", "javascript", "sql"]
+  const RUNTIMES = ["python", "javascript", "sql", "c", "cpp", "r", "haskell"]
+  const PACKAGES = { python: "pyodide", sql: "sqljs", c: "clang", cpp: "clang", r: "webr", haskell: "xeus-haskell" }
   const MAX_CODE = 20_000
   const MAX_TEST_CODE = 5_000
+  const MAX_STDIN = 64 * 1024
   const MAX_TESTS = 30
+  const COMPILE_LIMIT_MS = 60_000
 
-  const send = (message) => window.parent.postMessage({ type: TYPE, ...message }, LMS_ORIGIN)
+  const send = (message, transfer) => window.parent.postMessage({ type: TYPE, ...message }, LMS_ORIGIN, transfer || [])
 
   const str = (value, max) => typeof value === "string" && value.length <= max
 
-  /** The run request, rebuilt field by field, or null. */
-  function parseRun(data) {
-    if (!data || typeof data !== "object" || data.type !== TYPE || data.kind !== "run") return null
-    const { id, language, code, tests, timeLimitMs } = data
-    if (!str(id, 64) || id === "" || !LANGUAGES.includes(language) || !str(code, MAX_CODE)) return null
-    if (!Number.isInteger(timeLimitMs) || timeLimitMs < 1000 || timeLimitMs > 30_000) return null
-    if (!Array.isArray(tests) || tests.length > MAX_TESTS) return null
-    const clean = []
-    for (const test of tests) {
+  /** A runtime location of the LMS origin, or null. */
+  function parseAsset(asset) {
+    if (!asset || typeof asset !== "object" || !str(asset.base, 500) || !str(asset.entry, 200)) return null
+    let base
+    try {
+      base = new URL(asset.base)
+    } catch {
+      return null
+    }
+    if (base.origin !== LMS_ORIGIN || !base.pathname.endsWith("/")) return null
+    if (asset.entry === "" || asset.entry.startsWith("/") || asset.entry.includes("..") || asset.entry.includes(":"))
+      return null
+    return { base: base.href, entry: asset.entry }
+  }
+
+  /** The run or compile request, rebuilt field by field, or null. */
+  function parseRequest(data) {
+    if (!data || typeof data !== "object" || data.type !== TYPE) return null
+    if (!str(data.id, 64) || data.id === "" || !str(data.code, MAX_CODE)) return null
+    if (data.kind === "compile") {
+      const asset = parseAsset(data.asset)
+      if ((data.runtime !== "c" && data.runtime !== "cpp") || !asset) return null
+      return { kind: "compile", id: data.id, runtime: data.runtime, asset, code: data.code }
+    }
+    if (data.kind !== "run") return null
+    const { id, runtime, code, timeLimitMs } = data
+    if (!RUNTIMES.includes(runtime)) return null
+    const asset = runtime === "javascript" ? null : parseAsset(data.asset)
+    if (runtime !== "javascript" && !asset) return null
+    const stdin = data.stdin === undefined ? "" : data.stdin
+    if (!str(stdin, MAX_STDIN)) return null
+    if (!Number.isInteger(timeLimitMs) || timeLimitMs < 1000 || timeLimitMs > 60_000) return null
+    if (!Array.isArray(data.tests) || data.tests.length > MAX_TESTS) return null
+    const tests = []
+    for (const test of data.tests) {
       if (!test || typeof test !== "object") return null
       if (!str(test.id, 64) || !str(test.name, 200) || !str(test.code, MAX_TEST_CODE)) return null
-      clean.push({ id: test.id, name: test.name, code: test.code })
+      const testStdin = test.stdin === undefined ? "" : test.stdin
+      const expected = test.expected_stdout === undefined ? "" : test.expected_stdout
+      if (!str(testStdin, MAX_STDIN) || !str(expected, OUTPUT_CAP)) return null
+      tests.push({ id: test.id, name: test.name, code: test.code, stdin: testStdin, expected })
     }
-    return { id, language, code, tests: clean, timeLimitMs }
+    return { kind: "run", id, runtime, asset, code, stdin, tests, timeLimitMs }
   }
 
   // - - - Worker sources (stringified into blob: workers; they share nothing with this page) - - -
@@ -78,7 +122,7 @@
     return post
   }
 
-  /** Output with a per-run cap; `post` is the captured postMessage. */
+  /** Output with a per-execution cap; `post` is the captured postMessage. */
   function makeOutput(post, cap) {
     let used = 0
     let truncated = false
@@ -151,10 +195,11 @@ del pyodide, _name
     let run = null
     let post = null
     let output = null
+    let stdin = null
     const start = async () => {
       try {
-        importScripts(cfg.base + "pyodide.js")
-        const pyodide = await self.loadPyodide({ indexURL: cfg.base, packages: [] })
+        const { loadPyodide } = await import(cfg.base + cfg.entry)
+        const pyodide = await loadPyodide({ indexURL: cfg.base, packages: [] })
         const decoder = { stdout: new TextDecoder(), stderr: new TextDecoder() }
         const writer = (stream) => ({
           write: (buffer) => {
@@ -164,7 +209,14 @@ del pyodide, _name
         })
         pyodide.setStdout(writer("stdout"))
         pyodide.setStderr(writer("stderr"))
-        pyodide.setStdin({ error: true })
+        // The whole input once, then end of file.
+        pyodide.setStdin({
+          stdin: () => {
+            const text = stdin
+            stdin = null
+            return text ? text : undefined
+          },
+        })
         pyodide.runPython(RUNNER)
         run = pyodide.globals.get("_ihsp_run")
         post = lockdown(self)
@@ -178,6 +230,7 @@ del pyodide, _name
       const message = event.data
       if (!run || !message || message.kind !== "run") return
       output.reset()
+      stdin = message.stdin
       try {
         const result = JSON.parse(run(message.code, JSON.stringify(message.tests)))
         post({ kind: "done", error: result.error, tests: result.tests, truncated: output.truncated })
@@ -206,7 +259,7 @@ del pyodide, _name
     const same = (a, b) => JSON.stringify(a ? a.values : []) === JSON.stringify(b ? b.values : [])
     const start = async () => {
       try {
-        importScripts(cfg.base + "sql-wasm.js")
+        importScripts(cfg.base + cfg.entry)
         SQL = await self.initSqlJs({ locateFile: (file) => cfg.base + file })
         post = lockdown(self)
         output = makeOutput(post, cfg.cap)
@@ -246,7 +299,347 @@ del pyodide, _name
     start()
   }
 
-  /** The prelude of a JavaScript run: console, assert and the test harness; then the learner code follows. */
+  /** WebR (R). WebR runs R in its own worker; its script is fetched here and started from a blob: URL. */
+  function rWorker(cfg, lockdown, makeOutput) {
+    let webR = null
+    let output = null
+    const PRELUDE =
+      '.ihsp_in <- file("/tmp/ihsp-stdin", open = "r")\n' +
+      'readline <- function(prompt = "") { cat(prompt); x <- readLines(.ihsp_in, n = 1L); if (length(x) == 0L) "" else x }\n'
+    const start = async () => {
+      try {
+        // An opaque origin cannot start a worker from a URL: hand WebR a blob: copy of its worker script.
+        const script = await (await fetch(cfg.base + "webr-worker.js")).text()
+        const scriptUrl = URL.createObjectURL(new Blob([script], { type: "text/javascript" }))
+        const NativeWorker = self.Worker
+        self.Worker = function (url, options) {
+          return new NativeWorker(String(url).endsWith("webr-worker.js") ? scriptUrl : url, options)
+        }
+        const mod = await import(cfg.base + cfg.entry)
+        const channelType = mod.ChannelType ? mod.ChannelType.PostMessage : undefined
+        webR = new mod.WebR({ baseUrl: cfg.base, channelType, interactive: false })
+        await webR.init()
+        output = makeOutput(self.postMessage.bind(self), cfg.cap)
+        self.postMessage({ kind: "ready" })
+      } catch (error) {
+        self.postMessage({ kind: "fatal", message: String(error && error.message ? error.message : error) })
+      }
+    }
+    self.onmessage = async (event) => {
+      const message = event.data
+      if (!webR || !message || message.kind !== "run") return
+      output.reset()
+      let error = null
+      let shelter = null
+      try {
+        await webR.FS.writeFile("/tmp/ihsp-stdin", new TextEncoder().encode(message.stdin))
+        shelter = await new webR.Shelter()
+        const result = await shelter.captureR(PRELUDE + message.code + "\ninvisible(close(.ihsp_in))", {
+          withAutoprint: true,
+          captureStreams: true,
+          captureConditions: false,
+        })
+        for (const line of result.output) {
+          if (line.type === "stdout" || line.type === "stderr") output.write(line.type, String(line.data) + "\n")
+        }
+      } catch (exc) {
+        error = String(exc && exc.message ? exc.message : exc)
+      } finally {
+        if (shelter) shelter.purge()
+      }
+      const tests = message.tests.map((test) => ({
+        id: test.id,
+        passed: false,
+        message: "R tests compare the output: set the expected output.",
+      }))
+      self.postMessage({ kind: "done", error, tests, truncated: output.truncated })
+    }
+    start()
+  }
+
+  /** xeus-haskell (a pilot): a Jupyter kernel built with Emscripten, driven by execute_request messages. */
+  function haskellWorker(cfg, lockdown, makeOutput) {
+    const PILOT = "Haskell (pilot runtime): "
+    let server = null
+    let output = null
+    let post = null
+    let reply = null
+    const handle = (...args) => {
+      const message = args.find((arg) => arg && typeof arg === "object" && arg.header)
+      if (!message || !reply) return
+      const type = message.header.msg_type
+      const content = message.content || {}
+      if (type === "stream") output.write(content.name === "stderr" ? "stderr" : "stdout", String(content.text || ""))
+      else if (type === "execute_result" || type === "display_data") {
+        const text = content.data && content.data["text/plain"]
+        if (text) output.write("stdout", String(text) + "\n")
+      } else if (type === "error") {
+        reply.error = [content.ename, content.evalue].filter(Boolean).join(": ") || "Error"
+      } else if (type === "execute_reply") {
+        if (content.status === "error" && !reply.error) reply.error = content.evalue || "Error"
+        const done = reply
+        reply = null
+        done.resolve()
+      }
+    }
+    const start = async () => {
+      try {
+        importScripts(cfg.base + cfg.entry)
+        const factory = self.createXeusModule || self.createModule || self.Module
+        if (typeof factory !== "function") throw new Error("the loader exports no module factory")
+        const loader = new URL(cfg.entry, cfg.base).href
+        const Module = await factory({ locateFile: (file) => new URL(file, loader).href })
+        if (typeof Module.xkernel !== "function") throw new Error("the module has no xeus kernel")
+        const kernel = new Module.xkernel()
+        server = kernel.get_server()
+        server.register_js_callback(handle)
+        kernel.start()
+        post = lockdown(self)
+        output = makeOutput(post, cfg.cap)
+        post({ kind: "ready" })
+      } catch (error) {
+        self.postMessage({
+          kind: "fatal",
+          message:
+            PILOT +
+            "it could not start in this browser (" +
+            String(error && error.message ? error.message : error) +
+            ").",
+        })
+      }
+    }
+    let counter = 0
+    self.onmessage = async (event) => {
+      const message = event.data
+      if (!server || !message || message.kind !== "run") return
+      output.reset()
+      const state = { error: null, resolve: null }
+      const finished = new Promise((resolve) => (state.resolve = resolve))
+      reply = state
+      counter += 1
+      try {
+        server.notify_listener({
+          header: {
+            msg_id: "ihsp-" + counter,
+            msg_type: "execute_request",
+            session: "ihsp",
+            username: "learner",
+            date: new Date().toISOString(),
+            version: "5.3",
+          },
+          parent_header: {},
+          metadata: {},
+          content: {
+            code: message.code,
+            silent: false,
+            store_history: false,
+            user_expressions: {},
+            allow_stdin: false,
+            stop_on_error: true,
+          },
+          buffers: [],
+          channel: "shell",
+        })
+        await finished
+      } catch (exc) {
+        state.error = PILOT + String(exc && exc.message ? exc.message : exc)
+      }
+      const tests = message.tests.map((test) => ({
+        id: test.id,
+        passed: false,
+        message: "Haskell tests compare the output: set the expected output.",
+      }))
+      post({ kind: "done", error: state.error, tests, truncated: output.truncated })
+    }
+    start()
+  }
+
+  /** YoWASP clang: compiles C/C++ to a wasm32-wasi module. No learner code runs here. */
+  function clangWorker(cfg) {
+    let runClang = null
+    const start = async () => {
+      try {
+        const mod = await import(cfg.base + cfg.entry)
+        runClang = mod.runClang || (mod.commands && mod.commands.clang)
+        if (typeof runClang !== "function") throw new Error("the clang bundle exports no runClang")
+        self.postMessage({ kind: "ready" })
+      } catch (error) {
+        self.postMessage({ kind: "fatal", message: String(error && error.message ? error.message : error) })
+      }
+    }
+    self.onmessage = async (event) => {
+      const message = event.data
+      if (!runClang || !message || message.kind !== "compile") return
+      const cpp = message.lang === "cpp"
+      const file = cpp ? "main.cpp" : "main.c"
+      const decoder = new TextDecoder()
+      let log = ""
+      const collect = (bytes) => {
+        if (bytes && log.length < 8000) log += decoder.decode(bytes, { stream: true })
+      }
+      const args = [
+        cpp ? "clang++" : "clang",
+        "--target=wasm32-wasi",
+        "-O2",
+        "-fno-exceptions",
+        file,
+        "-o",
+        "main.wasm",
+      ]
+      try {
+        const files = await runClang(
+          args,
+          { [file]: message.code },
+          { stdout: collect, stderr: collect, decodeASCII: false },
+        )
+        const wasm = files && files["main.wasm"]
+        if (!(wasm instanceof Uint8Array)) throw new Error("no module was produced")
+        self.postMessage({ kind: "compiled", wasm, log }, [wasm.buffer])
+      } catch (error) {
+        self.postMessage({
+          kind: "compiled",
+          wasm: null,
+          error: (log || String(error && error.message ? error.message : error)).slice(0, 4000),
+        })
+      }
+    }
+    start()
+  }
+
+  /** Runs a wasm32-wasi module with a minimal WASI: stdin/stdout/stderr, args, clocks, random and proc_exit. */
+  function wasiWorker(cfg, lockdown, makeOutput) {
+    const post = lockdown(self)
+    const output = makeOutput(post, cfg.cap)
+    const ERRNO = { SUCCESS: 0, BADF: 8, INVAL: 28, NOSYS: 52, SPIPE: 70 }
+    class Exit {
+      constructor(code) {
+        this.code = code
+      }
+    }
+    self.onmessage = async (event) => {
+      const message = event.data
+      if (!message || message.kind !== "run") return
+      let memory = null
+      const view = () => new DataView(memory.buffer)
+      const bytes = () => new Uint8Array(memory.buffer)
+      const input = new TextEncoder().encode(message.stdin)
+      let inputAt = 0
+      const decoders = { 1: new TextDecoder(), 2: new TextDecoder() }
+      const argv = [new TextEncoder().encode("main\0")]
+      const iovecs = (iovs, count) => {
+        const list = []
+        for (let i = 0; i < count; i++)
+          list.push([view().getUint32(iovs + i * 8, true), view().getUint32(iovs + i * 8 + 4, true)])
+        return list
+      }
+      const wasi = {
+        fd_write(fd, iovs, count, written) {
+          if (fd !== 1 && fd !== 2) return ERRNO.BADF
+          let total = 0
+          for (const [ptr, len] of iovecs(iovs, count)) {
+            output.write(
+              fd === 1 ? "stdout" : "stderr",
+              decoders[fd].decode(bytes().subarray(ptr, ptr + len), { stream: true }),
+            )
+            total += len
+          }
+          view().setUint32(written, total, true)
+          return ERRNO.SUCCESS
+        },
+        fd_read(fd, iovs, count, read) {
+          if (fd !== 0) return ERRNO.BADF
+          let total = 0
+          for (const [ptr, len] of iovecs(iovs, count)) {
+            const chunk = input.subarray(inputAt, inputAt + len)
+            bytes().set(chunk, ptr)
+            inputAt += chunk.length
+            total += chunk.length
+            if (chunk.length < len) break
+          }
+          view().setUint32(read, total, true)
+          return ERRNO.SUCCESS
+        },
+        fd_close: () => ERRNO.SUCCESS,
+        fd_seek: (fd) => (fd <= 2 ? ERRNO.SPIPE : ERRNO.BADF),
+        fd_fdstat_get(fd, ptr) {
+          if (fd > 2) return ERRNO.BADF
+          const v = view()
+          v.setUint8(ptr, 2) // character device
+          v.setUint16(ptr + 2, 0, true)
+          v.setBigUint64(ptr + 8, 0n, true)
+          v.setBigUint64(ptr + 16, 0n, true)
+          return ERRNO.SUCCESS
+        },
+        fd_prestat_get: () => ERRNO.BADF,
+        fd_prestat_dir_name: () => ERRNO.BADF,
+        args_sizes_get(count, size) {
+          view().setUint32(count, argv.length, true)
+          view().setUint32(
+            size,
+            argv.reduce((sum, arg) => sum + arg.length, 0),
+            true,
+          )
+          return ERRNO.SUCCESS
+        },
+        args_get(pointers, buffer) {
+          for (const arg of argv) {
+            view().setUint32(pointers, buffer, true)
+            bytes().set(arg, buffer)
+            pointers += 4
+            buffer += arg.length
+          }
+          return ERRNO.SUCCESS
+        },
+        environ_sizes_get(count, size) {
+          view().setUint32(count, 0, true)
+          view().setUint32(size, 0, true)
+          return ERRNO.SUCCESS
+        },
+        environ_get: () => ERRNO.SUCCESS,
+        clock_res_get(id, ptr) {
+          view().setBigUint64(ptr, 1000n, true)
+          return ERRNO.SUCCESS
+        },
+        clock_time_get(id, precision, ptr) {
+          const ms = id === 0 ? Date.now() : performance.now()
+          view().setBigUint64(ptr, BigInt(Math.round(ms * 1e6)), true)
+          return ERRNO.SUCCESS
+        },
+        random_get(ptr, len) {
+          for (let at = 0; at < len; at += 65536)
+            crypto.getRandomValues(bytes().subarray(ptr + at, ptr + Math.min(len, at + 65536)))
+          return ERRNO.SUCCESS
+        },
+        sched_yield: () => ERRNO.SUCCESS,
+        proc_exit(code) {
+          throw new Exit(code)
+        },
+      }
+      const imports = {
+        wasi_snapshot_preview1: new Proxy(wasi, {
+          get: (target, name) => (name in target ? target[name] : () => ERRNO.NOSYS),
+        }),
+      }
+      let error = null
+      try {
+        const { instance } = await WebAssembly.instantiate(message.wasm, imports)
+        memory = instance.exports.memory
+        if (typeof instance.exports._start !== "function") throw new Error("the module has no _start")
+        instance.exports._start()
+      } catch (exc) {
+        if (exc instanceof Exit) error = exc.code === 0 ? null : "Exited with code " + exc.code
+        else error = String(exc && exc.message ? exc.message : exc)
+      }
+      const tests = message.tests.map((test) => ({
+        id: test.id,
+        passed: false,
+        message: "C/C++ tests compare the output: set the expected output.",
+      }))
+      post({ kind: "done", error, tests, truncated: output.truncated })
+    }
+  }
+
+  /** The prelude of a JavaScript run: console, stdin, assert and the test harness; then the learner code follows. */
   function jsPrelude(cfg, lockdown, makeOutput) {
     const post = lockdown(self)
     const output = makeOutput(post, cfg.cap)
@@ -270,10 +663,14 @@ del pyodide, _name
       error: print("stderr"),
     }
     Object.defineProperty(self, "console", { value: console, writable: false, configurable: false })
+    const lines = cfg.stdin === "" ? [] : cfg.stdin.replace(/\n$/, "").split("\n")
     const results = []
     let error = null
     const describe = (exc) => (exc && exc.stack ? String(exc.stack).split("\n").slice(0, 4).join("\n") : String(exc))
     return {
+      stdin: cfg.stdin,
+      /** The next input line, or null at the end. */
+      readline: () => (lines.length ? lines.shift() : null),
       assert(condition, message) {
         if (!condition) throw Object.assign(new Error(message || "Assertion failed"), { name: "AssertionError" })
       },
@@ -301,48 +698,42 @@ del pyodide, _name
 
   // - - - Workers - - -
 
-  const assetBase = (dir) => new URL(`/${dir}/`, LMS_ORIGIN).href
   const shared = `${lockdown}\n${makeOutput}\n`
 
-  function blobWorker(source) {
+  function blobWorker(source, module) {
     const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }))
-    const worker = new Worker(url)
+    const worker = new Worker(url, module ? { type: "module" } : undefined)
     URL.revokeObjectURL(url)
     return worker
   }
 
-  function runtimeWorker(language) {
-    const body = language === "python" ? pythonWorker : sqlWorker
-    const cfg = { base: assetBase(language === "python" ? "pyodide" : "sqljs"), cap: OUTPUT_CAP }
-    return blobWorker(`${shared}(${body})(${JSON.stringify(cfg)}, lockdown, makeOutput)`)
+  // Loaded runtimes: the body, whether it is an ES module loader, and whether it compiles instead of running.
+  const BODIES = {
+    python: { body: pythonWorker, module: true },
+    sql: { body: sqlWorker, module: false },
+    r: { body: rWorker, module: true },
+    haskell: { body: haskellWorker, module: false },
+    clang: { body: clangWorker, module: true },
   }
 
-  function jsWorker(code, tests) {
-    const cfg = { cap: OUTPUT_CAP }
-    const testCalls = tests
-      .map((test) => `await __ihsp.test(${JSON.stringify(test.id)}, async () => {\n${test.code}\n});`)
-      .join("\n")
-    return blobWorker(
-      `${shared}const __ihsp = (${jsPrelude})(${JSON.stringify(cfg)}, lockdown, makeOutput);\n` +
-        `const assert = __ihsp.assert;\n` +
-        `(async () => {\ntry {\n${code}\n;\n${testCalls}\n} catch (__e) { __ihsp.fail(__e) }\n__ihsp.done()\n})();\n`,
-    )
+  /** Persistent workers by package: {key, worker, ready}. A worker is dropped when it times out or crashes. */
+  const loaded = new Map()
+
+  function dropLoaded(name) {
+    const entry = loaded.get(name)
+    if (entry) entry.worker.terminate()
+    loaded.delete(name)
   }
 
-  // One runtime worker (Python or SQL) is kept between runs; JavaScript gets a fresh worker per run.
-  let runtime = null // {language, worker, ready: Promise}
-  let current = null // {id, worker, timer, tests, ownWorker}
-
-  function dropRuntime() {
-    if (runtime) runtime.worker.terminate()
-    runtime = null
-  }
-
-  function ensureRuntime(language) {
-    if (runtime && runtime.language === language) return runtime
-    dropRuntime()
-    const worker = runtimeWorker(language)
-    const entry = { language, worker, ready: null }
+  function ensureLoaded(name, asset) {
+    const key = asset.base + asset.entry
+    const existing = loaded.get(name)
+    if (existing && existing.key === key) return existing
+    dropLoaded(name)
+    const { body, module } = BODIES[name]
+    const cfg = { base: asset.base, entry: asset.entry, cap: OUTPUT_CAP }
+    const worker = blobWorker(`${shared}(${body})(${JSON.stringify(cfg)}, lockdown, makeOutput)`, module)
+    const entry = { key, worker, ready: null }
     entry.ready = new Promise((resolve, reject) => {
       worker.onmessage = (event) => {
         const message = event.data
@@ -354,16 +745,239 @@ del pyodide, _name
         reject(new Error(event.message || "The runtime could not start"))
       }
     })
-    runtime = entry
+    entry.ready.catch(() => {
+      if (loaded.get(name) === entry) dropLoaded(name)
+    })
+    loaded.set(name, entry)
     return entry
   }
 
-  function finish(result) {
-    if (!current) return
-    const run = current
-    clearTimeout(run.timer)
+  function jsWorker(code, tests, stdin) {
+    const cfg = { cap: OUTPUT_CAP, stdin }
+    const testCalls = tests
+      .map((test) => `await __ihsp.test(${JSON.stringify(test.id)}, async () => {\n${test.code}\n});`)
+      .join("\n")
+    return blobWorker(
+      `${shared}const __ihsp = (${jsPrelude})(${JSON.stringify(cfg)}, lockdown, makeOutput);\n` +
+        `const assert = __ihsp.assert;\nconst stdin = __ihsp.stdin;\nconst readline = __ihsp.readline;\n` +
+        `(async () => {\ntry {\n${code}\n;\n${testCalls}\n} catch (__e) { __ihsp.fail(__e) }\n__ihsp.done()\n})();\n`,
+    )
+  }
+
+  function wasiRunner() {
+    return blobWorker(`${shared}(${wasiWorker})(${JSON.stringify({ cap: OUTPUT_CAP })}, lockdown, makeOutput)`)
+  }
+
+  // The request in progress: a newer request aborts it (its workers are terminated).
+  let current = null // {id, aborted, abort: () => void}
+
+  /**
+   * One execution in `worker` (fresh: terminated afterwards; persistent: dropped on timeout or crash). Streams the
+   * output to the parent unless `quiet`; resolves with {error, tests, stdout, timedOut, truncated, aborted}.
+   */
+  function execute(run, worker, persistentName, message, transfer, timeLimitMs, quiet) {
+    return new Promise((resolve) => {
+      let stdout = ""
+      let truncated = false
+      let settled = false
+      const end = (result) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        run.abort = () => {}
+        if (!persistentName) worker.terminate()
+        resolve({ error: null, tests: [], timedOut: false, aborted: false, ...result, stdout, truncated })
+      }
+      const kill = () => {
+        if (persistentName) dropLoaded(persistentName)
+        else worker.terminate()
+      }
+      const timer = setTimeout(() => {
+        kill()
+        end({ timedOut: true })
+      }, timeLimitMs)
+      run.abort = () => {
+        kill()
+        end({ aborted: true })
+      }
+      worker.onmessage = (event) => {
+        const data = event.data
+        if (!data || typeof data !== "object") return
+        if (data.kind === "output" && (data.stream === "stdout" || data.stream === "stderr")) {
+          if (typeof data.text !== "string") return
+          if (data.stream === "stdout") stdout += data.text
+          if (!quiet) send({ kind: "output", id: run.id, stream: data.stream, text: data.text })
+        } else if (data.kind === "truncated") {
+          truncated = true
+        } else if (data.kind === "done") {
+          truncated = truncated || Boolean(data.truncated)
+          end({
+            error: typeof data.error === "string" ? data.error : null,
+            tests: Array.isArray(data.tests) ? data.tests : [],
+          })
+        }
+      }
+      worker.onerror = (event) => {
+        event.preventDefault()
+        if (persistentName) dropLoaded(persistentName)
+        end({ error: event.message || "The program crashed" })
+      }
+      if (message) worker.postMessage(message, transfer || [])
+    })
+  }
+
+  /** Compiles C/C++ in the clang worker; resolves with {wasm} or {error}. */
+  async function compile(run, lang, asset, code) {
+    const entry = ensureLoaded("clang", asset)
+    await entry.ready
+    if (run.aborted) return { error: null, aborted: true }
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        dropLoaded("clang")
+        resolve({ error: "Compilation took longer than 60 s." })
+      }, COMPILE_LIMIT_MS)
+      run.abort = () => {
+        clearTimeout(timer)
+        dropLoaded("clang")
+        resolve({ error: null, aborted: true })
+      }
+      entry.worker.onmessage = (event) => {
+        const data = event.data
+        if (!data || data.kind !== "compiled") return
+        clearTimeout(timer)
+        run.abort = () => {}
+        resolve(
+          data.wasm instanceof Uint8Array ? { wasm: data.wasm } : { error: String(data.error || "Compilation failed") },
+        )
+      }
+      entry.worker.onerror = (event) => {
+        event.preventDefault()
+        clearTimeout(timer)
+        dropLoaded("clang")
+        resolve({ error: event.message || "The compiler crashed" })
+      }
+      entry.worker.postMessage({ kind: "compile", lang, code })
+    })
+  }
+
+  const normalize = (text) =>
+    text
+      .replace(/\r\n/g, "\n")
+      .split("\n")
+      .map((line) => line.trimEnd())
+      .join("\n")
+      .trimEnd()
+
+  /** Assertion tests run inside the program run; the others only compare output. */
+  const ASSERTING = ["python", "javascript", "sql"]
+
+  async function startRun(request, run) {
+    const { runtime, asset } = request
+    send({ kind: "status", id: run.id, status: "loading" })
+    let wasm = null
+    let persistentName = null
+    try {
+      if (runtime === "c" || runtime === "cpp") {
+        const compiled = await compile(run, runtime, asset, request.code)
+        if (compiled.aborted || run.aborted) return
+        if (compiled.error) return finish(run, { error: compiled.error })
+        wasm = compiled.wasm
+      } else if (runtime !== "javascript") {
+        persistentName = PACKAGES[runtime]
+        await ensureLoaded(persistentName, asset).ready
+      }
+    } catch (error) {
+      if (!run.aborted) finish(run, { error: String(error && error.message ? error.message : error) })
+      return
+    }
+    if (run.aborted) return
+    send({ kind: "status", id: run.id, status: "running" })
+
+    /** One execution of the program with `stdin`; `tests` are assertion tests. */
+    const once = (stdin, tests, quiet) => {
+      if (runtime === "javascript")
+        return execute(run, jsWorker(request.code, tests, stdin), null, null, null, request.timeLimitMs, quiet)
+      if (wasm) {
+        const copy = wasm.slice()
+        return execute(
+          run,
+          wasiRunner(),
+          null,
+          { kind: "run", wasm: copy, stdin, tests },
+          [copy.buffer],
+          request.timeLimitMs,
+          quiet,
+        )
+      }
+      const entry = loaded.get(persistentName)
+      if (!entry)
+        return Promise.resolve({
+          error: "The runtime stopped",
+          tests: [],
+          timedOut: false,
+          aborted: false,
+          stdout: "",
+          truncated: false,
+        })
+      return execute(
+        run,
+        entry.worker,
+        persistentName,
+        { kind: "run", code: request.code, stdin, tests },
+        null,
+        request.timeLimitMs,
+        quiet,
+      )
+    }
+
+    const assertTests = ASSERTING.includes(runtime) ? request.tests.filter((test) => test.code.trim() !== "") : []
+    const main = await once(
+      request.stdin,
+      assertTests.map(({ id, code }) => ({ id, code })),
+      false,
+    )
+    if (main.aborted || run.aborted) return
+    if (main.timedOut) return finish(run, { timedOut: true, truncated: main.truncated })
+    const outcomes = new Map(main.tests.map((test) => [test.id, test]))
+
+    for (const test of request.tests) {
+      const asserted = assertTests.includes(test)
+      if (test.expected === "") {
+        if (!asserted)
+          outcomes.set(test.id, {
+            id: test.id,
+            passed: false,
+            message: "This runtime checks the output: set the expected output.",
+          })
+        continue
+      }
+      if (persistentName && !loaded.get(persistentName)) {
+        await ensureLoaded(persistentName, asset).ready.catch(() => {})
+        if (run.aborted) return
+      }
+      const io = await once(test.stdin, [], true)
+      if (io.aborted || run.aborted) return
+      const previous = outcomes.get(test.id)
+      if (io.timedOut) {
+        outcomes.set(test.id, { id: test.id, passed: false, message: "Time limit exceeded." })
+      } else if (io.error !== null) {
+        outcomes.set(test.id, { id: test.id, passed: false, message: io.error.slice(0, 1000) })
+      } else if (normalize(io.stdout) !== normalize(test.expected)) {
+        outcomes.set(test.id, {
+          id: test.id,
+          passed: false,
+          message: ("Expected output:\n" + test.expected + "\nActual output:\n" + io.stdout).slice(0, 1000),
+        })
+      } else if (!asserted || (previous && previous.passed === true)) {
+        outcomes.set(test.id, { id: test.id, passed: true, message: "" })
+      }
+    }
+    finish(run, { error: main.error, truncated: main.truncated, tests: [...outcomes.values()] })
+  }
+
+  function finish(run, result) {
+    if (current !== run) return
     current = null
-    if (run.ownWorker) run.worker.terminate()
     const byId = new Map((result.tests || []).map((test) => [test.id, test]))
     send({
       kind: "result",
@@ -382,69 +996,31 @@ del pyodide, _name
     })
   }
 
-  function attach(worker, id) {
-    let truncated = false
-    worker.onmessage = (event) => {
-      const message = event.data
-      if (!current || current.id !== id || !message || typeof message !== "object") return
-      if (message.kind === "output" && (message.stream === "stdout" || message.stream === "stderr")) {
-        if (typeof message.text === "string") send({ kind: "output", id, stream: message.stream, text: message.text })
-      } else if (message.kind === "truncated") {
-        truncated = true
-      } else if (message.kind === "done") {
-        finish({ error: message.error, tests: message.tests, truncated: truncated || message.truncated })
-      }
+  async function startCompile(request, run) {
+    let result
+    try {
+      result = await compile(run, request.runtime, request.asset, request.code)
+    } catch (error) {
+      result = { error: String(error && error.message ? error.message : error) }
     }
-    worker.onerror = (event) => {
-      event.preventDefault()
-      if (current && current.id === id) {
-        if (!current.ownWorker) dropRuntime()
-        finish({ error: event.message || "The program crashed", tests: [], truncated })
-      }
-    }
-  }
-
-  async function start(request) {
-    if (current) {
-      // A new run replaces a running one: stop it.
-      if (current.ownWorker) current.worker.terminate()
-      else dropRuntime()
-      clearTimeout(current.timer)
-      current = null
-    }
-    const run = { id: request.id, tests: request.tests, timer: 0, worker: null, ownWorker: false }
-    current = run
-    if (request.language === "javascript") {
-      run.ownWorker = true
-      run.worker = jsWorker(request.code, request.tests)
-    } else {
-      send({ kind: "status", id: run.id, status: "loading" })
-      const entry = ensureRuntime(request.language)
-      try {
-        await entry.ready
-      } catch (error) {
-        if (runtime === entry) dropRuntime()
-        if (current === run) finish({ error: String(error.message || error), tests: [] })
-        return
-      }
-      if (current !== run) return
-      run.worker = entry.worker
-      run.worker.postMessage({ kind: "run", code: request.code, tests: request.tests })
-    }
-    attach(run.worker, run.id)
-    send({ kind: "status", id: run.id, status: "running" })
-    run.timer = setTimeout(() => {
-      if (current !== run) return
-      if (run.ownWorker) run.worker.terminate()
-      else dropRuntime()
-      finish({ error: null, tests: [], timedOut: true })
-    }, request.timeLimitMs)
+    if (result.aborted || current !== run) return
+    current = null
+    if (result.wasm) send({ kind: "compiled", id: run.id, wasm: result.wasm, error: null }, [result.wasm.buffer])
+    else send({ kind: "compiled", id: run.id, wasm: null, error: String(result.error).slice(0, 4000) })
   }
 
   window.addEventListener("message", (event) => {
     if (event.source !== window.parent || event.origin !== LMS_ORIGIN) return
-    const request = parseRun(event.data)
-    if (request) void start(request)
+    const request = parseRequest(event.data)
+    if (!request) return
+    if (current) {
+      // A new request replaces the running one: stop it.
+      current.aborted = true
+      current.abort()
+    }
+    const run = { id: request.id, tests: request.kind === "run" ? request.tests : [], aborted: false, abort: () => {} }
+    current = run
+    void (request.kind === "run" ? startRun(request, run) : startCompile(request, run))
   })
   send({ kind: "hello" })
 })()
