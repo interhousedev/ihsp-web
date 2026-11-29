@@ -2,6 +2,9 @@
 
 import { useId, useState } from "react"
 import { useTr } from "@ihsp/features-core/id-account"
+import { useQueryParam } from "../../shared/hooks/use-query-param"
+import { redirectTo } from "../../shared/utils/redirect"
+import { guestReturnTarget } from "../utils/guest-return"
 import { TextLink } from "../../shared/components/text-link"
 
 /**
@@ -12,8 +15,21 @@ export function LoginLinks() {
   const t = useTr()
   const [helpOpen, setHelpOpen] = useState(false)
   const helpId = useId()
+  const guestTarget = guestReturnTarget(useQueryParam("return_to"))
   return (
     <nav aria-label={t("login.helpLinks")} className="flex flex-col">
+      {guestTarget ? (
+        <div className="mb-2 flex flex-col gap-1.5">
+          <button
+            type="button"
+            onClick={() => redirectTo(guestTarget)}
+            className="border-input hover:bg-accent inline-flex min-h-11 w-full items-center justify-center rounded-md border px-4 text-sm font-medium"
+          >
+            {t("login.continueGuest")}
+          </button>
+          <p className="text-muted-foreground text-xs">{t("login.guestNotice")}</p>
+        </div>
+      ) : null}
       <button
         type="button"
         aria-expanded={helpOpen}

@@ -30,6 +30,10 @@ export function RegisterWelcome({ login, onContinue }: { login: string; onContin
         })}
       </ul>
       <div className="grid gap-2">
+        {/* A new tab: this screen still has to resume the login with Continue. */}
+        <LinkButton href="/welcome/" variant="outline" newTab>
+          {t("register.welcome.tour")}
+        </LinkButton>
         <LinkButton href={config.LIBRARY_URL ?? DEFAULT_LIBRARY_URL} variant="outline" newTab>
           {t("register.welcome.library")}
         </LinkButton>

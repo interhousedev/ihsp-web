@@ -12,7 +12,8 @@ export function RegisterDone({ login }: { login: string }) {
   return (
     <FlowCard title={t("register.done.title")} description={t("register.done.description", { login })}>
       <LoginNameCard login={login} />
-      <LinkButton href={getConfig().SP_URL} external>
+      <LinkButton href="/welcome/">{t("register.done.tour")}</LinkButton>
+      <LinkButton href={getConfig().SP_URL} variant="outline" external>
         {t("register.done.open")}
       </LinkButton>
     </FlowCard>
