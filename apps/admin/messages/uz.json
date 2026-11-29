@@ -54,7 +54,9 @@
     "lmsLevels": "Уровни и звания",
     "lmsBadges": "Бейджи",
     "activities": "Активности",
-    "lmsRuntimes": "Ish muhitlari"
+    "lmsRuntimes": "Ish muhitlari",
+    "lmsEmbedOrigins": "Joylanadigan saytlar",
+    "examTemplates": "Imtihon shablonlari"
   },
   "shared": {
     "lessonList": "Sanalar boʻyicha darslar",
@@ -634,6 +636,9 @@
       "people": "Kurator va guruh sardori",
       "curator": "Kurator",
       "headStudent": "Guruh sardori",
+      "homeroom": "Xona",
+      "hideStudents": "Talabalar roʻyxatini boshqa guruhlardan yashirish",
+      "hideStudentsHint": "Boshqa guruh talabalari bu guruhda kim borligini koʻrmaydi. Kurator, administratorlar va guruh aʼzolari roʻyxatni koʻrishda davom etadi.",
       "none": "Tayinlanmagan",
       "status": "Holati",
       "statusActive": "Faol",
@@ -3456,6 +3461,47 @@
       "createSubmit": "Yaratish",
       "created": "«{name}» klubi yaratildi."
     }
+  },
+  "examTemplates": {
+    "title": "Imtihon shablonlari",
+    "description": "Talabalarga imtihonning har bir savolini koʻrsatadigan sahifa: har bir imtihon turi va qurilma uchun Jinja shabloni. Bu yerda eʼlon qilingan parametrlar imtihon bloki muharririda chiqadi, mualliflar ularni har bir imtihon uchun belgilaydi.",
+    "kind": "Imtihon turi",
+    "kinds": { "sat": "SAT", "ap": "AP", "custom": "Boshqa" },
+    "device": "Qurilma",
+    "devices": { "desktop": "Kompyuter", "mobile": "Telefon" },
+    "source": "Shablon manbasi (Jinja)",
+    "params": "Parametrlar",
+    "paramsEmpty": "Hozircha parametrlar yoʻq.",
+    "paramName": "Nomi",
+    "paramType": "Turi",
+    "types": { "bool": "Kalit", "string": "Matn", "number": "Son", "enum": "Tanlov" },
+    "paramDefault": "Standart qiymat",
+    "paramOptions": "Variantlar",
+    "paramOptionsHint": "a, b, c",
+    "paramLabel": "Yorliq {lang}",
+    "addParam": "Parametr qoʻshish",
+    "removeParam": "{name} parametrini oʻchirish",
+    "yes": "Ha",
+    "no": "Yoʻq",
+    "save": "Saqlash",
+    "saved": "Shablon saqlandi.",
+    "delete": "Oʻrnatilganiga qaytarish",
+    "deleteConfirm": "Bu shablon oʻchirilsinmi? Imtihon turi oʻrnatilgan sahifaga qaytadi.",
+    "deleted": "Shablon oʻchirildi.",
+    "preview": "Oldindan koʻrish",
+    "previewWidth": "Koʻrish kengligi",
+    "previewEmpty": "Shablonni namunaviy savollar bilan koʻrish uchun “Oldindan koʻrish”ni bosing.",
+    "line": "{line}-qator"
+  },
+  "lmsEmbedOrigins": {
+    "title": "Joylanadigan saytlar",
+    "description": "Dars mualliflari dars ichidagi freymda koʻrsatishi mumkin boʻlgan saytlar. Oʻrnatilgan xizmatlarga doim ruxsat bor; boshqa saytlar sahifalarini siz bu yerda tasdiqlamaguningizcha oʻquvchilar havola sifatida koʻradi.",
+    "origin": "Sayt manzili",
+    "label": "Nomi (ixtiyoriy)",
+    "add": "Saytni tasdiqlash",
+    "remove": "Oʻchirish",
+    "builtin": "Oʻrnatilgan",
+    "saved": "Tasdiqlangan saytlar roʻyxati saqlandi"
   },
   "lmsRuntimes": {
     "title": "Ish muhitlari",

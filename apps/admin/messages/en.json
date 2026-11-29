@@ -54,7 +54,9 @@
     "lmsLevels": "Уровни и звания",
     "lmsBadges": "Бейджи",
     "activities": "Активности",
-    "lmsRuntimes": "Runtimes"
+    "lmsRuntimes": "Runtimes",
+    "lmsEmbedOrigins": "Embedded sites",
+    "examTemplates": "Exam templates"
   },
   "shared": {
     "lessonList": "Lessons by date",
@@ -634,6 +636,9 @@
       "people": "Curator and head student",
       "curator": "Curator",
       "headStudent": "Head student",
+      "homeroom": "Homeroom",
+      "hideStudents": "Hide the student list from other groups",
+      "hideStudentsHint": "Students of other groups will not see who is in this group. The curator, administrators and group members still do.",
       "none": "Not set",
       "status": "Status",
       "statusActive": "Active",
@@ -3456,6 +3461,47 @@
       "createSubmit": "Create",
       "created": "Club “{name}” created."
     }
+  },
+  "examTemplates": {
+    "title": "Exam templates",
+    "description": "The page that shows each exam question to students, written as a Jinja template per exam type and device. Parameters you declare here appear in the exam block editor, where authors set them per exam.",
+    "kind": "Exam type",
+    "kinds": { "sat": "SAT", "ap": "AP", "custom": "Custom" },
+    "device": "Device",
+    "devices": { "desktop": "Desktop", "mobile": "Mobile" },
+    "source": "Template source (Jinja)",
+    "params": "Parameters",
+    "paramsEmpty": "No parameters yet.",
+    "paramName": "Name",
+    "paramType": "Type",
+    "types": { "bool": "Switch", "string": "Text", "number": "Number", "enum": "Choice" },
+    "paramDefault": "Default",
+    "paramOptions": "Options",
+    "paramOptionsHint": "a, b, c",
+    "paramLabel": "Label {lang}",
+    "addParam": "Add parameter",
+    "removeParam": "Delete parameter {name}",
+    "yes": "Yes",
+    "no": "No",
+    "save": "Save",
+    "saved": "Template saved.",
+    "delete": "Reset to built-in",
+    "deleteConfirm": "Delete this template? The exam type goes back to the built-in page.",
+    "deleted": "Template deleted.",
+    "preview": "Preview",
+    "previewWidth": "Preview width",
+    "previewEmpty": "Press Preview to render the template with sample questions.",
+    "line": "Line {line}"
+  },
+  "lmsEmbedOrigins": {
+    "title": "Embedded sites",
+    "description": "Sites that lesson authors may show inside a lesson frame. Built-in providers are always allowed; pages from other sites are shown to learners as a link until you approve the site here.",
+    "origin": "Site address",
+    "label": "Name (optional)",
+    "add": "Approve site",
+    "remove": "Remove",
+    "builtin": "Built-in",
+    "saved": "The list of approved sites is saved"
   },
   "lmsRuntimes": {
     "title": "Runtimes",

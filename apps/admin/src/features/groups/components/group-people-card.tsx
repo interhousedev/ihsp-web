@@ -2,7 +2,7 @@
 
 import { api, keys, patchAdminGroup, type GroupDetail } from "@ihsp/api"
 import { useT } from "@ihsp/i18n"
-import { Button, Card, CardContent, CardHeader, CardTitle, Input } from "@ihsp/ui"
+import { Button, Card, CardContent, CardHeader, CardTitle, Input, Switch } from "@ihsp/ui"
 import { useEffect, useState } from "react"
 import { LabeledField } from "../../shared/components/labeled-field"
 import { SelectField } from "../../shared/components/select-field"
@@ -20,6 +20,8 @@ export function GroupPeopleCard({ group }: { group: GroupDetail }) {
   const [name, setName] = useState(group.name)
   const [semester, setSemester] = useState(group.current_semester ? String(group.current_semester) : "")
   const [status, setStatus] = useState<GroupDetail["status"]>(group.status)
+  const [homeroom, setHomeroom] = useState(group.homeroom ?? "")
+  const [studentsHidden, setStudentsHidden] = useState(group.students_hidden ?? false)
 
   useEffect(() => {
     setCuratorId(group.curator?.id ?? "")
@@ -27,13 +29,19 @@ export function GroupPeopleCard({ group }: { group: GroupDetail }) {
     setStatus(group.status)
     setName(group.name)
     setSemester(group.current_semester ? String(group.current_semester) : "")
+    setHomeroom(group.homeroom ?? "")
+    setStudentsHidden(group.students_hidden ?? false)
   }, [group])
 
   const nameChanged = name.trim() !== group.name && name.trim() !== ""
   const semesterChanged = semester !== "" && semester !== String(group.current_semester ?? "")
+  const homeroomChanged = homeroom.trim() !== (group.homeroom ?? "")
+  const hiddenChanged = studentsHidden !== (group.students_hidden ?? false)
   const changed =
     nameChanged ||
     semesterChanged ||
+    homeroomChanged ||
+    hiddenChanged ||
     curatorId !== (group.curator?.id ?? "") ||
     headId !== (group.head_student?.id ?? "") ||
     status !== group.status
@@ -45,12 +53,21 @@ export function GroupPeopleCard({ group }: { group: GroupDetail }) {
         await api.put<void>(`/v1/admin/groups/${encodeURIComponent(group.id)}/head-student`, {
           student_id: headId || null,
         })
-      if (nameChanged || semesterChanged || curatorId !== (group.curator?.id ?? "") || status !== group.status)
+      if (
+        nameChanged ||
+        semesterChanged ||
+        homeroomChanged ||
+        hiddenChanged ||
+        curatorId !== (group.curator?.id ?? "") ||
+        status !== group.status
+      )
         await patchAdminGroup(group.id, {
           ...(nameChanged ? { name: name.trim() } : {}),
           ...(semesterChanged ? { current_semester: Number(semester) } : {}),
           ...(curatorId !== (group.curator?.id ?? "") ? { curator_id: curatorId || null } : {}),
           ...(status !== group.status ? { status } : {}),
+          ...(homeroomChanged ? { homeroom: homeroom.trim() || null } : {}),
+          ...(hiddenChanged ? { students_hidden: studentsHidden } : {}),
         })
     },
     invalidate: [keys.admin.groups.all(), keys.staff.groups.list()],
@@ -101,6 +118,22 @@ export function GroupPeopleCard({ group }: { group: GroupDetail }) {
             onChange={setHeadId}
           />
         </LabeledField>
+        <LabeledField label={t("homeroom")} htmlFor="group-homeroom">
+          <Input
+            id="group-homeroom"
+            value={homeroom}
+            maxLength={64}
+            className={TOUCH}
+            onChange={(e) => setHomeroom(e.target.value)}
+          />
+        </LabeledField>
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 sm:col-span-2">
+          <span className="min-w-0">
+            <span className="block text-sm font-medium">{t("hideStudents")}</span>
+            <span className="text-muted-foreground block text-xs">{t("hideStudentsHint")}</span>
+          </span>
+          <Switch aria-label={t("hideStudents")} checked={studentsHidden} onCheckedChange={setStudentsHidden} />
+        </label>
         <LabeledField label={t("status")} htmlFor="group-status">
           <SelectField
             id="group-status"

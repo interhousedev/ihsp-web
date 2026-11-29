@@ -1,6 +1,7 @@
 "use client"
 
 import { useErrorMessage, useT } from "@ihsp/i18n"
+import { getConfig } from "@ihsp/config"
 import { Button, Icons } from "@ihsp/ui"
 import Link from "next/link"
 import { useState } from "react"
@@ -189,6 +190,25 @@ export function ProjectCard({ project, rank }: { project: Project; rank?: number
           {t("card.copyPrompt")}
         </Button>
       </div>
+      {project.suggested_students && project.suggested_students.length > 0 ? (
+        <div className="flex flex-col gap-1 text-sm">
+          <p className="font-medium">{t("card.suggestedTitle")}</p>
+          <ul className="flex flex-col gap-1">
+            {project.suggested_students.map((student) => (
+              <li key={student.user_id} className="flex flex-wrap items-baseline gap-x-2">
+                <a
+                  className="text-primary underline"
+                  href={`${getConfig().SP_URL}/students/view/?id=${encodeURIComponent(student.user_id)}`}
+                >
+                  {student.full_name}
+                </a>
+                {student.group_name ? <span className="text-muted-foreground">{student.group_name}</span> : null}
+                <span className="text-muted-foreground">{student.reason}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {helpers && <HelpersDrawer open onOpenChange={setHelpers} title={project.title} tags={project.help_tags} />}
     </li>
   )

@@ -44,6 +44,8 @@ export function useNav(): { groups: NavGroup[] } {
             { title: t("activities"), url: "/activities/", icon: "trophy" },
             { title: t("lmsBadges"), url: "/lms-badges/", icon: "award" },
             { title: t("lmsRuntimes"), url: "/lms-runtimes/", icon: "server" },
+            { title: t("lmsEmbedOrigins"), url: "/lms-embed-origins/", icon: "globe" },
+            { title: t("examTemplates"), url: "/exam-templates/", icon: "forms" },
           ],
         },
         {
