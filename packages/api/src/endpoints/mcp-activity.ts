@@ -3,9 +3,20 @@
 import { api } from "../client"
 import type { components } from "../generated/openapi"
 import { keys } from "../keys"
+import type { McpServerName } from "../types/id"
 import { queryOptions, type RequestOptions } from "../query"
 
 export const MCP_OUTCOMES = ["ok", "denied", "rate_limited", "not_found", "invalid", "error"] as const
+export const MCP_SERVERS = [
+  "student",
+  "lms",
+  "admin",
+  "teacher",
+  "app",
+  "admission",
+  "library",
+  "librarian",
+] as const satisfies readonly McpServerName[]
 export type McpOutcome = (typeof MCP_OUTCOMES)[number]
 
 export type McpActivityItem = components["schemas"]["McpActivityItem"]
@@ -25,7 +36,7 @@ export type McpActivityParams = {
 
 export type AdminMcpActivityParams = McpActivityParams & {
   user_id?: string
-  server?: "student" | "lms" | "admin"
+  server?: McpServerName
 }
 
 /** GET /v1/id/me/connectors/activity — bearer; the caller's own MCP calls, newest first. */

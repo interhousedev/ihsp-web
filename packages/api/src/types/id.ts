@@ -29,12 +29,15 @@ export type LoginPasswordBody = { login_challenge: string; ticket: string; new_p
 /** TODO(contract): body of POST /v1/id/login/restore and /v1/id/login/restore/decline. */
 export type LoginRestoreBody = { login_challenge: string; ticket: string }
 
+/** Every MCP server of the backend (`/mcp/<server>`). */
+export type McpServerName = "student" | "lms" | "admin" | "teacher" | "app" | "admission" | "library" | "librarian"
+
 export type ConsentInfo = {
   client_id: string
   client_name: string
   verified: boolean
   redirect_domain: string
-  server: "student" | "lms" | "admin" | null
+  server: McpServerName | null
   requested_scopes: string[]
   requires_otp: boolean
   redirect_to: string | null
@@ -42,7 +45,7 @@ export type ConsentInfo = {
 
 export type ScopeCatalog = {
   servers: {
-    server: "student" | "lms" | "admin"
+    server: McpServerName
     roles: Role[]
     scopes: { scope: string; tools: string[] }[]
     presets: { key: string; scopes: string[] }[]
@@ -128,7 +131,7 @@ export type AuditItem = {
 export type Connector = {
   id: string
   name: string
-  server: "student" | "lms" | "admin"
+  server: McpServerName
   scopes: string[]
   /** Scopes granted after an OAuth token was issued; empty for token connectors. */
   extra_scopes: string[]
@@ -145,7 +148,7 @@ export type Connector = {
 export type ScopeOffer = {
   id: string
   release_id: string
-  server: "student" | "lms" | "admin"
+  server: McpServerName
   read_scopes: string[]
   write_scopes: string[]
   connector_names: string[]
@@ -239,7 +242,7 @@ export type EmailChangeConfirmBody = { code: string }
 export type ActivityParams = Pick<PageParams, "cursor" | "limit">
 
 export type ConnectorCreateBody = {
-  server: "student" | "lms" | "admin"
+  server: McpServerName
   name: string
   scopes: string[]
   course_ids?: string[]
@@ -290,7 +293,7 @@ export type DeleteAccountResponse = { request_id: string; status: string }
 export type McpSetupService = "chatgpt" | "gemini" | "claude" | "custom"
 export type McpSetupAuthMode = "oauth_dcr" | "oauth_client" | "static_token"
 export type McpSetupAvailability = "available" | "limited" | "plan_gated"
-export type McpSetupServer = "student" | "lms" | "admin"
+export type McpSetupServer = McpServerName
 
 /** Everything a client configured by hand needs. */
 export type OAuthSettingsResponse = {
