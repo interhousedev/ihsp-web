@@ -196,7 +196,7 @@ export function LibraryScreen() {
         {BOOKS.map((book, index) => (
           <div key={book.title} className="grid gap-0.5">
             <span
-              className={`h-14 rounded ${["bg-primary/30", "bg-amber-500/30", "bg-sky-500/30", "bg-emerald-500/30"][index % 4]}`}
+              className={`h-14 rounded ${["bg-primary/30", "bg-warning/30", "bg-info/30", "bg-success/30"][index % 4]}`}
             />
             <span className="line-clamp-2 font-medium">{book.title}</span>
             <span className="text-muted-foreground truncate">{book.author}</span>
@@ -218,9 +218,9 @@ export function FlashcardsScreen() {
         <span className="text-muted-foreground">{FLASHCARDS.back}</span>
       </div>
       <div className="grid grid-cols-3 gap-1 text-center">
-        <span className="rounded bg-red-500/15 py-1">1</span>
-        <span className="rounded bg-amber-500/15 py-1">2</span>
-        <span className="rounded bg-emerald-500/15 py-1">3</span>
+        <span className="rounded bg-destructive/15 py-1">1</span>
+        <span className="rounded bg-warning/15 py-1">2</span>
+        <span className="rounded bg-success/15 py-1">3</span>
       </div>
     </>
   )

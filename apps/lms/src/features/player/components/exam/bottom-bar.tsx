@@ -4,7 +4,7 @@ import { useT } from "@ihsp/i18n"
 import { Icons } from "@ihsp/ui"
 
 const PILL =
-  "min-h-11 rounded-full bg-neutral-900 px-5 text-sm font-semibold text-white disabled:opacity-40 md:min-h-9 dark:bg-white dark:text-neutral-900"
+  "min-h-11 rounded-full bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-40 md:min-h-9"
 
 export function ExamBottomBar({
   studentName,

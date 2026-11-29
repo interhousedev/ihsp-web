@@ -24,27 +24,17 @@ const support: Record<CodeRuntime, () => Extension> = {
   validate: () => javascript(),
 }
 
-/** Token colours as CSS variables, so one highlight style serves the light and the dark theme. */
+/** Token colours as CSS variables mapped to theme tokens, so one highlight style serves every theme and dark mode. */
 const palette = EditorView.theme({
   "&": {
-    "--cm-keyword": "#7c3aed",
-    "--cm-string": "#15803d",
-    "--cm-number": "#b45309",
-    "--cm-comment": "#6b7280",
-    "--cm-function": "#1d4ed8",
-    "--cm-type": "#0e7490",
-    "--cm-tag": "#be123c",
-    "--cm-attribute": "#a16207",
-  },
-  ".dark &": {
-    "--cm-keyword": "#c4b5fd",
-    "--cm-string": "#86efac",
-    "--cm-number": "#fcd34d",
-    "--cm-comment": "#9ca3af",
-    "--cm-function": "#93c5fd",
-    "--cm-type": "#67e8f9",
-    "--cm-tag": "#fda4af",
-    "--cm-attribute": "#fde68a",
+    "--cm-keyword": "var(--primary)",
+    "--cm-string": "var(--success)",
+    "--cm-number": "var(--warning)",
+    "--cm-comment": "var(--muted-foreground)",
+    "--cm-function": "var(--info)",
+    "--cm-type": "var(--info)",
+    "--cm-tag": "var(--destructive)",
+    "--cm-attribute": "var(--warning)",
   },
 })
 

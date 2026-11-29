@@ -532,9 +532,9 @@ export function ExamModuleRunner({
         onNext={() => (checking ? void submit() : index === questions.length - 1 ? review() : go(index + 1))}
       />
       <style>{`
-        ::highlight(${HIGHLIGHT}-yellow) { background-color: #fde68a; }
-        ::highlight(${HIGHLIGHT}-blue) { background-color: #bfdbfe; }
-        ::highlight(${HIGHLIGHT}-pink) { background-color: #fbcfe8; }
+        ::highlight(${HIGHLIGHT}-yellow) { background-color: var(--warning-muted); }
+        ::highlight(${HIGHLIGHT}-blue) { background-color: var(--info-muted); }
+        ::highlight(${HIGHLIGHT}-pink) { background-color: var(--destructive-muted); }
         ::highlight(${HIGHLIGHT}-underline) { text-decoration: underline 2px; text-underline-offset: 3px; }
       `}</style>
       <FeedbackDialog open={reporting} onOpenChange={setReporting} defaultArea="lms" />
@@ -542,7 +542,11 @@ export function ExamModuleRunner({
   )
 }
 
-const SWATCH: Record<HighlightColor, string> = { yellow: "bg-[#fde68a]", blue: "bg-[#bfdbfe]", pink: "bg-[#fbcfe8]" }
+const SWATCH: Record<HighlightColor, string> = {
+  yellow: "bg-warning-muted",
+  blue: "bg-info-muted",
+  pink: "bg-destructive-muted",
+}
 const COLOR_KEY = { yellow: "colorYellow", blue: "colorBlue", pink: "colorPink" } as const
 
 /** The selection popover of a built-in question: colours, underline, a note and delete, as in the frame. */
@@ -572,7 +576,7 @@ function HighlightPopover({
     <div
       role="dialog"
       aria-label={t("highlightTools")}
-      className="bg-background fixed z-[61] flex w-[min(20rem,calc(100vw-1rem))] flex-col gap-2 rounded-xl border p-2 shadow-2xl"
+      className="bg-background fixed z-[61] flex w-[min(20rem,calc(100vw-1rem))] flex-col gap-2 rounded-card border p-2 shadow-2xl"
       style={{
         top,
         left: Math.max(8, Math.min(left, (typeof window === "undefined" ? 1024 : window.innerWidth) - 328)),
@@ -587,7 +591,7 @@ function HighlightPopover({
             aria-label={t(COLOR_KEY[color])}
             aria-pressed={highlight?.color === color}
             onClick={() => onColor(color)}
-            className={`size-9 rounded-full border-2 ${SWATCH[color]} ${highlight?.color === color ? "border-neutral-900" : "border-transparent"}`}
+            className={`size-9 rounded-full border-2 ${SWATCH[color]} ${highlight?.color === color ? "border-foreground" : "border-transparent"}`}
           />
         ))}
         <button
@@ -675,8 +679,8 @@ function QuestionBar({
 }) {
   const t = useT("examPlayer")
   return (
-    <div className="flex items-center gap-3 border-b-2 border-dashed border-neutral-900 bg-neutral-100 pr-2 dark:border-neutral-100 dark:bg-neutral-800">
-      <span className="flex size-9 shrink-0 items-center justify-center bg-neutral-900 font-bold text-white dark:bg-white dark:text-neutral-900">
+    <div className="flex items-center gap-3 border-b-2 border-dashed border-foreground bg-muted pr-2">
+      <span className="flex size-9 shrink-0 items-center justify-center bg-foreground font-bold text-background">
         {number}
       </span>
       <button
@@ -695,7 +699,7 @@ function QuestionBar({
           aria-label={t("eliminator")}
           title={t("eliminator")}
           onClick={onEliminating}
-          className={`ml-auto min-h-9 rounded border px-2 text-xs font-bold ${eliminating ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900" : ""}`}
+          className={`ml-auto min-h-9 rounded border px-2 text-xs font-bold ${eliminating ? "bg-foreground text-background" : ""}`}
         >
           <s>ABC</s>
         </button>

@@ -123,7 +123,7 @@ export function ExamTopBar({
         <section
           role="dialog"
           aria-label={t("directions")}
-          className="absolute top-full left-2 z-[60] mt-1 max-h-[70vh] w-[min(40rem,calc(100vw-1rem))] overflow-auto rounded-xl border bg-white p-5 text-neutral-900 shadow-2xl"
+          className="absolute top-full left-2 z-[60] mt-1 max-h-[70vh] w-[min(40rem,calc(100vw-1rem))] overflow-auto rounded-card border bg-background p-5 text-foreground shadow-2xl"
           data-exam-directions
         >
           <div className="font-serif text-base leading-relaxed [&_p]:mb-3">
@@ -133,7 +133,7 @@ export function ExamTopBar({
             <button
               type="button"
               autoFocus
-              className="min-h-11 rounded-full bg-neutral-900 px-5 text-sm font-semibold text-white md:min-h-9"
+              className="min-h-11 rounded-full bg-foreground px-5 text-sm font-semibold text-background md:min-h-9"
               onClick={() => setOpen(null)}
             >
               {t("close")}
@@ -146,7 +146,7 @@ export function ExamTopBar({
         <section
           role="dialog"
           aria-label={t("highlightsNotes")}
-          className="bg-background absolute top-full right-2 z-[60] mt-1 max-h-[70vh] w-[min(24rem,calc(100vw-1rem))] overflow-auto rounded-xl border p-3 shadow-2xl"
+          className="bg-background absolute top-full right-2 z-[60] mt-1 max-h-[70vh] w-[min(24rem,calc(100vw-1rem))] overflow-auto rounded-card border p-3 shadow-2xl"
         >
           <h2 className="mb-2 font-semibold">{t("highlightsNotes")}</h2>
           {highlights.length === 0 ? (
@@ -174,7 +174,7 @@ export function ExamTopBar({
         <div
           role="menu"
           aria-label={t("more")}
-          className="bg-background absolute top-full right-2 z-[60] mt-1 flex w-56 flex-col rounded-xl border p-1 shadow-2xl"
+          className="bg-background absolute top-full right-2 z-[60] mt-1 flex w-56 flex-col rounded-card border p-1 shadow-2xl"
         >
           <button
             type="button"
@@ -206,7 +206,7 @@ export function ExamTopBar({
   )
 }
 
-const MARK: Record<string, string> = { yellow: "bg-[#fde68a]", blue: "bg-[#bfdbfe]", pink: "bg-[#fbcfe8]" }
+const MARK: Record<string, string> = { yellow: "bg-warning-muted", blue: "bg-info-muted", pink: "bg-destructive-muted" }
 
 /** One highlight in "Highlights & Notes": go to its question, edit its note or remove it. */
 function HighlightItem({
@@ -229,7 +229,7 @@ function HighlightItem({
         <button type="button" className="min-w-0 flex-1 text-left text-sm" onClick={onGo}>
           <span className="block text-xs font-semibold">{t("questionShort", { number: entry.number })}</span>
           <q
-            className={`italic text-neutral-900 ${highlight.color ? MARK[highlight.color] : ""} ${highlight.underline ? "underline" : ""}`}
+            className={`italic text-foreground ${highlight.color ? MARK[highlight.color] : ""} ${highlight.underline ? "underline" : ""}`}
           >
             {highlight.quote}
           </q>

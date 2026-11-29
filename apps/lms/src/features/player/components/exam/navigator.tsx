@@ -37,7 +37,7 @@ function Legend() {
         {t("navUnanswered")}
       </li>
       <li className="flex items-center gap-1">
-        <BookmarkIcon className="text-red-600" />
+        <BookmarkIcon className="text-destructive" />
         {t("navForReview")}
       </li>
     </ul>
@@ -79,7 +79,7 @@ function Grid({
               }`}
             >
               {q.n}
-              {q.marked ? <BookmarkIcon className="absolute -right-1 -top-1.5 text-red-600" /> : null}
+              {q.marked ? <BookmarkIcon className="absolute -right-1 -top-1.5 text-destructive" /> : null}
             </button>
           </li>
         )
@@ -138,7 +138,7 @@ export function ExamNavigator({
         aria-label={title}
         onKeyDown={trap}
         onMouseDown={(event) => event.stopPropagation()}
-        className="flex max-h-[85dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-xl border bg-background p-4 shadow-xl sm:max-w-3xl sm:rounded-xl"
+        className="flex max-h-[85dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-card border bg-background p-4 shadow-xl sm:max-w-3xl sm:rounded-card"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{title}</h2>
