@@ -409,6 +409,66 @@
       "botCode": "Your sign-in code: 482 913",
       "botGrade": "New grade: Mathematics — 5",
       "botHomework": "Homework due tomorrow: English, essay"
+    },
+    "fixtures": {
+      "subjects": {
+        "math": "Mathematics",
+        "english": "English",
+        "physics": "Physics",
+        "native": "Native language",
+        "informatics": "Informatics",
+        "history": "History"
+      },
+      "rooms": {
+        "lab": "Lab 2"
+      },
+      "people": {
+        "p1": "Dilnoza Karimova",
+        "p2": "Timur Rakhimov",
+        "p3": "Anna Smirnova",
+        "p4": "Jasur Toʻxtayev",
+        "p5": "Sevara Yusupova",
+        "p6": "Ilya Petrov"
+      },
+      "groups": {
+        "class": "11-A",
+        "english": "11-A · English B2",
+        "robotics": "Robotics club"
+      },
+      "courses": {
+        "python": "Python basics",
+        "sat": "SAT prep: mathematics",
+        "ielts": "IELTS Writing Task 2",
+        "algebra": "Algebra 10–11",
+        "algorithms": "Computer science: algorithms"
+      },
+      "books": {
+        "kunlar": {
+          "title": "Bygone Days",
+          "author": "Abdulla Qodiriy"
+        },
+        "master": {
+          "title": "The Master and Margarita",
+          "author": "M. Bulgakov"
+        },
+        "time": {
+          "title": "A Brief History of Time",
+          "author": "S. Hawking"
+        },
+        "physics": {
+          "title": "Physics 11",
+          "author": "Textbook"
+        }
+      },
+      "sources": {
+        "biology": "Biology — chapter 4.pdf",
+        "notes": "Lesson notes 18.11",
+        "cell": "Cell structure (video)"
+      },
+      "flashcard": {
+        "front": "Photosynthesis",
+        "back": "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"
+      }
     }
   }
 }

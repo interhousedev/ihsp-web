@@ -111,16 +111,18 @@ export function WelcomeTour() {
 function TourEnd({ title, description, onReplay }: { title: string; description: string; onReplay?: () => void }) {
   const t = useTr()
   return (
-    <FlowCard title={title} description={description}>
-      <LinkButton href={getConfig().SP_URL} external>
-        {t("welcome.openMy")}
-      </LinkButton>
-      {onReplay ? (
-        <Button type="button" variant="outline" className="h-11 text-base" onClick={onReplay}>
-          {t("welcome.replay")}
-        </Button>
-      ) : null}
-    </FlowCard>
+    <div className="mx-auto w-full max-w-md">
+      <FlowCard title={title} description={description}>
+        <LinkButton href={getConfig().SP_URL} external>
+          {t("welcome.openMy")}
+        </LinkButton>
+        {onReplay ? (
+          <Button type="button" variant="outline" className="h-11 text-base" onClick={onReplay}>
+            {t("welcome.replay")}
+          </Button>
+        ) : null}
+      </FlowCard>
+    </div>
   )
 }
 
@@ -129,7 +131,9 @@ function TourSlides({ onFinish }: { onFinish: () => void }) {
   const [index, setIndex] = useState(0)
   const touchX = useRef<number | null>(null)
   const courses = useQuery({ ...getPublicLmsCoursesQuery(), retry: false, staleTime: 5 * 60_000 })
-  const courseTitles = courses.data?.length ? courses.data.slice(0, 5).map((course) => course.title) : COURSES
+  const courseTitles = courses.data?.length
+    ? courses.data.slice(0, 5).map((course) => course.title)
+    : COURSES.map((key) => t(`welcome.fixtures.courses.${key}`))
   const slide = SLIDES[index]
   const last = index === SLIDES.length - 1
   const mockups = useMockups(slide, courseTitles)
@@ -151,7 +155,7 @@ function TourSlides({ onFinish }: { onFinish: () => void }) {
     <section
       aria-roledescription="carousel"
       aria-label={t("welcome.title")}
-      className="grid gap-5"
+      className="mx-auto grid w-full gap-5 lg:gap-8"
       onTouchStart={(event) => {
         touchX.current = event.touches[0]?.clientX ?? null
       }}
@@ -180,15 +184,17 @@ function TourSlides({ onFinish }: { onFinish: () => void }) {
         role="group"
         aria-roledescription="slide"
         aria-label={t("welcome.position", { current: index + 1, total: SLIDES.length })}
-        className="motion-safe:animate-in motion-safe:fade-in grid gap-4 motion-safe:duration-300"
+        className="motion-safe:animate-in motion-safe:fade-in grid gap-4 motion-safe:duration-300 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12"
       >
         <div className="grid gap-1.5">
-          <h1 className="text-2xl leading-tight font-semibold tracking-tight">{t(`welcome.slides.${slide}.title`)}</h1>
-          <p className="text-muted-foreground text-sm">{t(`welcome.slides.${slide}.description`)}</p>
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight lg:text-4xl">
+            {t(`welcome.slides.${slide}.title`)}
+          </h1>
+          <p className="text-muted-foreground text-sm lg:text-base">{t(`welcome.slides.${slide}.description`)}</p>
         </div>
         <div
           data-phone-slider
-          className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 motion-safe:scroll-smooth"
+          className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 motion-safe:scroll-smooth lg:mx-0 lg:px-0 [&>:only-child]:mx-auto"
         >
           {mockups.map((mockup) => (
             <PhoneMockup key={mockup.label} label={mockup.label}>
@@ -216,7 +222,7 @@ function TourSlides({ onFinish }: { onFinish: () => void }) {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 lg:w-80 lg:justify-self-end">
         <Button
           type="button"
           variant="outline"
