@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-11-30
+
+### Fixed
+
+- Exam header on phones: the title and the section name wrap instead of being cut off.
+- The exam frame gets KaTeX from `/katex/` (copied at build time) for math in questions.
+- A guest opening a missing or private course sees "Course not found or not public" with sign-in and all-courses actions instead of a generic error.
+- Welcome tour: a two-column layout on desktop, the mockup text in uz/ru/en, and the language picked on the welcome pages is saved to the account.
+
 ## [1.18.0] - 2026-11-30
 
 ### Added
