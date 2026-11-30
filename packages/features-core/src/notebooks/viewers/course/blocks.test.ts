@@ -5,7 +5,7 @@ import { blockText, lineDiff, toDisplayBlocks } from "./blocks"
 describe("toDisplayBlocks", () => {
   it("reads the blocks of a lesson draft (no ids)", () => {
     const [text, test, cards] = toDisplayBlocks(lessonDraftContent.blocks)
-    expect(text).toEqual({ type: "text", markdown: expect.stringContaining("Goal") })
+    expect(text).toEqual({ type: "text", html: expect.stringContaining("Goal") })
     expect(test?.type === "test" && test.questions[0]?.options.filter((o) => o.correct)).toHaveLength(1)
     expect(test?.type === "test" && test.passingScore).toBe(60)
     expect(cards?.type === "flashcards" && cards.cards).toHaveLength(1)
@@ -34,6 +34,7 @@ describe("toDisplayBlocks", () => {
 
   it("flattens a block to text for the diff", () => {
     expect(blockText({ type: "flashcards", cards: [{ front: "Q", back: "A" }] })).toBe("Q → A")
+    expect(blockText({ type: "text", html: "<h3>Goal</h3><p>a &amp; b<br>c</p>" })).toBe("Goal\na & b\nc")
   })
 })
 

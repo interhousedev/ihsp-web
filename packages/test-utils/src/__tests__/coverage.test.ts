@@ -9,7 +9,8 @@ type Route = { method: string; path: string }
 
 const ENDPOINTS_DIR = join(import.meta.dir, "../../../api/src/endpoints")
 
-const CALL = /api\.(get|post|put|patch|delete)(?:<[^(]*?>)?\(\s*(["`])([^"`]+)\2/g
+// A template path may hold quotes inside `${…}` (`/start${retake ? "?retake=true" : ""}`).
+const CALL = /api\.(get|post|put|patch|delete)(?:<[^(]*?>)?\(\s*(?:"([^"]+)"|`((?:\$\{[^}]*\}|[^`$])+)`)/g
 const REQUEST = /method:\s*"(GET|POST|PUT|PATCH|DELETE)",\s*path:\s*(["`])([^"`]+)\2/g
 
 /** `${seg(id)}` and `:id` / `:project_id` all become `{}` so a client path and a handler path can be compared. */
@@ -26,10 +27,20 @@ function inlinePaths(source: string): string {
   for (const [, name, value] of source.matchAll(/^const (\w+) = "(\/[^"]*)"/gm)) {
     out = out.replaceAll(`\${${name}}`, value ?? "")
   }
-  for (const [, name, value] of out.matchAll(/^const (\w+) = \([^)]*\)(?:: string)? => `([^`]+)`/gm)) {
-    out = out.replace(new RegExp(`\\$\\{${name}\\([^)]*\\)\\}`, "g"), value ?? "")
+  // A helper may span two lines and build on another helper (`one = (...) =>\n `${base(...)}/x``): inline to a fixpoint.
+  const helpers = [...out.matchAll(/^const (\w+) = \([^)]*\)(?:: string)? =>\s*`([^`]+)`/gm)]
+  for (let previous = ""; previous !== out;) {
+    previous = out
+    for (const [, name, value] of helpers) {
+      out = out.replace(new RegExp(`\\$\\{${name}\\([^)]*\\)\\}`, "g"), value ?? "")
+    }
   }
   return out
+}
+
+/** The path of a call without its query; a conditional query (`/start${retake ? "?retake=true" : ""}`) is cut. */
+function callPath(raw: string): string {
+  return normalize((raw.split("?")[0] ?? "").replace(/\$\{[^}]*$/, ""))
 }
 
 /** Every `api.<method>(path)` call of the typed endpoint functions of `@ihsp/api`. */
@@ -38,10 +49,10 @@ function clientRoutes(): Route[] {
   for (const file of readdirSync(ENDPOINTS_DIR).filter((name) => name.endsWith(".ts"))) {
     const source = inlinePaths(readFileSync(join(ENDPOINTS_DIR, file), "utf8"))
     for (const match of source.matchAll(CALL)) {
-      routes.push({ method: (match[1] ?? "").toUpperCase(), path: normalize((match[3] ?? "").split("?")[0] ?? "") })
+      routes.push({ method: (match[1] ?? "").toUpperCase(), path: callPath(match[2] ?? match[3] ?? "") })
     }
     for (const match of source.matchAll(REQUEST)) {
-      routes.push({ method: match[1] ?? "", path: normalize((match[3] ?? "").split("?")[0] ?? "") })
+      routes.push({ method: match[1] ?? "", path: callPath(match[3] ?? "") })
     }
   }
   return routes
@@ -109,7 +120,8 @@ describe("MSW handlers cover the typed API client", () => {
       if (got !== path) wrong.push(`${route} -> ${got}`)
     }
     expect(wrong).toEqual([])
-  })
+    // Every route is matched against ~850 handlers by msw's matcher: a few seconds, over bun's 5 s default.
+  }, 30_000)
 
   test("API handlers match TEST_API_URL, the object store matches TEST_STORAGE_URL", () => {
     const origins = new Set(handlers.map((route) => route.origin))

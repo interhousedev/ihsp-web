@@ -1,15 +1,11 @@
 "use client"
 
-import { javascript } from "@codemirror/lang-javascript"
-import { python } from "@codemirror/lang-python"
-import { sql } from "@codemirror/lang-sql"
 import { EditorState } from "@codemirror/state"
 import { EditorView } from "@codemirror/view"
-import type { CodeLanguage } from "@ihsp/api"
+import type { CodeRuntime } from "@ihsp/api"
 import { basicSetup } from "codemirror"
 import { useEffect, useRef } from "react"
-
-const languages = { python, javascript, sql } as const
+import { languageExtension } from "./language-extension"
 
 const theme = EditorView.theme({
   "&": { fontSize: "13px", backgroundColor: "var(--background)", color: "var(--foreground)" },
@@ -30,7 +26,7 @@ export function CodeEditor({
 }: {
   value: string
   onChange?: (value: string) => void
-  language: CodeLanguage
+  language: CodeRuntime
   label: string
   readOnly?: boolean
   minLines?: number
@@ -50,7 +46,7 @@ export function CodeEditor({
         doc: latest.current,
         extensions: [
           basicSetup,
-          languages[language](),
+          languageExtension(language),
           theme,
           EditorView.lineWrapping,
           EditorState.readOnly.of(readOnly),

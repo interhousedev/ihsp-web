@@ -2,6 +2,7 @@
 
 import type { OutlineSection } from "@ihsp/api"
 import { useT } from "@ihsp/i18n"
+import type { ReactNode } from "react"
 import { lessonNumbers } from "../../shared/utils/outline"
 import type { CourseProgress } from "../../shared/utils/course-progress"
 import { SidebarFooter, type SidebarLink } from "./sidebar-footer"
@@ -24,6 +25,7 @@ export function LearnerSidebar({
   infoActive = false,
   hrefFor,
   links,
+  languageSwitch,
 }: {
   title: string | null
   progress: CourseProgress | null
@@ -35,12 +37,19 @@ export function LearnerSidebar({
   infoActive?: boolean
   hrefFor: (stepId: string) => string
   links: readonly SidebarLink[]
+  /** The content language dropdown, shown at the top of the panel on phones only (desktop keeps it in the top bar). */
+  languageSwitch?: ReactNode
 }) {
   const t = useT("player")
   const numbers = outline ? lessonNumbers(outline) : null
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-(--stepik-sidebar) text-white">
+      {languageSwitch ? (
+        <div className="flex shrink-0 items-center border-b border-white/10 px-3 py-1 md:hidden" data-sidebar-language>
+          {languageSwitch}
+        </div>
+      ) : null}
       <div className="px-4 pt-4 pb-3">
         {title ? <p className="text-sm leading-snug font-bold break-words">{title}</p> : null}
         {progress ? <SidebarProgress progress={progress} /> : null}

@@ -3,6 +3,7 @@
 import { useT } from "@ihsp/i18n"
 import { Markdown, cn } from "@ihsp/ui"
 import { IconCards, IconChecklist, IconCheck } from "@ihsp/ui"
+import { RichHtml } from "../../../rich-text/rich-html"
 import type { DisplayBlock, DisplayQuestion } from "./blocks"
 
 function Question({ question, index }: { question: DisplayQuestion; index: number }) {
@@ -46,15 +47,11 @@ function Question({ question, index }: { question: DisplayQuestion; index: numbe
   )
 }
 
-/** One block of a lesson draft or of a course step, rendered for reading (text with the shared Markdown). */
+/** One block of a lesson draft or of a course step, rendered for reading (text blocks as their sanitized HTML). */
 export function BlockPreview({ block, className }: { block: DisplayBlock; className?: string }) {
   const t = useT("notebooks")
   if (block.type === "text") {
-    return (
-      <div className={cn("text-sm", className)}>
-        <Markdown>{block.markdown}</Markdown>
-      </div>
-    )
+    return <RichHtml html={block.html} className={className} />
   }
   if (block.type === "flashcards") {
     return (

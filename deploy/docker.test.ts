@@ -108,6 +108,7 @@ describe("Docker build inputs", () => {
       "security-headers",
       "security-headers-library",
       "security-headers-lms",
+      "security-headers-lms-lesson",
       "security-headers-admin",
       "proxy-backend",
       "proxy-hydra",
@@ -367,6 +368,24 @@ describe("templates", () => {
     expect(plain(read("snippets", "security-headers-lms.conf"))).toEqual(
       plain(read("snippets", "security-headers.conf")),
     )
+    expect(csp).not.toContain("scratch.mit.edu")
+  })
+
+  it("security headers of the lesson routes: the LMS ones plus any https frame, only there", () => {
+    const lesson = cspHeader(read("snippets", "security-headers-lms-lesson.conf"))
+    expect(lesson).toContain("frame-src 'self' https:;")
+    expect(lesson).not.toMatch(/frame-src[^;]*(\*|http:|data:|blob:)/)
+    const base = cspHeader(read("snippets", "security-headers-lms.conf"))
+    const rest = (csp: string) => cspDirectives(csp).filter((d) => !d.startsWith("frame-src"))
+    expect(rest(lesson)).toEqual(rest(base))
+    const site = read("sites", "lms.conf")
+    expect(site).toMatch(
+      /location ~ \^\/\(course\/\(shell\|step\)\|duo\/lesson\|edit\/\(step\|preview\)\)[^{]*\{\s*include [^;]*security-headers-lms-lesson\.conf;/,
+    )
+    expect(site).toMatch(/location ~ \^\/course\/\[\^\/\]\+[^{]*\{\s*include [^;]*security-headers-lms-lesson\.conf;/)
+    // the default LMS snippet (every other location) never carries the embed origins
+    expect(site.match(/security-headers-lms\.conf/g)!.length).toBeGreaterThan(3)
+    expect(read("snippets", "security-headers-lms.conf")).not.toContain("scratch.mit.edu")
   })
 
   it("lms.conf uses the LMS headers and proxies H5P package files to the backend", () => {

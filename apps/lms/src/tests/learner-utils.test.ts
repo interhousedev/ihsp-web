@@ -21,7 +21,7 @@ const outline: OutlineSection[] = [
 
 type Blocks = StepView["blocks"]
 const blocks = (...passed: boolean[]): Blocks =>
-  passed.map((done, index) => ({ id: `b${index}`, type: "text", markdown: "", passed: done }))
+  passed.map((done, index) => ({ id: `b${index}`, type: "text", html: "", passed: done }))
 
 describe("lesson numbers", () => {
   it("number lessons as module.lesson from one", () => {

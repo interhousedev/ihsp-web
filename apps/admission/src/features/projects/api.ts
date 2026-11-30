@@ -35,7 +35,10 @@ export type Brief = {
 
 export type Analog = { name: string; where: "uzbekistan" | "abroad"; url: string | null }
 
+export type SuggestedStudent = { user_id: string; full_name: string; group_name: string | null; reason: string }
+
 export type Project = {
+  suggested_students?: SuggestedStudent[]
   key: string
   title: string
   summary: string

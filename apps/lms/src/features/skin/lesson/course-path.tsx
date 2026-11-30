@@ -7,6 +7,7 @@ import Link from "next/link"
 import { hrefs } from "../../shared/utils/hrefs"
 import { continueStep } from "../../shared/utils/outline"
 import "../playful-lesson.css"
+import { CourseAboutButton } from "../../landing/components/landing-rewards"
 
 type NodeState = "done" | "current" | "available" | "locked"
 
@@ -30,7 +31,10 @@ export function CoursePath({ page }: { page: CoursePage }) {
 
   return (
     <div className="pl-path" data-testid="course-path">
-      <h1 className="mb-4 text-2xl font-extrabold">{page.title}</h1>
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <h1 className="min-w-0 text-2xl font-extrabold break-words">{page.title}</h1>
+        <CourseAboutButton courseId={page.id} />
+      </div>
       {page.outline.map((section, sectionIndex) => {
         const done = section.steps.filter((step) => step.completed).length
         const jump =

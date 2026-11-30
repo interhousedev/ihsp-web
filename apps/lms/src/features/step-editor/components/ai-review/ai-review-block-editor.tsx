@@ -51,6 +51,7 @@ export function AiReviewBlockEditor({
     pass: useId(),
     materials: useId(),
     web: useId(),
+    external: useId(),
     criteria: useId(),
   }
   const [topic, setTopic] = useState("")
@@ -378,6 +379,14 @@ export function AiReviewBlockEditor({
             onCheckedChange={(web_search) => onChange({ ...block, web_search })}
           />
           {t("aiReview.webSearch")}
+        </label>
+        <label htmlFor={ids.external} className="flex min-h-11 items-center gap-2 text-sm md:min-h-8">
+          <Switch
+            id={ids.external}
+            checked={block.external_sources ?? false}
+            onCheckedChange={(external_sources) => onChange({ ...block, external_sources })}
+          />
+          {t("aiReview.externalSources")}
         </label>
       </fieldset>
 

@@ -43,7 +43,7 @@ const mixedStep: StepView = {
   ...stepViewTest,
   title: "Derivative rules quiz",
   blocks: [
-    { id: "t1", type: "text", markdown: "First read this.", passed: true },
+    { id: "t1", type: "text", html: "<p>First read this.</p>", passed: true },
     ...stepViewTest.blocks.map((item) => (item.type === "test" ? { ...item, passed: false, points_earned: 0 } : item)),
     { id: "c1", type: "flashcards", cards_count: 4, due: 4, passed: false },
   ],
@@ -58,7 +58,7 @@ function servesMixedStep() {
 }
 
 describe("step player: text and navigation", () => {
-  it("renders Markdown blocks and links to the neighbouring lessons", async () => {
+  it("renders text blocks and links to the neighbouring lessons", async () => {
     renderPlayer(ids.courseStepText)
     expect(await screen.findByRole("heading", { name: "What is a derivative?", level: 2 })).toBeInTheDocument()
     const next = await screen.findByRole("link", { name: /Next lesson/ })

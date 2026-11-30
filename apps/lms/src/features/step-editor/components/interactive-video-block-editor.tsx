@@ -1,24 +1,21 @@
 "use client"
 
 import { useT } from "@ihsp/i18n"
-import { Button, Dropdown, Field, FieldLabel, Icons, Input, Switch, Textarea } from "@ihsp/ui"
+import { Button, Field, FieldLabel, Icons, Input } from "@ihsp/ui"
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import { formatTime, parseTime, sortInteractions } from "../../player/utils/interactive-video"
-import {
-  type FlashcardsBlock,
-  type Interaction,
-  type InteractiveVideoBlock,
-  newInteraction,
-} from "../utils/content-ops"
-import { OptionListEditor } from "./option-list-editor"
+import type { FlashcardsBlock, Interaction, InteractiveVideoBlock } from "../utils/content-ops"
+import { CaptionTracksEditor } from "./caption-tracks-editor"
+import { createInteraction, INTERACTION_KINDS, InteractionEditor } from "./interaction-editor"
+import { InteractionTimeline } from "./interaction-timeline"
+import { TranscriptsEditor } from "./transcripts-editor"
 import { VideoBlockEditor } from "./video-block-editor"
 import { VideoChecksDialog } from "./video-checks-dialog"
 
-const KINDS: readonly Interaction["kind"][] = ["question", "note", "link"]
-
 /**
- * An interactive video: the video source (link or upload, like a video block) and a timeline of pauses. Each pause
- * stops the player at its time and shows a multiple-choice question, a note or a link.
+ * An interactive video: the video source (link or upload, like a video block), a timeline of pauses, the caption
+ * tracks and the transcripts. Each pause stops the player at its time and shows a multiple-choice question, a note or
+ * a link.
  */
 export function InteractiveVideoBlockEditor({
   block,
@@ -40,7 +37,10 @@ export function InteractiveVideoBlockEditor({
   const atId = useId()
   const [at, setAt] = useState("0:00")
   const [suggesting, setSuggesting] = useState(false)
-  const atSeconds = parseTime(at)
+  // The preview player's time (only an uploaded video has one); a link has no player, so the time is typed.
+  const [player, setPlayer] = useState<{ current: number; duration: number } | null>(null)
+  const playerTime = useRef<number | null>(null)
+  const atSeconds = player ? Math.floor(player.current) : parseTime(at)
   const sorted = sortInteractions(block.interactions)
   // Accepted checks arrive one by one while the dialog is open; each one must build on the previous one.
   const latest = useRef(block)
@@ -48,9 +48,20 @@ export function InteractiveVideoBlockEditor({
     latest.current = block
   }, [block])
 
+  function onPlayerTime(current: number, duration: number) {
+    const whole = Math.floor(current)
+    const length = Number.isFinite(duration) ? duration : 0
+    playerTime.current = whole
+    setPlayer((previous) =>
+      previous && Math.floor(previous.current) === whole && previous.duration === length
+        ? previous
+        : { current, duration: length },
+    )
+  }
+
   function add(kind: Interaction["kind"]) {
     if (atSeconds === null) return
-    onChange({ ...block, interactions: [...block.interactions, newInteraction(kind, atSeconds)] })
+    onChange({ ...block, interactions: [...block.interactions, createInteraction(kind, atSeconds)] })
   }
 
   function update(id: string, next: Interaction) {
@@ -58,33 +69,57 @@ export function InteractiveVideoBlockEditor({
   }
 
   function acceptCheck(interaction: Interaction) {
-    const next = { ...latest.current, interactions: [...latest.current.interactions, interaction] }
+    const next = {
+      ...latest.current,
+      interactions: [
+        ...latest.current.interactions,
+        { required: true, pause: true, feedback_correct: "", feedback_incorrect: "", ...interaction },
+      ],
+    }
     latest.current = next
     onChange(next)
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <VideoBlockEditor block={block} onChange={onChange} courseId={courseId} stepId={stepId} />
+      <VideoBlockEditor
+        block={block}
+        onChange={onChange}
+        courseId={courseId}
+        stepId={stepId}
+        onPlayerTime={onPlayerTime}
+      />
       <section aria-labelledby={`${atId}-title`} className="flex flex-col gap-3">
         <h4 id={`${atId}-title`} className="text-sm font-semibold">
           {t("interactive.timeline")}
         </h4>
-        {sorted.length > 0 ? <Timeline items={sorted} /> : null}
+        {sorted.length > 0 ? (
+          <InteractionTimeline
+            items={sorted}
+            duration={player?.duration ?? 0}
+            current={player ? player.current : null}
+            onMove={(id, atSec) => {
+              const item = block.interactions.find((other) => other.id === id)
+              if (item && item.at_sec !== atSec) update(id, { ...item, at_sec: atSec })
+            }}
+          />
+        ) : null}
         <div className="flex flex-wrap items-end gap-2">
-          <Field className="w-28">
-            <FieldLabel htmlFor={atId}>{t("interactive.at")}</FieldLabel>
-            <Input
-              id={atId}
-              value={at}
-              onChange={(event) => setAt(event.target.value)}
-              inputMode="numeric"
-              placeholder="1:30"
-              aria-invalid={atSeconds === null}
-              className="h-11 md:h-8"
-            />
-          </Field>
-          {KINDS.map((kind) => (
+          {player ? null : (
+            <Field className="w-28">
+              <FieldLabel htmlFor={atId}>{t("interactive.at")}</FieldLabel>
+              <Input
+                id={atId}
+                value={at}
+                onChange={(event) => setAt(event.target.value)}
+                inputMode="numeric"
+                placeholder="1:30"
+                aria-invalid={atSeconds === null}
+                className="h-11 md:h-8"
+              />
+            </Field>
+          )}
+          {INTERACTION_KINDS.map((kind) => (
             <Button
               key={kind}
               type="button"
@@ -94,7 +129,9 @@ export function InteractiveVideoBlockEditor({
               className="min-h-11 md:min-h-8"
             >
               <Icons.add aria-hidden />
-              {t(`interactive.add.${kind}`)}
+              {player
+                ? t(`interactive.addNow.${kind}`, { time: formatTime(atSeconds ?? 0) })
+                : t(`interactive.add.${kind}`)}
             </Button>
           ))}
         </div>
@@ -125,6 +162,15 @@ export function InteractiveVideoBlockEditor({
           ))}
         </ol>
       </section>
+      <CaptionTracksEditor
+        tracks={block.captions ?? []}
+        onChange={(captions) => onChange({ ...block, captions })}
+        allowUrl
+      />
+      <TranscriptsEditor
+        transcripts={block.transcripts ?? []}
+        onChange={(transcripts) => onChange({ ...block, transcripts })}
+      />
       {courseId && stepId ? (
         <VideoChecksDialog
           open={suggesting}
@@ -138,131 +184,5 @@ export function InteractiveVideoBlockEditor({
         />
       ) : null}
     </div>
-  )
-}
-
-/** A bar with a mark per pause, spread over the time up to the last one. */
-function Timeline({ items }: { items: Interaction[] }) {
-  const t = useT("stepEditor")
-  const end = Math.max(...items.map((item) => item.at_sec), 1) * 1.05
-  return (
-    <div className="bg-muted relative h-3 w-full rounded-full" role="img" aria-label={t("interactive.timeline")}>
-      {items.map((item) => (
-        <span
-          key={item.id}
-          className="bg-primary absolute top-0 size-3 -translate-x-1/2 rounded-full"
-          style={{ left: `${(item.at_sec / end) * 100}%` }}
-          title={`${formatTime(item.at_sec)} · ${t(`interactive.kinds.${item.kind}`)}`}
-        />
-      ))}
-    </div>
-  )
-}
-
-function InteractionEditor({
-  item,
-  keyOf,
-  onChange,
-  onRemove,
-}: {
-  item: Interaction
-  keyOf: (id: string) => string
-  onChange: (item: Interaction) => void
-  onRemove: () => void
-}) {
-  const t = useT("stepEditor")
-  const id = useId()
-  const [time, setTime] = useState(formatTime(item.at_sec))
-  return (
-    <fieldset className="flex flex-col gap-3 rounded-lg border p-3" data-interaction={item.id}>
-      <legend className="sr-only">
-        {formatTime(item.at_sec)} · {t(`interactive.kinds.${item.kind}`)}
-      </legend>
-      <div className="flex flex-wrap items-end gap-2">
-        <Field className="w-24">
-          <FieldLabel htmlFor={`${id}-at`}>{t("interactive.at")}</FieldLabel>
-          <Input
-            id={`${id}-at`}
-            value={time}
-            inputMode="numeric"
-            onChange={(event) => setTime(event.target.value)}
-            onBlur={() => {
-              const seconds = parseTime(time)
-              if (seconds === null) setTime(formatTime(item.at_sec))
-              else onChange({ ...item, at_sec: seconds })
-            }}
-            className="h-11 md:h-8"
-          />
-        </Field>
-        <Field className="w-36">
-          <FieldLabel htmlFor={`${id}-kind`}>{t("interactive.kind")}</FieldLabel>
-          <Dropdown
-            id={`${id}-kind`}
-            value={item.kind}
-            onValueChange={(next) => {
-              const kind = next as Interaction["kind"]
-              const fresh = newInteraction(kind, item.at_sec)
-              onChange({ ...item, kind, options: kind === "question" ? fresh.options : [] })
-            }}
-            className="w-full"
-            options={KINDS.map((kind) => ({ value: kind, label: t(`interactive.kinds.${kind}`) }))}
-          />
-        </Field>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onRemove}
-          aria-label={t("interactive.remove", { time: formatTime(item.at_sec) })}
-          className="ms-auto size-11 md:size-8"
-        >
-          <Icons.trash aria-hidden />
-        </Button>
-      </div>
-      <Field>
-        <FieldLabel htmlFor={`${id}-text`}>
-          {item.kind === "question" ? t("interactive.question") : t("interactive.text")}
-        </FieldLabel>
-        <Textarea
-          id={`${id}-text`}
-          value={item.text}
-          rows={2}
-          onChange={(event) => onChange({ ...item, text: event.target.value })}
-        />
-      </Field>
-      {item.kind === "link" ? (
-        <Field>
-          <FieldLabel htmlFor={`${id}-url`}>{t("interactive.url")}</FieldLabel>
-          <Input
-            id={`${id}-url`}
-            type="url"
-            inputMode="url"
-            value={item.url}
-            placeholder="https://"
-            onChange={(event) => onChange({ ...item, url: event.target.value })}
-            className="h-11 md:h-8"
-          />
-        </Field>
-      ) : null}
-      {item.kind === "question" ? (
-        <>
-          <label className="flex min-h-11 items-center gap-2 text-sm md:min-h-8">
-            <Switch
-              checked={item.multiple}
-              onCheckedChange={(multiple) => onChange({ ...item, multiple })}
-              aria-label={t("interactive.multiple")}
-            />
-            {t("interactive.multiple")}
-          </label>
-          <OptionListEditor
-            questionId={item.id}
-            type={item.multiple ? "multiple" : "single"}
-            options={item.options}
-            keyOf={keyOf}
-            onChange={(options) => onChange({ ...item, options })}
-          />
-        </>
-      ) : null}
-    </fieldset>
   )
 }

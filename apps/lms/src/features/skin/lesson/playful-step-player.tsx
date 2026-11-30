@@ -5,30 +5,63 @@ import { useT } from "@ihsp/i18n"
 import { ConfirmDialog, Icons } from "@ihsp/ui"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState, type RefObject } from "react"
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { StepContent } from "../../player/components/step-content"
 import { TutorPanel } from "../../player/components/tutor-panel"
 import type { NavTarget } from "../../player/utils/block-nav"
+import { useRequiredGate } from "../../player/hooks/required-gate"
 import { Celebration } from "./celebration"
 import { useLessonSound } from "./tones"
+import { BlockPills, isDynamicBlock, reachedBlock, useBlockSwipe } from "./block-pills"
 import "../playful-lesson.css"
 
 type Feedback = { correct: boolean; score: number; max: number }
 
 /** Blocks the server grades: a step with any of them completes only once each is passed (as in Classic). */
-const GRADABLE: Record<string, true> = { test: true, exam: true, code: true, h5p: true, interactive_video: true }
+const GRADABLE: Record<string, true> = { test: true, exam: true, h5p: true, interactive_video: true }
+
+/** Whether a block holds the lesson; code and HTML widgets only when graded (a web preview never does). */
+function gates(block: StepView["blocks"][number]): boolean {
+  if (block.type === "code" || block.type === "html") return block.graded === true
+  return GRADABLE[block.type] === true
+}
 
 /** The first graded block still open; a test without attempts left no longer holds the lesson. */
-function pendingBlock(step: StepView): number {
+export function pendingBlock(step: StepView): number {
   if (step.preview) return -1
   return step.blocks.findIndex(
-    (block) =>
-      GRADABLE[block.type] === true && !block.passed && !(block.type === "test" && block.rules.attempts_left === 0),
+    (block) => gates(block) && !block.passed && !(block.type === "test" && block.rules.attempts_left === 0),
+  )
+}
+
+/** The Playful lesson's shape (top bar, title, content lines) while the session or the step is still loading. */
+export function PlayfulLessonSkeleton() {
+  const t = useT("skin")
+  return (
+    <div className="pl-lesson" data-testid="playful-lesson-skeleton" aria-busy="true">
+      <header className="pl-topbar">
+        <span className="pl-icon-btn" aria-hidden />
+        <div className="pl-progress" aria-hidden>
+          <span className="pl-seg pl-skeleton" />
+        </div>
+      </header>
+      <main className="pl-lesson-body" aria-hidden>
+        <p className="pl-skeleton pl-skeleton-title" />
+        <div className="grid gap-3 px-4 py-5 md:px-6">
+          <span className="pl-skeleton pl-skeleton-line" />
+          <span className="pl-skeleton pl-skeleton-line" />
+          <span className="pl-skeleton pl-skeleton-line" style={{ width: "60%" }} />
+        </div>
+      </main>
+      <p className="sr-only" role="status">
+        {t("lesson.loading")}
+      </p>
+    </div>
   )
 }
 
 /**
- * The Playful lesson chrome around the same block content: close, a segmented progress bar (one segment per block)
+ * The Playful lesson chrome around the same block content: close, one pill per block (reached ones open on tap or swipe)
  * and a sound toggle on top; Continue in a fixed footer that turns into a correct/incorrect sheet when a test attempt is
  * submitted. Graded tests keep their attempt semantics: the sheet only repeats the result the test already shows, no
  * answers. The last Continue opens the celebration. Exams never reach this component.
@@ -38,19 +71,20 @@ export function PlayfulStepPlayer({
   index,
   courseId,
   slug,
-  previous,
   next,
   hrefFor,
   pathHref,
+  languageSwitch,
 }: {
   step: StepView
   index: number
   courseId: string
   slug: string | null
-  previous: NavTarget | null
   next: NavTarget | null
   hrefFor: (target: NavTarget) => string
   pathHref: string
+  /** The content language dropdown: the Playful lesson has no side panel, so it sits in the top bar on every width. */
+  languageSwitch?: ReactNode
 }) {
   const t = useT("skin")
   const sound = useLessonSound()
@@ -61,6 +95,9 @@ export function PlayfulStepPlayer({
   const [quitting, setQuitting] = useState(false)
   const router = useRouter()
   const current = step.blocks[index]
+  // Unanswered required video questions hold Continue back (the video reports its live count).
+  const gate = useRequiredGate(current, step.preview)
+  const tPlayer = useT("player")
 
   // A new best attempt on a test block (a submit while this lesson is open) shows the feedback sheet.
   const seen = useRef<Map<string, string | null> | null>(null)
@@ -106,6 +143,21 @@ export function PlayfulStepPlayer({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [celebrating])
 
+  // Pills and swipes move between the reached blocks through the pill links, so the course shell handles the move.
+  const lessonRoot = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(index)
+  const [enter, setEnter] = useState<"next" | "previous" | null>(null)
+  if (shown !== index) {
+    setShown(index)
+    setEnter(index > shown ? "next" : "previous")
+  }
+  const reached = reachedBlock(step.blocks, index)
+  useBlockSwipe(lessonRoot, !celebrating && !isDynamicBlock(current), (direction) => {
+    const target = direction === "next" ? index + 1 : index - 1
+    if (target < 0 || target > reached || target >= step.blocks.length) return
+    lessonRoot.current?.querySelector<HTMLElement>(`.pl-pill[data-block="${target}"]`)?.click()
+  })
+
   if (celebrating) {
     return <Celebration step={step} startedAt={startedAt} continueHref={next ? hrefFor(next) : pathHref} />
   }
@@ -114,7 +166,7 @@ export function PlayfulStepPlayer({
   const label = feedback && !feedback.correct ? t("lesson.gotIt") : t("lesson.continue")
 
   return (
-    <div className="pl-lesson" data-testid="playful-lesson">
+    <div ref={lessonRoot} className="pl-lesson" data-testid="playful-lesson">
       <header className="pl-topbar">
         <button type="button" className="pl-icon-btn" aria-label={t("lesson.close")} onClick={() => setQuitting(true)}>
           <Icons.close aria-hidden />
@@ -128,24 +180,33 @@ export function PlayfulStepPlayer({
           cancelLabel={t("lesson.stay")}
           onConfirm={() => router.push(pathHref)}
         />
-        <ol
-          className="pl-progress"
-          role="progressbar"
-          aria-label={t("lesson.progress")}
-          aria-valuemin={0}
-          aria-valuemax={step.blocks.length}
-          aria-valuenow={step.blocks.filter((block) => block.passed).length}
-        >
-          {step.blocks.map((block, position) => (
-            <li
-              key={block.id}
-              className="pl-seg"
-              data-state={block.passed ? "done" : position === index ? "current" : "todo"}
-            >
-              <span />
-            </li>
-          ))}
-        </ol>
+        {step.blocks.length > 1 ? (
+          <BlockPills
+            blocks={step.blocks}
+            current={index}
+            hrefFor={(position) => hrefFor({ kind: "step", stepId: step.step_id, block: position + 1 })}
+          />
+        ) : (
+          <ol
+            className="pl-progress"
+            role="progressbar"
+            aria-label={t("lesson.progress")}
+            aria-valuemin={0}
+            aria-valuemax={step.blocks.length}
+            aria-valuenow={step.blocks.filter((block) => block.passed).length}
+          >
+            {step.blocks.map((block) => (
+              <li key={block.id} className="pl-seg" data-state={block.passed ? "done" : "current"}>
+                <span />
+              </li>
+            ))}
+          </ol>
+        )}
+        {languageSwitch ? (
+          <div className="shrink-0" data-playful-language>
+            {languageSwitch}
+          </div>
+        ) : null}
         <button
           type="button"
           className="pl-icon-btn"
@@ -157,23 +218,25 @@ export function PlayfulStepPlayer({
         </button>
       </header>
 
-      <main className="pl-lesson-body">
-        <p className="pl-lesson-title">{step.title}</p>
-        {current ? (
-          <StepContent
-            block={current}
-            courseId={courseId}
-            stepId={step.step_id}
-            slug={slug}
-            preview={step.preview}
-            focusKey={`${step.step_id}:${index}`}
-          />
-        ) : (
-          <p className="px-4 py-5 text-sm opacity-70">{t("lesson.empty")}</p>
-        )}
-        {/* The same tutor as in Classic; this player never opens for previews or guests. */}
-        {current && !step.preview ? <TutorPanel stepId={step.step_id} /> : null}
-      </main>
+      <gate.Provider>
+        <main key={index} className="pl-lesson-body" data-enter={enter ?? undefined}>
+          <p className="pl-lesson-title">{step.title}</p>
+          {current ? (
+            <StepContent
+              block={current}
+              courseId={courseId}
+              stepId={step.step_id}
+              slug={slug}
+              preview={step.preview}
+              focusKey={`${step.step_id}:${index}`}
+            />
+          ) : (
+            <p className="px-4 py-5 text-sm opacity-70">{t("lesson.empty")}</p>
+          )}
+          {/* The same tutor as in Classic; this player never opens for previews or guests. */}
+          {current && !step.preview ? <TutorPanel stepId={step.step_id} blockId={current.id} /> : null}
+        </main>
+      </gate.Provider>
 
       <footer className="pl-footer" data-feedback={feedback ? (feedback.correct ? "correct" : "wrong") : undefined}>
         <div className="pl-footer-inner">
@@ -185,19 +248,24 @@ export function PlayfulStepPlayer({
               </p>
               <p className="text-sm font-semibold">{t("lesson.score", { score: feedback.score, max: feedback.max })}</p>
             </div>
-          ) : previous ? (
-            <Link
-              href={hrefFor(previous)}
-              prefetch={false}
-              rel="prev"
-              className="pl-back hidden items-center md:inline-flex"
-            >
-              {t("lesson.back")}
-            </Link>
           ) : (
             <span className="hidden md:block" />
           )}
-          {inStep && next ? (
+          {gate.blocked > 0 ? (
+            <div className="flex w-full flex-col items-stretch gap-2 md:w-auto md:items-end">
+              <p id="required-pending" role="status" className="text-sm font-semibold" data-testid="required-pending">
+                {tPlayer("requiredPending", { count: gate.blocked })}
+              </p>
+              <button
+                type="button"
+                className="pl-btn w-full md:w-auto md:min-w-48"
+                disabled
+                aria-describedby="required-pending"
+              >
+                {label}
+              </button>
+            </div>
+          ) : inStep && next ? (
             <Link
               ref={primary as RefObject<HTMLAnchorElement>}
               href={hrefFor(next)}
@@ -217,7 +285,7 @@ export function PlayfulStepPlayer({
               {pending === index ? null : (
                 <Link
                   ref={primary as RefObject<HTMLAnchorElement>}
-                  href={hrefFor({ kind: "step", stepId: step.step_id, block: pending })}
+                  href={hrefFor({ kind: "step", stepId: step.step_id, block: pending + 1 })}
                   prefetch={false}
                   className="pl-btn w-full md:w-auto md:min-w-48"
                   onClick={() => setFeedback(null)}
@@ -237,16 +305,6 @@ export function PlayfulStepPlayer({
               {label}
             </button>
           )}
-          {previous && !feedback ? (
-            <Link
-              href={hrefFor(previous)}
-              prefetch={false}
-              rel="prev"
-              className="pl-back inline-flex items-center md:hidden"
-            >
-              {t("lesson.back")}
-            </Link>
-          ) : null}
         </div>
       </footer>
     </div>

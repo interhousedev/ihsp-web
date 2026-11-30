@@ -7,6 +7,7 @@ import {
   NotificationBell,
   OnboardingTour,
   PageLoading,
+  ProfilePrivacyGate,
   QuickAssistant,
   ShellNavControls,
   usePlatformLinks,
@@ -82,6 +83,7 @@ export function SpShell({ children, hideBottomNav = false }: { children: ReactNo
             <ShellTour />
             <ConnectAiDialogHost />
             <OnboardingGate />
+            <ProfilePrivacyGate retakeHref="/profile/face/" />
           </AppShell>
         </QueryPersistence>
       </RequireRole>

@@ -1,0 +1,22 @@
+{
+  "studentProfile": {
+    "title": "Oʻquvchi profili",
+    "back": "Reytingga qaytish",
+    "notFound": "Oʻquvchi topilmadi.",
+    "top": "Top {place}",
+    "gpa": "Oʻrtacha ball {gpa}",
+    "interests": "Qiziqishlar",
+    "certificates": "Sertifikatlar",
+    "noCertificates": "Hozircha sertifikatlar yoʻq.",
+    "courses": "Tugatilgan kurslar",
+    "noCourses": "Hozircha tugatilgan kurslar yoʻq.",
+    "badges": "Nishonlar",
+    "noBadges": "Hozircha nishonlar yoʻq.",
+    "search": {
+      "title": "Oʻquvchini topish",
+      "placeholder": "Oʻquvchini ism boʻyicha topish",
+      "minChars": "Kamida 2 ta belgi kiriting.",
+      "none": "Oʻquvchilar topilmadi."
+    }
+  }
+}

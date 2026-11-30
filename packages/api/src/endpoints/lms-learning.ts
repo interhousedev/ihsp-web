@@ -14,6 +14,7 @@ import type {
   CourseCatalogParams,
   CourseJoinBody,
   CoursePage,
+  GuestCheckBody,
   GuestCoursePage,
   CourseStudent,
   LmsCardReviewBody,
@@ -27,6 +28,11 @@ import type {
   VideoCaptions,
   VideoStream,
 } from "../types/lms-learning"
+import type { LearningGrade, LearningGradeBody } from "../types/lms-widgets"
+
+/** The content language of a learner read (`?lang=`); without it the server answers in the course's source language. */
+type LangParam = { lang?: string }
+const langQuery = (lang: string | undefined) => (lang ? { lang } : undefined)
 
 /** GET /v1/lms/courses?query — bearer; published public courses. */
 export function getLmsCourses(params?: CourseCatalogParams, opts?: RequestOptions): Promise<CourseCard[]> {
@@ -54,13 +60,14 @@ export async function listMyManagedCourses(opts?: RequestOptions): Promise<Cours
 }
 
 /** GET /v1/lms/courses/{slug} — bearer. */
-export function getLmsCourse(slug: string, opts?: RequestOptions): Promise<CoursePage> {
-  return api.get<CoursePage>(`/v1/lms/courses/${seg(slug)}`, opts)
+export function getLmsCourse(slug: string, opts?: RequestOptions & LangParam): Promise<CoursePage> {
+  const { lang, ...rest } = opts ?? {}
+  return api.get<CoursePage>(`/v1/lms/courses/${seg(slug)}`, { ...rest, query: langQuery(lang) })
 }
-export const getLmsCourseQuery = (slug: string) =>
+export const getLmsCourseQuery = (slug: string, lang?: string) =>
   queryOptions({
-    queryKey: keys.lms.course(slug),
-    queryFn: ({ signal }) => getLmsCourse(slug, { signal }),
+    queryKey: lang ? [...keys.lms.course(slug), lang] : keys.lms.course(slug),
+    queryFn: ({ signal }) => getLmsCourse(slug, { signal, lang }),
   })
 
 /** POST /v1/lms/courses/{id}/enroll — bearer; public courses only. */
@@ -89,13 +96,21 @@ export function deleteLmsMediaGrant(grantId: string, opts?: RequestOptions): Pro
 }
 
 /** GET /v1/lms/courses/{id}/steps/{step_id} — enrolled or staff. */
-export function getLmsCourseStep(courseId: string, stepId: string, opts?: RequestOptions): Promise<StepView> {
-  return api.get<StepView>(`/v1/lms/courses/${seg(courseId)}/steps/${seg(stepId)}`, opts)
+export function getLmsCourseStep(
+  courseId: string,
+  stepId: string,
+  opts?: RequestOptions & LangParam,
+): Promise<StepView> {
+  const { lang, ...rest } = opts ?? {}
+  return api.get<StepView>(`/v1/lms/courses/${seg(courseId)}/steps/${seg(stepId)}`, {
+    ...rest,
+    query: langQuery(lang),
+  })
 }
-export const getLmsCourseStepQuery = (courseId: string, stepId: string) =>
+export const getLmsCourseStepQuery = (courseId: string, stepId: string, lang?: string) =>
   queryOptions({
-    queryKey: keys.lms.step(courseId, stepId),
-    queryFn: ({ signal }) => getLmsCourseStep(courseId, stepId, { signal }),
+    queryKey: lang ? [...keys.lms.step(courseId, stepId), lang] : keys.lms.step(courseId, stepId),
+    queryFn: ({ signal }) => getLmsCourseStep(courseId, stepId, { signal, lang }),
   })
 
 /** GET /v1/lms/courses/{id}/steps/{step_id}/blocks/{block_id}/video — enrolled or course staff; short-lived stream URL. */
@@ -170,9 +185,12 @@ export const getLmsPreviewStepCaptionsQuery = (courseId: string, stepId: string,
     queryFn: ({ signal }) => getLmsPreviewStepCaptions(courseId, stepId, blockId, { signal }),
   })
 
-/** POST /v1/lms/steps/{step_id}/viewed — enrolled. */
-export function postLmsStepViewed(stepId: string, opts?: RequestOptions): Promise<StepProgressItem> {
-  return api.post<StepProgressItem>(`/v1/lms/steps/${seg(stepId)}/viewed`, undefined, opts)
+/** POST /v1/lms/steps/{step_id}/viewed — enrolled; with `blockId` that text or video block is passed (seen). */
+export function postLmsStepViewed(stepId: string, blockId?: string, opts?: RequestOptions): Promise<StepProgressItem> {
+  return api.post<StepProgressItem>(`/v1/lms/steps/${seg(stepId)}/viewed`, undefined, {
+    ...opts,
+    query: blockId === undefined ? undefined : { block_id: blockId },
+  })
 }
 
 /** POST /v1/lms/steps/{step_id}/blocks/{block_id}/attempts — enrolled; staff with `view_drafts` use `preview: true`. */
@@ -275,15 +293,20 @@ export const getPublicLmsCoursesQuery = (params?: CourseCatalogParams) =>
   })
 
 /** GET /v1/lms/public/courses/{slug or id} — no token; the course page without progress. */
-export function getPublicLmsCourse(ref: string, opts?: RequestOptions): Promise<GuestCoursePage> {
-  return api.get<GuestCoursePage>(`/v1/lms/public/courses/${seg(ref)}`, { ...opts, auth: "none" })
+export function getPublicLmsCourse(ref: string, opts?: RequestOptions & LangParam): Promise<GuestCoursePage> {
+  const { lang, ...rest } = opts ?? {}
+  return api.get<GuestCoursePage>(`/v1/lms/public/courses/${seg(ref)}`, {
+    ...rest,
+    auth: "none",
+    query: langQuery(lang),
+  })
 }
 /** The guest page in the shape of the personal one: a staff member has a name and no account, so the id is the order. */
-export const getPublicLmsCourseQuery = (ref: string) =>
+export const getPublicLmsCourseQuery = (ref: string, lang?: string) =>
   queryOptions({
-    queryKey: ["lms", "public", "course", ref] as const,
+    queryKey: lang ? (["lms", "public", "course", ref, lang] as const) : (["lms", "public", "course", ref] as const),
     queryFn: async ({ signal }): Promise<CoursePage> => {
-      const page = await getPublicLmsCourse(ref, { signal })
+      const page = await getPublicLmsCourse(ref, { signal, lang })
       return {
         ...page,
         staff: page.staff.map((item) => ({
@@ -298,11 +321,66 @@ export const getPublicLmsCourseQuery = (ref: string) =>
   })
 
 /** GET /v1/lms/public/courses/{id}/steps/{step_id} — no token; a lesson without answers or personal state. */
-export function getPublicLmsCourseStep(courseId: string, stepId: string, opts?: RequestOptions): Promise<StepView> {
-  return api.get<StepView>(`/v1/lms/public/courses/${seg(courseId)}/steps/${seg(stepId)}`, { ...opts, auth: "none" })
-}
-export const getPublicLmsCourseStepQuery = (courseId: string, stepId: string) =>
-  queryOptions({
-    queryKey: ["lms", "public", "course", courseId, "steps", stepId] as const,
-    queryFn: ({ signal }) => getPublicLmsCourseStep(courseId, stepId, { signal }),
+export function getPublicLmsCourseStep(
+  courseId: string,
+  stepId: string,
+  opts?: RequestOptions & LangParam,
+): Promise<StepView> {
+  const { lang, ...rest } = opts ?? {}
+  return api.get<StepView>(`/v1/lms/public/courses/${seg(courseId)}/steps/${seg(stepId)}`, {
+    ...rest,
+    auth: "none",
+    query: langQuery(lang),
   })
+}
+export const getPublicLmsCourseStepQuery = (courseId: string, stepId: string, lang?: string) =>
+  queryOptions({
+    queryKey: lang
+      ? (["lms", "public", "course", courseId, "steps", stepId, lang] as const)
+      : (["lms", "public", "course", courseId, "steps", stepId] as const),
+    queryFn: ({ signal }) => getPublicLmsCourseStep(courseId, stepId, { signal, lang }),
+  })
+
+/** The base of a guest action on a step of a public course. */
+const publicStep = (courseId: string, stepId: string) => `/v1/lms/public/courses/${seg(courseId)}/steps/${seg(stepId)}`
+
+/** POST /v1/lms/public/courses/{id}/steps/{step_id}/tests/{block_id}/attempt — no token; a guest attempt (nothing is stored). 429: rate-limited. */
+export function postPublicLmsTestAttempt(
+  courseId: string,
+  stepId: string,
+  blockId: string,
+  opts?: RequestOptions,
+): Promise<AttemptView> {
+  return api.post<AttemptView>(`${publicStep(courseId, stepId)}/tests/${seg(blockId)}/attempt`, undefined, {
+    ...opts,
+    auth: "none",
+  })
+}
+
+/** POST /v1/lms/public/courses/{id}/steps/{step_id}/tests/{block_id}/check — no token; grades a guest attempt. 429: rate-limited. */
+export function postPublicLmsTestCheck(
+  courseId: string,
+  stepId: string,
+  blockId: string,
+  body: GuestCheckBody,
+  opts?: RequestOptions,
+): Promise<AttemptResult> {
+  return api.post<AttemptResult>(`${publicStep(courseId, stepId)}/tests/${seg(blockId)}/check`, body, {
+    ...opts,
+    auth: "none",
+  })
+}
+
+/** POST /v1/lms/public/courses/{id}/steps/{step_id}/code/{block_id}/grade — no token; server grading of guest code. 429: rate-limited. */
+export function postPublicLmsCodeGrade(
+  courseId: string,
+  stepId: string,
+  blockId: string,
+  body: LearningGradeBody,
+  opts?: RequestOptions,
+): Promise<LearningGrade> {
+  return api.post<LearningGrade>(`${publicStep(courseId, stepId)}/code/${seg(blockId)}/grade`, body, {
+    ...opts,
+    auth: "none",
+  })
+}

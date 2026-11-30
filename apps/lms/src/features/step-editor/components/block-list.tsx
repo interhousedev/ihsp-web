@@ -13,7 +13,7 @@ import { H5PBlockEditor } from "./h5p-block-editor"
 import { HtmlBlockEditor } from "./html-block-editor"
 import { AiReviewBlockEditor } from "./ai-review/ai-review-block-editor"
 import { InteractiveVideoBlockEditor } from "./interactive-video-block-editor"
-import { MarkdownEditor } from "./markdown-editor"
+import { RichTextEditor } from "./rich-text-editor"
 import { VideoBlockEditor } from "./video-block-editor"
 import { TestBlockEditor } from "./test-block-editor"
 
@@ -59,10 +59,10 @@ export function BlockList({
             onRemove={() => setRemoving(block)}
           >
             {block.type === "text" ? (
-              <MarkdownEditor
-                value={block.markdown}
-                onChange={(markdown) => replace({ ...block, markdown })}
-                label={t("markdownLabel", { number: index + 1 })}
+              <RichTextEditor
+                value={block.html}
+                onChange={(html) => replace({ ...block, html })}
+                label={t("textLabel", { number: index + 1 })}
               />
             ) : null}
             {block.type === "video" ? (

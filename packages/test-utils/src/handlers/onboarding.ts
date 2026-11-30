@@ -9,6 +9,18 @@ let state: State = { ...INITIAL }
 let doneCalls = 0
 let refreshCalls = 0
 let emisEntries: CertificateEntry[] = []
+let welcomeCompletedAt: string | null = null
+let welcomeCompleteCalls = 0
+
+/** Whether `GET /v1/onboarding/welcome` reports the tour as already seen. */
+export function setWelcomeTourCompleted(completed: boolean): void {
+  welcomeCompletedAt = completed ? "2026-11-01T09:00:00Z" : null
+}
+
+/** How many times `POST /v1/onboarding/welcome/complete` was called. */
+export function welcomeTourCompleteCalls(): number {
+  return welcomeCompleteCalls
+}
 
 /** What `GET /v1/me/onboarding` answers. The default is a finished student (no steps). */
 export function setOnboarding(next: Partial<Pick<State, "selfieDone" | "certificatesDone">>): void {
@@ -29,6 +41,8 @@ export function resetOnboarding(): void {
   doneCalls = 0
   refreshCalls = 0
   emisEntries = []
+  welcomeCompletedAt = null
+  welcomeCompleteCalls = 0
 }
 
 function current(): Onboarding {
@@ -54,5 +68,11 @@ export const onboardingHandlers = [
   http.post(apiUrl("/v1/me/onboarding/certificates/refresh-emis"), () => {
     refreshCalls += 1
     return HttpResponse.json({ entries: emisEntries })
+  }),
+  http.get(apiUrl("/v1/onboarding/welcome"), () => HttpResponse.json({ completed_at: welcomeCompletedAt })),
+  http.post(apiUrl("/v1/onboarding/welcome/complete"), () => {
+    welcomeCompleteCalls += 1
+    welcomeCompletedAt ??= "2026-11-30T09:00:00Z"
+    return HttpResponse.json({ completed_at: welcomeCompletedAt })
   }),
 ]

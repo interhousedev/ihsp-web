@@ -230,10 +230,12 @@ describe("step editor: test builder", () => {
     )
     const { user } = renderStepEditor(60_000)
     await user.click(await screen.findByRole("button", { name: "Add question" }))
+    await user.click(await screen.findByRole("button", { name: /Choice: one answer/ }))
     expect(screen.getByText("Question 4")).toBeInTheDocument()
     // The new question is incomplete, which the editor says before publishing.
     expect(screen.getByTestId("content-issues")).toHaveTextContent("Block 1, question 4: the question text is empty.")
 
+    await user.click(screen.getAllByLabelText("Question (Markdown)")[3] as HTMLElement)
     await user.tab() // leaving the field saves (blur autosave)
     await waitFor(() => expect(bodies).toHaveLength(1))
     const block = bodies[0]?.content.blocks[0]

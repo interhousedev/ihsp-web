@@ -1,7 +1,7 @@
 "use client"
 
 import { useT } from "@ihsp/i18n"
-import { Icons, buttonVariants, cn } from "@ihsp/ui"
+import { Button, Icons, buttonVariants, cn } from "@ihsp/ui"
 import Link from "next/link"
 import { LinkButton } from "../../shared/components/link-button"
 import type { NavTarget } from "../utils/block-nav"
@@ -16,11 +16,14 @@ export function LessonFooter({
   next,
   hrefFor,
   finishHref,
+  blocked = 0,
 }: {
   previous: NavTarget | null
   next: NavTarget | null
   hrefFor: (target: NavTarget) => string
   finishHref: string
+  /** Unanswered required video questions on the open step: they hold back Next and Finish. */
+  blocked?: number
 }) {
   const t = useT("player")
   return (
@@ -42,7 +45,21 @@ export function LessonFooter({
       ) : (
         <span />
       )}
-      {next ? (
+      {blocked > 0 ? (
+        <div className="flex flex-col items-end gap-1">
+          <Button
+            type="button"
+            disabled
+            aria-describedby="required-pending"
+            className="bg-muted text-muted-foreground min-h-11 px-5 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-100 md:min-h-9"
+          >
+            {next ? (next.kind === "step" ? t("nextStep") : t("nextLesson")) : t("finish")}
+          </Button>
+          <p id="required-pending" role="status" className="text-muted-foreground text-end text-xs">
+            {t("requiredPending", { count: blocked })}
+          </p>
+        </div>
+      ) : next ? (
         <Link
           href={hrefFor(next)}
           prefetch={false}

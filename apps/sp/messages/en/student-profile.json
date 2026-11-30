@@ -1,0 +1,22 @@
+{
+  "studentProfile": {
+    "title": "Student profile",
+    "back": "Back to the rating",
+    "notFound": "This student was not found.",
+    "top": "Top {place}",
+    "gpa": "GPA {gpa}",
+    "interests": "Interests",
+    "certificates": "Certificates",
+    "noCertificates": "No certificates yet.",
+    "courses": "Courses passed",
+    "noCourses": "No courses passed yet.",
+    "badges": "Badges",
+    "noBadges": "No badges yet.",
+    "search": {
+      "title": "Find a student",
+      "placeholder": "Find a student by name",
+      "minChars": "Type at least 2 characters.",
+      "none": "No students found."
+    }
+  }
+}

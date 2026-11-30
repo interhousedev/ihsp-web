@@ -147,8 +147,7 @@ export const stepViewText: StepView = {
     {
       id: "b1",
       type: "text",
-      markdown:
-        "# What is a derivative?\n\nThe derivative measures how fast a function changes.\n\n$f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$",
+      html: '<h2>What is a derivative?</h2><p>The derivative measures how fast a function changes.</p><p><span class="math-inline">f\'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}</span></p>',
       passed: true,
     },
   ],

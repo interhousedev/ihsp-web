@@ -23,11 +23,14 @@ export function VideoBlockEditor<T extends VideoBlock>({
   onChange,
   courseId,
   stepId,
+  onPlayerTime,
 }: {
   block: T
   onChange: (block: T) => void
   courseId?: string
   stepId?: string
+  /** The preview player's current time and duration (the interactive video timeline). */
+  onPlayerTime?: (current: number, duration: number) => void
 }) {
   const t = useT("stepEditor")
   const errorMessage = useErrorMessage()
@@ -57,7 +60,12 @@ export function VideoBlockEditor<T extends VideoBlock>({
       {uploaded ? (
         <div className="flex flex-col gap-2">
           {preview.data ? (
-            <VideoFile src={preview.data} label={t("video.preview")} positionKey={`editor:${uploaded}`} />
+            <VideoFile
+              src={preview.data}
+              label={t("video.preview")}
+              positionKey={`editor:${uploaded}`}
+              onPlayerTime={onPlayerTime}
+            />
           ) : preview.isError ? (
             <p className="text-muted-foreground text-sm">{t("video.previewUnavailable")}</p>
           ) : (

@@ -1,7 +1,8 @@
+import { useState } from "react"
 import { cn } from "@ihsp/ui"
 import { isHexColor, readableOn } from "../../settings/utils/color"
 
-/** The cover of a course: its picture, or a green tile with the first letter of the title, 16:9 like Stepik's. */
+/** The cover of a course: its picture (an absolute API URL that redirects to storage), or a green tile with the first letter of the title when there is none or it fails to load, 16:9 like Stepik's. */
 export function CourseCover({
   title,
   url,
@@ -17,13 +18,15 @@ export function CourseCover({
   /** The accent colour of the course; the letter tile uses it when there is no picture. */
   accent?: string | null
 }) {
-  if (url) {
+  const [failed, setFailed] = useState<string | null>(null)
+  if (url && failed !== url) {
     return (
       <img
         src={url}
         alt=""
         loading={eager ? "eager" : "lazy"}
         className={cn("aspect-video w-full object-cover", className)}
+        onError={() => setFailed(url)}
       />
     )
   }

@@ -12,6 +12,7 @@ import {
   stepProgress,
   stepViews,
 } from "../fixtures/lms-learning"
+import { codeGradeFixture } from "./lms-interactive"
 import { apiUrl, matches, noContent, notFound, param, problem, query, readJson } from "./utils"
 
 export const lmsLearningHandlers = [
@@ -57,6 +58,16 @@ export const lmsLearningHandlers = [
     const step = stepViews.find((item) => item.step_id === param(params, "stepId"))
     return step ? HttpResponse.json(step) : notFound("Step")
   }),
+  // Guest actions on a public step: nothing is stored.
+  http.post(apiUrl("/v1/lms/public/courses/:courseId/steps/:stepId/tests/:blockId/attempt"), ({ params }) =>
+    HttpResponse.json({ ...attemptView, block_id: param(params, "blockId") }),
+  ),
+  http.post(apiUrl("/v1/lms/public/courses/:courseId/steps/:stepId/tests/:blockId/check"), () =>
+    HttpResponse.json(attemptResultPassed),
+  ),
+  http.post(apiUrl("/v1/lms/public/courses/:courseId/steps/:stepId/code/:blockId/grade"), () =>
+    HttpResponse.json(codeGradeFixture),
+  ),
   http.get(apiUrl("/v1/lms/my-courses"), () => HttpResponse.json(myCourses)),
   http.get(apiUrl("/v1/lms/courses/:slug"), ({ params }) => {
     const slug = param(params, "slug")

@@ -10,6 +10,9 @@ type S = components["schemas"]
 export type TutorAskBody = S["TutorAskBody"]
 export type TutorLanguage = NonNullable<TutorAskBody["language"]>
 
+/** A missed question of the caller's own attempt; the server reads the question and the correct answer. */
+export type TutorExplainBody = S["TutorExplainBody"]
+
 /** A message of the tutor conversation. */
 export type TutorMessage = S["TutorMessageOut"]
 
@@ -40,6 +43,15 @@ export const getLmsTutorQuery = (stepId: string) =>
 /** POST /v1/lms/steps/{step_id}/tutor — asks the tutor; `429 lms/tutor-daily-limit` past the daily cap. */
 export function postLmsTutor(stepId: string, body: TutorAskBody, opts?: RequestOptions): Promise<TutorConversation> {
   return api.post<TutorConversation>(`/v1/lms/steps/${seg(stepId)}/tutor`, body, opts)
+}
+
+/** POST /v1/lms/steps/{step_id}/tutor/explain-mistake — explains a missed question as a turn of the tutor chat. */
+export function postLmsTutorExplainMistake(
+  stepId: string,
+  body: TutorExplainBody,
+  opts?: RequestOptions,
+): Promise<TutorConversation> {
+  return api.post<TutorConversation>(`/v1/lms/steps/${seg(stepId)}/tutor/explain-mistake`, body, opts)
 }
 
 /** POST /v1/lms/courses/{course_id}/steps/{step_id}/blocks/{block_id}/video-checks/suggest — course author. */

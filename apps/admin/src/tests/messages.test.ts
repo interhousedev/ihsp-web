@@ -497,6 +497,10 @@ describe("keys used in the code", () => {
       "lmsBadges.look.shapes.${s}": ["circle", "shield", "hexagon", "star"],
       "activities.media.state.${s}": ["reported", "hidden"],
       "activities.media.field.${f.key}": ["photo", "video", "quota"],
+      "lmsRuntimes.status.${item.status}": ["pending", "downloading", "ready", "failed"],
+      "examTemplates.kinds.${k}": ["sat", "ap", "custom"],
+      "examTemplates.devices.${d}": ["desktop", "mobile"],
+      "examTemplates.types.${type}": ["bool", "enum", "number", "string"],
     }
     const unknown = [...dynamic.keys()].filter((key) => !(key in expected))
     expect(unknown).toEqual([])

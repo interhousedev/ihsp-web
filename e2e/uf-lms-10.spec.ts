@@ -78,7 +78,7 @@ test("UF-LMS-10 edit a step, review the pending change and publish", async ({ pa
     content: {
       ...current.content,
       blocks: current.content.blocks.map((block) =>
-        block.type === "text" ? { ...block, markdown: block.markdown.replace(`\n\n${marker}`, "") } : block,
+        block.type === "text" ? { ...block, html: block.html.replace(`\n\n${marker}`, "") } : block,
       ),
     },
     lock_version: current.lock_version,

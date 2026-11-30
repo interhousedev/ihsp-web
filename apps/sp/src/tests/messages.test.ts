@@ -35,6 +35,8 @@ const STUDY_TOOLS = [
   "app/honours",
   // The student card sheet: keys live in `messages/<locale>/student-card.json`, checked by student-card.test.tsx.
   "features/student-card",
+  // Student profile and search: keys live in `messages/<locale>/student-profile.json`, checked by student-profile.test.tsx.
+  "features/students",
 ]
 const SOURCES = [
   "apps/sp/src",

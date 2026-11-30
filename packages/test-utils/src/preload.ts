@@ -66,6 +66,7 @@ const {
   resetWebSearchState,
   resetWorkOffsStaffState,
   resetExcusesState,
+  resetProfilePrivacy,
 } = await import("./handlers")
 const { resetTestRouter, testNavigation } = await import("./router")
 
@@ -98,6 +99,7 @@ afterEach(() => {
   resetWebSearchState()
   resetAdminAiState()
   resetAiProjectsState()
+  resetProfilePrivacy()
   resetLibraryState()
   resetSubjectMaterialsState()
   resetLessonSourcesState()

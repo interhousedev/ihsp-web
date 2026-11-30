@@ -48,13 +48,15 @@ import type { getLmsAiReviewSession, getLmsAiReviewSessions, getLmsAiReviewSubmi
 import type { getLmsCourseAccess, getLmsCourseBroadcasts, getLmsCourseCompare, getLmsCourseDraft, getLmsCoursePending, getLmsCoursePreviewStep, getLmsCourseStaff, getLmsCourseVersion, getLmsCourseVersions, getLmsCreators, getLmsStepDiff, getLmsStepDraft, getLmsStepHistory, patchLmsCourseBroadcast, patchLmsCourseSettings, patchLmsCourseStaff, postLmsCourseBroadcast, postLmsCourseDiscard, postLmsCourseDraftOutline, postLmsCourseInviteCode, postLmsCoursePublish, postLmsCourseStaff, postLmsCourseSteps, postLmsCourseVersionRestore, postLmsCourses, postLmsStepCheckpoints, postLmsStepDiscard, postLmsStepRestore, putLmsCourseAccess, putLmsCourseDraftMeta, putLmsCreator, putLmsStepAccess, putLmsStepDraft } from "./endpoints/lms-authoring"
 import type { getCourseBadges, getMyBadges, getUserBadges, postCourseBadgeImage } from "./endpoints/lms-badges"
 import type { getCertVerification } from "./endpoints/lms-certificates"
+import type { getEmbedOrigins, putEmbedOrigins } from "./endpoints/lms-embed-origins"
 import type { getLmsCourseQuests, getLmsEngagementMastery, getLmsEngagementQuests, getLmsEngagementReview, getLmsEngagementSettings, getLmsEngagementSummary, getLmsEngagementXp, patchLmsCourseQuest, postLmsCourseQuest, postLmsEngagementReviewAnswer, postLmsEngagementReviewGrade, putLmsEngagementSettings } from "./endpoints/lms-engagement"
+import type { getLmsExamParamsSchema, getLmsExamTemplates } from "./endpoints/lms-exam-templates"
 import type { getLmsHtmlWidgetLaunch, getLmsPreviewHtmlWidgetLaunch, postLmsHtmlWidget } from "./endpoints/lms-html-widgets"
 import type { postLmsCourseCopy, postLmsCourseImport } from "./endpoints/lms-imscc"
-import type { getLmsH5PLaunch, getLmsPreviewH5PLaunch, postLmsH5PPackage, postLmsH5PResult, postLmsHiddenTests, postLmsInteractionAnswer, postLmsWidgetResult } from "./endpoints/lms-interactive"
-import type { getLmsAttempt, getLmsCourse, getLmsCourseStep, getLmsCourseStudents, getLmsCourses, getLmsMediaGrants, getLmsMyCourses, getLmsPreviewStepCaptions, getLmsPreviewStepVideo, getLmsStepCaptions, getLmsStepCardsNext, getLmsStepVideo, getPublicLmsCourseStep, getPublicLmsCourses, postLmsAttemptOverride, postLmsAttemptSubmit, postLmsCourseEnroll, postLmsJoin, postLmsMediaRedeem, postLmsStepBlockAttempts, postLmsStepCardReview, postLmsStepViewed, putLmsAttemptAnswers } from "./endpoints/lms-learning"
-import type { getLmsCourseSettings, getPublicLmsCourseLanding, patchLmsCourseDetails, postLmsCourseJoinCode, postLmsCourseLinkCheck } from "./endpoints/lms-settings"
-import type { getLmsTutor, postLmsTutor, postLmsVideoChecksSuggest } from "./endpoints/lms-tutor"
+import type { getLmsCodeDraft, getLmsH5PLaunch, getLmsPreviewH5PLaunch, getLmsRuntimes, getLmsVideoPosition, postLmsCodeGrade, postLmsH5PPackage, postLmsH5PResult, postLmsHiddenTests, postLmsInteractionAnswer, postLmsWidgetResult, putLmsCodeDraft, putLmsVideoPosition } from "./endpoints/lms-interactive"
+import type { getLmsAttempt, getLmsCourse, getLmsCourseStep, getLmsCourseStudents, getLmsCourses, getLmsMediaGrants, getLmsMyCourses, getLmsPreviewStepCaptions, getLmsPreviewStepVideo, getLmsStepCaptions, getLmsStepCardsNext, getLmsStepVideo, getPublicLmsCourseStep, getPublicLmsCourses, postLmsAttemptOverride, postLmsAttemptSubmit, postLmsCourseEnroll, postLmsJoin, postLmsMediaRedeem, postLmsStepBlockAttempts, postLmsStepCardReview, postLmsStepViewed, postPublicLmsCodeGrade, postPublicLmsTestAttempt, postPublicLmsTestCheck, putLmsAttemptAnswers } from "./endpoints/lms-learning"
+import type { getLmsCourseSettings, patchLmsCourseDetails, postLmsCourseJoinCode, postLmsCourseLinkCheck } from "./endpoints/lms-settings"
+import type { getLmsTutor, postLmsTutor, postLmsTutorExplainMistake, postLmsVideoChecksSuggest } from "./endpoints/lms-tutor"
 import type { getAdminLoginCues, getIdLoginCueGroups, getIdLoginCueNames, postAdminLoginCue, postAdminLoginCuesBulk, postAdminLoginCuesBulkDelete, postIdRegisterCue } from "./endpoints/login-cues"
 import type { getAdminSubjectPeople, getAdminSyncRuns, getMeGrades, getMeGradesDay, getMeGroupRating, getMeLessonResults, getMeRecordBook, getMeSubject, getMeSubjectLessons, getMeSubjects, postAdminStudentSyncStop, postAdminSubjectEmisPull, postAdminSyncMaterials, postAdminSyncRun, postAdminSyncRunStop } from "./endpoints/marks"
 import type { getAdminMcpActivity, getAdminMcpActivitySummary, getIdMeConnectorsActivity } from "./endpoints/mcp-activity"
@@ -63,7 +65,7 @@ import type { getMyGroup } from "./endpoints/my-group"
 import type { getAdminReconcileStatus, getAdminSubjectMaterialGroups, getAdminSubjectMaterials, getArtifact, getArtifacts, getNotebook, getNotebookAutoSubject, getNotebookChat, getNotebookLabels, getNotebookSearch, getNotebookSource, getNotebookSourceFileUrl, getNotebookSources, getNotebookSubjectSlots, getNotebookUsage, getNotebooks, getPassage, getSourcePassages, getStaffReconcileStatus, getStaffSubjectMaterials, getStaffSubjects, patchArtifact, patchNotebook, patchNotebookLabel, patchNotebookSource, postAdminReconcileSubjectMaterials, postAdminSubjectMaterial, postArtifact, postArtifactAsSource, postArtifactAttachToLesson, postArtifactCancel, postArtifactFlashcardSet, postArtifactRetry, postArtifactSaveToFiles, postArtifactSlidesRevise, postExerciseFeedback, postFlashcardWorkspace, postNotebook, postNotebookAutoSubject, postNotebookDiscover, postNotebookLabel, postNotebookLabelsAuto, postNotebookMessage, postNotebookRegenerate, postNotebookSourceReread, postNotebookSourceSync, postNotebookSources, postNotebookSourcesSelect, postSaveNote, postStaffReconcileSubjectMaterials, postStaffSubjectMaterial, putArtifactSlides, putNotebookSourceLabels } from "./endpoints/notebooks"
 import type { getNotifications, getNotificationsUnreadCount } from "./endpoints/notifications"
 import type { postOauthLogout, postOauthRefresh, postOauthTelegram, postOauthToken, postOauthTokenHook } from "./endpoints/oauth"
-import type { getOnboarding, postOnboardingCertificatesDone, postOnboardingRefreshEmis } from "./endpoints/onboarding"
+import type { completeWelcomeTour, getOnboarding, getWelcomeTour, postOnboardingCertificatesDone, postOnboardingRefreshEmis } from "./endpoints/onboarding"
 import type { confirmPresentationPlan, getPresentationPlan, patchPresentationPlan, postPresentationPlan } from "./endpoints/presentation-plans"
 import type { deleteMePrivacyErasure, getAdminErasureRequests, getMePrivacyErasure, getMePrivacyExportDownload, getMePrivacyExports, postAdminErasureApprove, postAdminErasureReject, postMePrivacyExport } from "./endpoints/privacy"
 import type { getPublicShare, postPublicReports } from "./endpoints/public"
@@ -74,7 +76,9 @@ import type { getMyOverallRating } from "./endpoints/rating"
 import type { getInternalEmisProfile, getInternalEmisRatings, getInternalEmisSubjects, postIdReclaimEmail, postIdReclaimEmis, postIdRegisterComplete, postIdRegisterEmail, postIdRegisterEmis } from "./endpoints/registration"
 import type { getAdminGroup, getAdminGroups, getAdminLessons, getAdminRooms, getAdminStudents, getAdminSubjects, getAdminTerms, getAdminTimetable, getMeProfile, getMeTimetable, getStaffGroup, getStaffGroups, getStaffTimetable, patchAdminGroup, patchAdminLesson, patchAdminRoom, patchAdminSubject, patchAdminTerm, patchAdminTimetable, postAdminGroups, postAdminLessons, postAdminRoomArchive, postAdminRoomMerge, postAdminRoomRegeneratePin, postAdminStudentsImport, postAdminStudentsImportConfirm, postAdminSubjects, postAdminTerms, postAdminTimetable, postAdminTimetableCheck, postAdminTimetableCopy, putAdminGroupHidden, putAdminGroupSubgroups, putStaffGroupSubgroups } from "./endpoints/schedule"
 import type { getFileShares, getLinkedSets, getNotebookShares, getShareRecipients, getSharedFileUrl, getSharedFiles, getSharedNotebooks, postFileShareLink, postJoinFile, postJoinNotebook, postLinkedSet, postNotebookCopy, postNotebookShareLink } from "./endpoints/sharing"
+import type { getSpGroup, getSpGroups } from "./endpoints/sp-groups"
 import type { getMeStudentCard, postMeStudentCardGoogleWallet, postMeStudentCardToken } from "./endpoints/student-card"
+import type { getMeProfilePrivacy, getStudentProfile, postMeProfileInterestsImport, putMeProfilePrivacy, searchStudents } from "./endpoints/student-profiles"
 import type { deleteAdminUserPhoto, deleteStaffMePhoto, getAdminTeacherContacts, getMeTeacher, getMeTeacherTimetable, getMeTeachers, getStaffMeContacts, putAdminTeacherContacts, putAdminUserPhoto, putStaffMeContacts, putStaffMePhoto } from "./endpoints/teachers"
 import type { getAdminWorkOffStats, getAdminWorkOffs } from "./endpoints/work-offs-admin"
 import type { getMeWorkOffs } from "./endpoints/work-offs-me"
@@ -1681,6 +1685,14 @@ export const served_getUserBadges: Awaited<ReturnType<typeof getUserBadges>> = g
 declare const gen_getCertVerification: ResponseOf<"/v1/certificates/verify/{code}", "get">
 export const served_getCertVerification: Awaited<ReturnType<typeof getCertVerification>> = gen_getCertVerification
 
+// GET /v1/lms/embed-origins — getEmbedOrigins
+declare const gen_getEmbedOrigins: ResponseOf<"/v1/lms/embed-origins", "get">
+export const served_getEmbedOrigins: Awaited<ReturnType<typeof getEmbedOrigins>> = gen_getEmbedOrigins
+
+// PUT /v1/lms/embed-origins — putEmbedOrigins
+declare const gen_putEmbedOrigins: ResponseOf<"/v1/lms/embed-origins", "put">
+export const served_putEmbedOrigins: Awaited<ReturnType<typeof putEmbedOrigins>> = gen_putEmbedOrigins
+
 // GET /v1/lms/engagement/summary — getLmsEngagementSummary
 declare const gen_getLmsEngagementSummary: ResponseOf<"/v1/lms/engagement/summary", "get">
 export const served_getLmsEngagementSummary: Awaited<ReturnType<typeof getLmsEngagementSummary>> = gen_getLmsEngagementSummary
@@ -1729,6 +1741,14 @@ export const served_postLmsCourseQuest: Awaited<ReturnType<typeof postLmsCourseQ
 declare const gen_patchLmsCourseQuest: ResponseOf<"/v1/lms/courses/{course_id}/quests/{quest_id}", "patch">
 export const served_patchLmsCourseQuest: Awaited<ReturnType<typeof patchLmsCourseQuest>> = gen_patchLmsCourseQuest
 
+// GET /v1/lms/admin/exam-templates — getLmsExamTemplates
+declare const gen_getLmsExamTemplates: ResponseOf<"/v1/lms/admin/exam-templates", "get">
+export const served_getLmsExamTemplates: Awaited<ReturnType<typeof getLmsExamTemplates>> = gen_getLmsExamTemplates
+
+// GET /v1/lms/exam-templates/{kind}/params-schema — getLmsExamParamsSchema
+declare const gen_getLmsExamParamsSchema: ResponseOf<"/v1/lms/exam-templates/{kind}/params-schema", "get">
+export const served_getLmsExamParamsSchema: Awaited<ReturnType<typeof getLmsExamParamsSchema>> = gen_getLmsExamParamsSchema
+
 // POST /v1/lms/courses/{course_id}/html-widgets — postLmsHtmlWidget
 declare const gen_postLmsHtmlWidget: ResponseOf<"/v1/lms/courses/{course_id}/html-widgets", "post">
 export const served_postLmsHtmlWidget: Awaited<ReturnType<typeof postLmsHtmlWidget>> = gen_postLmsHtmlWidget
@@ -1776,6 +1796,30 @@ export const served_postLmsHiddenTests: Awaited<ReturnType<typeof postLmsHiddenT
 // POST /v1/lms/steps/{step_id}/blocks/{block_id}/interactions/{interaction_id}/answer — postLmsInteractionAnswer
 declare const gen_postLmsInteractionAnswer: ResponseOf<"/v1/lms/steps/{step_id}/blocks/{block_id}/interactions/{interaction_id}/answer", "post">
 export const served_postLmsInteractionAnswer: Awaited<ReturnType<typeof postLmsInteractionAnswer>> = gen_postLmsInteractionAnswer
+
+// GET /v1/lms/learning/steps/{step_id}/blocks/{block_id}/position — getLmsVideoPosition
+declare const gen_getLmsVideoPosition: ResponseOf<"/v1/lms/learning/steps/{step_id}/blocks/{block_id}/position", "get">
+export const served_getLmsVideoPosition: Awaited<ReturnType<typeof getLmsVideoPosition>> = gen_getLmsVideoPosition
+
+// PUT /v1/lms/learning/steps/{step_id}/blocks/{block_id}/position — putLmsVideoPosition
+declare const gen_putLmsVideoPosition: ResponseOf<"/v1/lms/learning/steps/{step_id}/blocks/{block_id}/position", "put">
+export const served_putLmsVideoPosition: Awaited<ReturnType<typeof putLmsVideoPosition>> = gen_putLmsVideoPosition
+
+// GET /v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft — getLmsCodeDraft
+declare const gen_getLmsCodeDraft: ResponseOf<"/v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft", "get">
+export const served_getLmsCodeDraft: Awaited<ReturnType<typeof getLmsCodeDraft>> = gen_getLmsCodeDraft
+
+// PUT /v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft — putLmsCodeDraft
+declare const gen_putLmsCodeDraft: ResponseOf<"/v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft", "put">
+export const served_putLmsCodeDraft: Awaited<ReturnType<typeof putLmsCodeDraft>> = gen_putLmsCodeDraft
+
+// POST /v1/lms/learning/steps/{step_id}/blocks/{block_id}/grade — postLmsCodeGrade
+declare const gen_postLmsCodeGrade: ResponseOf<"/v1/lms/learning/steps/{step_id}/blocks/{block_id}/grade", "post">
+export const served_postLmsCodeGrade: Awaited<ReturnType<typeof postLmsCodeGrade>> = gen_postLmsCodeGrade
+
+// GET /v1/lms/runtimes — getLmsRuntimes
+declare const gen_getLmsRuntimes: ResponseOf<"/v1/lms/runtimes", "get">
+export const served_getLmsRuntimes: Awaited<ReturnType<typeof getLmsRuntimes>> = gen_getLmsRuntimes
 
 // GET /v1/lms/courses — getLmsCourses
 declare const gen_getLmsCourses: ResponseOf<"/v1/lms/courses", "get">
@@ -1869,6 +1913,18 @@ export const served_getPublicLmsCourses: Awaited<ReturnType<typeof getPublicLmsC
 declare const gen_getPublicLmsCourseStep: ResponseOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}", "get">
 export const served_getPublicLmsCourseStep: Awaited<ReturnType<typeof getPublicLmsCourseStep>> = gen_getPublicLmsCourseStep
 
+// POST /v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/attempt — postPublicLmsTestAttempt
+declare const gen_postPublicLmsTestAttempt: ResponseOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/attempt", "post">
+export const served_postPublicLmsTestAttempt: Awaited<ReturnType<typeof postPublicLmsTestAttempt>> = gen_postPublicLmsTestAttempt
+
+// POST /v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/check — postPublicLmsTestCheck
+declare const gen_postPublicLmsTestCheck: ResponseOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/check", "post">
+export const served_postPublicLmsTestCheck: Awaited<ReturnType<typeof postPublicLmsTestCheck>> = gen_postPublicLmsTestCheck
+
+// POST /v1/lms/public/courses/{course_id}/steps/{step_id}/code/{block_id}/grade — postPublicLmsCodeGrade
+declare const gen_postPublicLmsCodeGrade: ResponseOf<"/v1/lms/public/courses/{course_id}/steps/{step_id}/code/{block_id}/grade", "post">
+export const served_postPublicLmsCodeGrade: Awaited<ReturnType<typeof postPublicLmsCodeGrade>> = gen_postPublicLmsCodeGrade
+
 // GET /v1/lms/courses/{course_id}/settings — getLmsCourseSettings
 declare const gen_getLmsCourseSettings: ResponseOf<"/v1/lms/courses/{course_id}/settings", "get">
 export const served_getLmsCourseSettings: Awaited<ReturnType<typeof getLmsCourseSettings>> = gen_getLmsCourseSettings
@@ -1885,10 +1941,6 @@ export const served_postLmsCourseJoinCode: Awaited<ReturnType<typeof postLmsCour
 declare const gen_postLmsCourseLinkCheck: ResponseOf<"/v1/lms/courses/{course_id}/link-check", "post">
 export const served_postLmsCourseLinkCheck: Awaited<ReturnType<typeof postLmsCourseLinkCheck>> = gen_postLmsCourseLinkCheck
 
-// GET /v1/lms/public/courses/{slug}/landing — getPublicLmsCourseLanding
-declare const gen_getPublicLmsCourseLanding: ResponseOf<"/v1/lms/public/courses/{slug}/landing", "get">
-export const served_getPublicLmsCourseLanding: Awaited<ReturnType<typeof getPublicLmsCourseLanding>> = gen_getPublicLmsCourseLanding
-
 // GET /v1/lms/steps/{step_id}/tutor — getLmsTutor
 declare const gen_getLmsTutor: ResponseOf<"/v1/lms/steps/{step_id}/tutor", "get">
 export const served_getLmsTutor: Awaited<ReturnType<typeof getLmsTutor>> = gen_getLmsTutor
@@ -1896,6 +1948,10 @@ export const served_getLmsTutor: Awaited<ReturnType<typeof getLmsTutor>> = gen_g
 // POST /v1/lms/steps/{step_id}/tutor — postLmsTutor
 declare const gen_postLmsTutor: ResponseOf<"/v1/lms/steps/{step_id}/tutor", "post">
 export const served_postLmsTutor: Awaited<ReturnType<typeof postLmsTutor>> = gen_postLmsTutor
+
+// POST /v1/lms/steps/{step_id}/tutor/explain-mistake — postLmsTutorExplainMistake
+declare const gen_postLmsTutorExplainMistake: ResponseOf<"/v1/lms/steps/{step_id}/tutor/explain-mistake", "post">
+export const served_postLmsTutorExplainMistake: Awaited<ReturnType<typeof postLmsTutorExplainMistake>> = gen_postLmsTutorExplainMistake
 
 // POST /v1/lms/courses/{course_id}/steps/{step_id}/blocks/{block_id}/video-checks/suggest — postLmsVideoChecksSuggest
 declare const gen_postLmsVideoChecksSuggest: ResponseOf<"/v1/lms/courses/{course_id}/steps/{step_id}/blocks/{block_id}/video-checks/suggest", "post">
@@ -2277,6 +2333,14 @@ export const served_postOnboardingCertificatesDone: Awaited<ReturnType<typeof po
 declare const gen_postOnboardingRefreshEmis: ResponseOf<"/v1/me/onboarding/certificates/refresh-emis", "post">
 export const served_postOnboardingRefreshEmis: Awaited<ReturnType<typeof postOnboardingRefreshEmis>> = gen_postOnboardingRefreshEmis
 
+// GET /v1/onboarding/welcome — getWelcomeTour
+declare const gen_getWelcomeTour: ResponseOf<"/v1/onboarding/welcome", "get">
+export const served_getWelcomeTour: Awaited<ReturnType<typeof getWelcomeTour>> = gen_getWelcomeTour
+
+// POST /v1/onboarding/welcome/complete — completeWelcomeTour
+declare const gen_completeWelcomeTour: ResponseOf<"/v1/onboarding/welcome/complete", "post">
+export const served_completeWelcomeTour: Awaited<ReturnType<typeof completeWelcomeTour>> = gen_completeWelcomeTour
+
 // POST /v1/notebooks/{notebook_id}/presentation-plans — postPresentationPlan
 declare const gen_postPresentationPlan: ResponseOf<"/v1/notebooks/{notebook_id}/presentation-plans", "post">
 export const served_postPresentationPlan: Awaited<ReturnType<typeof postPresentationPlan>> = gen_postPresentationPlan
@@ -2573,6 +2637,14 @@ export const served_getFileShares: Awaited<ReturnType<typeof getFileShares>> = g
 declare const gen_postFileShareLink: ResponseOf<"/v1/files/{file_id}/shares/link", "post">
 export const served_postFileShareLink: Awaited<ReturnType<typeof postFileShareLink>> = gen_postFileShareLink
 
+// GET /v1/sp/groups — getSpGroups
+declare const gen_getSpGroups: ResponseOf<"/v1/sp/groups", "get">
+export const served_getSpGroups: Awaited<ReturnType<typeof getSpGroups>> = gen_getSpGroups
+
+// GET /v1/sp/groups/{group_id} — getSpGroup
+declare const gen_getSpGroup: ResponseOf<"/v1/sp/groups/{group_id}", "get">
+export const served_getSpGroup: Awaited<ReturnType<typeof getSpGroup>> = gen_getSpGroup
+
 // GET /v1/me/student-card — getMeStudentCard
 declare const gen_getMeStudentCard: ResponseOf<"/v1/me/student-card", "get">
 export const served_getMeStudentCard: Awaited<ReturnType<typeof getMeStudentCard>> = gen_getMeStudentCard
@@ -2584,6 +2656,26 @@ export const served_postMeStudentCardToken: Awaited<ReturnType<typeof postMeStud
 // POST /v1/me/student-card/wallet/google — postMeStudentCardGoogleWallet
 declare const gen_postMeStudentCardGoogleWallet: ResponseOf<"/v1/me/student-card/wallet/google", "post">
 export const served_postMeStudentCardGoogleWallet: Awaited<ReturnType<typeof postMeStudentCardGoogleWallet>> = gen_postMeStudentCardGoogleWallet
+
+// GET /v1/id/me/profile-privacy — getMeProfilePrivacy
+declare const gen_getMeProfilePrivacy: ResponseOf<"/v1/id/me/profile-privacy", "get">
+export const served_getMeProfilePrivacy: Awaited<ReturnType<typeof getMeProfilePrivacy>> = gen_getMeProfilePrivacy
+
+// PUT /v1/id/me/profile-privacy — putMeProfilePrivacy
+declare const gen_putMeProfilePrivacy: ResponseOf<"/v1/id/me/profile-privacy", "put">
+export const served_putMeProfilePrivacy: Awaited<ReturnType<typeof putMeProfilePrivacy>> = gen_putMeProfilePrivacy
+
+// POST /v1/id/me/profile-privacy/interests/import-admission — postMeProfileInterestsImport
+declare const gen_postMeProfileInterestsImport: ResponseOf<"/v1/id/me/profile-privacy/interests/import-admission", "post">
+export const served_postMeProfileInterestsImport: Awaited<ReturnType<typeof postMeProfileInterestsImport>> = gen_postMeProfileInterestsImport
+
+// GET /v1/sp/students/{user_id}/profile — getStudentProfile
+declare const gen_getStudentProfile: ResponseOf<"/v1/sp/students/{user_id}/profile", "get">
+export const served_getStudentProfile: Awaited<ReturnType<typeof getStudentProfile>> = gen_getStudentProfile
+
+// GET /v1/sp/students/search — searchStudents
+declare const gen_searchStudents: ResponseOf<"/v1/sp/students/search", "get">
+export const served_searchStudents: Awaited<ReturnType<typeof searchStudents>> = gen_searchStudents
 
 // GET /v1/me/teachers — getMeTeachers
 declare const gen_getMeTeachers: ResponseOf<"/v1/me/teachers", "get">

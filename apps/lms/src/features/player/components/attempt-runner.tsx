@@ -32,15 +32,19 @@ export function AttemptRunner({
   attempt,
   onSubmitted,
   onClosed,
+  check,
   saveDelayMs = ANSWER_SAVE_DELAY_MS,
 }: {
   attempt: AttemptView
   onSubmitted: (result: AttemptResult, answers: Record<string, Answer>) => void
   /** The server answered `lms/attempt-closed`: the attempt was already submitted (for example when time ran out). */
   onClosed: () => void
+  /** A guest attempt: the server keeps nothing, so answers stay on screen and Submit sends them all to be graded. */
+  check?: (answers: Record<string, Answer>) => Promise<AttemptResult>
   saveDelayMs?: number
 }) {
   const t = useT("test")
+  const tGuest = useT("guestPlay")
   const errorMessage = useErrorMessage()
   const [answers, setAnswers] = useState<Record<string, Answer>>(attempt.answers)
   const [saveState, setSaveState] = useState<SaveState>("idle")
@@ -108,8 +112,8 @@ export function AttemptRunner({
     setSubmitting(true)
     setSubmitError(null)
     try {
-      await flush()
-      const result = await postLmsAttemptSubmit(attempt.id)
+      if (!check) await flush()
+      const result = check ? await check(answersRef.current) : await postLmsAttemptSubmit(attempt.id)
       onSubmitted(result, answersRef.current)
     } catch (error) {
       if (closeIfClosed(error)) return
@@ -117,7 +121,7 @@ export function AttemptRunner({
       setSubmitError(error)
       setSubmitting(false)
     }
-  }, [attempt.id, closeIfClosed, flush, onSubmitted])
+  }, [attempt.id, check, closeIfClosed, flush, onSubmitted])
 
   const submitRef = useRef(submit)
   useEffect(() => {
@@ -136,6 +140,7 @@ export function AttemptRunner({
     const next = withAnswer(answersRef.current, questionId, answer)
     answersRef.current = next
     setAnswers(next)
+    if (check) return
     dirtyRef.current = true
     if (saveTimer.current !== null) window.clearTimeout(saveTimer.current)
     saveTimer.current = window.setTimeout(() => void flush(), saveDelayMs)
@@ -202,7 +207,9 @@ export function AttemptRunner({
 
       {submitError !== null ? (
         <Alert variant="destructive">
-          <AlertDescription>{errorMessage(submitError)}</AlertDescription>
+          <AlertDescription>
+            {isApiError(submitError) && submitError.status === 429 ? tGuest("rateLimited") : errorMessage(submitError)}
+          </AlertDescription>
         </Alert>
       ) : null}
 

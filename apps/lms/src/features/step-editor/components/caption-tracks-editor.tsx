@@ -7,6 +7,9 @@ import { type ChangeEvent, useId, useRef, useState } from "react"
 
 type Lang = CaptionTrack["lang"]
 
+/** A caption track as stored: an uploaded file (`file_id`) or, for an interactive video, a link (`url`). */
+export type EditableCaptionTrack = Omit<CaptionTrack, "file_id"> & { file_id: string | null; url?: string }
+
 const LANGS: Lang[] = ["uz", "ru", "en"]
 const VTT_ACCEPT = "text/vtt,.vtt"
 
@@ -17,9 +20,12 @@ const VTT_ACCEPT = "text/vtt,.vtt"
 export function CaptionTracksEditor({
   tracks,
   onChange,
+  allowUrl = false,
 }: {
-  tracks: CaptionTrack[]
-  onChange: (tracks: CaptionTrack[]) => void
+  tracks: EditableCaptionTrack[]
+  onChange: (tracks: EditableCaptionTrack[]) => void
+  /** Interactive video: a track may also be a link to a `.vtt` file instead of an upload. */
+  allowUrl?: boolean
 }) {
   const t = useT("stepEditor")
   const errorMessage = useErrorMessage()
@@ -38,11 +44,12 @@ export function CaptionTracksEditor({
         return
       }
       const current = tracks.find((track) => track.lang === lang)
-      const next: CaptionTrack = {
+      const next: EditableCaptionTrack = {
         lang,
         label: current?.label || t(`captions.languages.${lang}`),
         file_id: stored.id,
         default: current?.default ?? tracks.length === 0,
+        ...(allowUrl ? { url: "" } : {}),
       }
       onChange(LANGS.flatMap((code) => (code === lang ? [next] : tracks.filter((track) => track.lang === code))))
     } catch (caught) {
@@ -52,7 +59,24 @@ export function CaptionTracksEditor({
     }
   }
 
-  function update(lang: Lang, patch: Partial<CaptionTrack>) {
+  /** A caption track by link (no file): an empty link removes a track that has no file. */
+  function setUrl(lang: Lang, url: string) {
+    const current = tracks.find((track) => track.lang === lang)
+    if (!url && !current?.file_id) {
+      onChange(tracks.filter((track) => track.lang !== lang))
+      return
+    }
+    const next: EditableCaptionTrack = {
+      lang,
+      label: current?.label || t(`captions.languages.${lang}`),
+      file_id: null,
+      url,
+      default: current?.default ?? tracks.length === 0,
+    }
+    onChange(LANGS.flatMap((code) => (code === lang ? [next] : tracks.filter((track) => track.lang === code))))
+  }
+
+  function update(lang: Lang, patch: Partial<EditableCaptionTrack>) {
     onChange(
       tracks.map((track) =>
         track.lang === lang ? { ...track, ...patch } : patch.default ? { ...track, default: false } : track,
@@ -71,8 +95,10 @@ export function CaptionTracksEditor({
           track={tracks.find((track) => track.lang === lang) ?? null}
           busy={busy !== null}
           uploading={busy === lang}
+          allowUrl={allowUrl}
           onPick={(file) => void upload(lang, file)}
           onChange={(patch) => update(lang, patch)}
+          onUrl={(url) => setUrl(lang, url)}
           onRemove={() => onChange(tracks.filter((track) => track.lang !== lang))}
         />
       ))}
@@ -90,20 +116,25 @@ function CaptionRow({
   track,
   busy,
   uploading,
+  allowUrl,
   onPick,
   onChange,
+  onUrl,
   onRemove,
 }: {
   lang: Lang
-  track: CaptionTrack | null
+  track: EditableCaptionTrack | null
   busy: boolean
   uploading: boolean
+  allowUrl: boolean
   onPick: (file: File) => void
-  onChange: (patch: Partial<CaptionTrack>) => void
+  onChange: (patch: Partial<EditableCaptionTrack>) => void
+  onUrl: (url: string) => void
   onRemove: () => void
 }) {
   const t = useT("stepEditor")
   const labelId = useId()
+  const urlId = useId()
   const input = useRef<HTMLInputElement>(null)
   const language = t(`captions.languages.${lang}`)
 
@@ -165,6 +196,21 @@ function CaptionRow({
       ) : (
         <FieldDescription>{t("captions.none")}</FieldDescription>
       )}
+      {allowUrl && !track?.file_id ? (
+        <Field>
+          <FieldLabel htmlFor={urlId}>{t("captions.url")}</FieldLabel>
+          <Input
+            id={urlId}
+            type="url"
+            inputMode="url"
+            value={track?.url ?? ""}
+            placeholder="https://"
+            disabled={busy}
+            onChange={(event) => onUrl(event.target.value)}
+            className="h-11 md:h-8"
+          />
+        </Field>
+      ) : null}
     </div>
   )
 }

@@ -126,15 +126,6 @@ export function insertTable(state: TextState, rows = 2, columns = 2): TextState 
   return insertBlock(state, [header, rule, ...body].join("\n"), header.indexOf("H1"), 2)
 }
 
-/** An image from the files module: `![name](/files/<id>)`. */
-export function insertImage(state: TextState, alt: string, url: string): TextState {
-  const label = alt.replace(/[[\]\\]/g, "")
-  const markdown = `![${label}](${url})`
-  const text = state.text.slice(0, state.start) + markdown + state.text.slice(state.end)
-  const caret = state.start + markdown.length
-  return { text, start: caret, end: caret }
-}
-
 /** Inserts `block` on lines of its own and selects `length` characters at `offset` inside it. */
 function insertBlock(state: TextState, block: string, offset: number, length: number): TextState {
   const { text, start, end } = state

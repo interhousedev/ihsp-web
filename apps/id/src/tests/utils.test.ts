@@ -12,6 +12,7 @@ import {
   mcpServerUrl,
 } from "@ihsp/features-core/id-account"
 import { challengeUsedTarget, withChallenge } from "../features/shared/utils/challenge"
+import { guestReturnTarget } from "../features/login/utils/guest-return"
 import { isEmail } from "../features/shared/utils/is-email"
 import { toolsForScope } from "../features/consent/utils/scope-tools"
 import { scopeCatalog } from "@ihsp/test-utils"
@@ -109,5 +110,20 @@ describe("small helpers", () => {
   test("isEmail accepts addresses and rejects text", () => {
     expect(isEmail(" a@b.org ")).toBe(true)
     expect(isEmail("not-an-email")).toBe(false)
+  })
+})
+
+describe("guest return target", () => {
+  test("allows a course page of the LMS", () => {
+    expect(guestReturnTarget("http://localhost:3005/course/algebra/")).toBe("http://localhost:3005/course/algebra/")
+    expect(guestReturnTarget("/course/algebra/")).toBe("http://localhost:3005/course/algebra/")
+  })
+
+  test("refuses foreign hosts, other LMS pages and non-http schemes", () => {
+    expect(guestReturnTarget("https://evil.example/course/algebra/")).toBeNull()
+    expect(guestReturnTarget("http://localhost:3005.evil.example/course/a/")).toBeNull()
+    expect(guestReturnTarget("http://localhost:3005/admin/")).toBeNull()
+    expect(guestReturnTarget("javascript:alert(1)")).toBeNull()
+    expect(guestReturnTarget(null)).toBeNull()
   })
 })

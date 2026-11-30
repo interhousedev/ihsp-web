@@ -51,6 +51,7 @@ export function changedFields(base: CourseSettingsView, next: CourseSettingsView
     "banner_file_id",
     "accent_color",
     "language",
+    "languages",
     "level",
     "workload_hours_per_week",
     "duration_weeks",

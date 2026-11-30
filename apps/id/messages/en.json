@@ -37,6 +37,8 @@
     "orSignIn": "or sign in",
     "cantGetIn": "Reclaim the account with EMIS",
     "help": "Can't get in?",
+    "continueGuest": "Continue as a guest",
+    "guestNotice": "Progress is saved only on this device.",
     "helpLinks": "Help with login",
     "backToApp": "Back to the app",
     "channel": {
@@ -177,7 +179,8 @@
     "done": {
       "title": "Account created",
       "description": "Your login is {login}. Use it with the password you just set.",
-      "open": "Open {brand}"
+      "open": "Open {brand}",
+      "tour": "Take the tour"
     },
     "welcome": {
       "title": "Welcome to {appId}",
@@ -190,7 +193,8 @@
       "telegram": "Connect Telegram",
       "library": "Open library",
       "lms": "Open LMS",
-      "continue": "Continue"
+      "continue": "Continue",
+      "tour": "Take the tour"
     },
     "pickLink": "I don't remember my EMIS ID or haven't set a password",
     "cue": {
@@ -331,5 +335,80 @@
     "title": "Profile photo",
     "description": "Shown next to your name in the platform. JPEG or PNG, up to 5 MB.",
     "removeDescription": "Removing the photo shows your initials instead."
+  },
+  "welcome": {
+    "title": "Welcome to the ecosystem!",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "position": "Slide {current} of {total}",
+    "slidesLabel": "Tour slides",
+    "openMy": "Go to {appMy}",
+    "replay": "Watch the tour again",
+    "done": {
+      "title": "You're all set",
+      "description": "Everything you saw is waiting for you in {appMy}."
+    },
+    "seen": {
+      "title": "You've already seen the tour",
+      "description": "Open {appMy} to get going, or watch the tour again."
+    },
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri"
+    },
+    "slides": {
+      "my": {
+        "title": "{appMy}: your school day",
+        "description": "Timetable, grades, attendance, rating, groups and your profile in one place. Check today's lessons and new marks in a second."
+      },
+      "lms": {
+        "title": "Courses",
+        "description": "Online courses with lessons, tests and progress tracking. Open courses are available to everyone."
+      },
+      "library": {
+        "title": "Library",
+        "description": "Find books and textbooks of the lyceum library and read them online."
+      },
+      "study": {
+        "title": "Flashcards and notebooks",
+        "description": "Learn with spaced-repetition flashcards and ask questions about your own sources in notebooks."
+      },
+      "assistant": {
+        "title": "Assistant",
+        "description": "Ask the AI assistant about your timetable, homework or a topic you are studying."
+      },
+      "bot": {
+        "title": "Telegram bot",
+        "description": "Sign-in codes and notifications about grades and homework come straight to Telegram."
+      }
+    },
+    "screens": {
+      "timetable": "Timetable",
+      "grades": "Grades",
+      "attendance": "Attendance",
+      "rating": "Rating",
+      "groups": "Groups",
+      "profile": "Profile",
+      "certificates": "Certificates",
+      "security": "Security",
+      "courses": "My courses",
+      "library": "Library",
+      "flashcards": "Flashcards",
+      "due": "{count} cards to review",
+      "notebook": "Notebook",
+      "notebookAnswer": "Plants turn light, water and CO₂ into glucose and oxygen.",
+      "assistant": "Assistant",
+      "assistantAsk": "What do I have tomorrow?",
+      "assistantAnswer": "Tomorrow: Mathematics at 08:30, English at 09:20 and Physics at 10:20.",
+      "bot": "Telegram",
+      "botCode": "Your sign-in code: 482 913",
+      "botGrade": "New grade: Mathematics — 5",
+      "botHomework": "Homework due tomorrow: English, essay"
+    }
   }
 }

@@ -4,9 +4,19 @@
 import type { BlockResult } from "./lms-interactive"
 import type { Answer } from "./lms-learning"
 import type { Question } from "./lms-authoring"
+import type { components } from "../generated/openapi"
+
+type S = components["schemas"]
+type ExamView = S["LearningExamBlockView"]
 
 export type ExamKind = "sat" | "ap" | "custom"
-export type ExamCalculator = "none" | "scientific" | "graphing"
+export type ExamCalculator = ExamView["calculator"]
+/** `full`: scores and the review; `score`: scores only; `none`: neither. */
+export type ExamResults = NonNullable<ExamView["results"]>
+/** Rules of the sitting (custom exams set them; SAT and AP keep the defaults). */
+export type ExamSettings = Required<
+  Pick<ExamView, "break_sec" | "allow_back" | "shuffle_questions" | "shuffle_options" | "results" | "max_attempts">
+>
 /** Question types an exam module may ask. */
 export type ExamQuestionType = "single" | "multiple" | "number" | "text" | "free"
 
@@ -41,24 +51,48 @@ export type ExamBlock = {
   calculator: ExamCalculator
   sections: ExamSection[]
   scaling: ExamScaling | null
+  /** Values of the admin exam template's parameters for this block (e.g. `show_desmos`). */
+  template_params?: Record<string, boolean | string | number>
+} & Partial<ExamSettings>
+
+/** The runtime profile of a code block; `web` is a live HTML/CSS/JS preview, `validate` checks a config file. */
+export type CodeRuntime = "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate"
+/** Runtimes the server may grade on its own (`grading: "isolated"`). */
+export const ISOLATED_RUNTIMES: readonly CodeRuntime[] = ["c", "cpp", "python", "javascript", "sql"]
+export type CodeGrading = "browser" | "isolated"
+export type ValidateFormat = "yaml" | "json" | "toml" | "ini"
+export type WebFiles = { html: string; css: string; js: string }
+
+/**
+ * A test of a code block; a hidden test shows only its name to students. `stdin` feeds the program and
+ * `expected_stdout` (when set) is compared with its output; `code` is an assertion script of the runtime.
+ */
+export type CodeTest = {
+  id: string
+  name: string
+  code: string
+  stdin: string
+  expected_stdout: string
+  hidden: boolean
 }
-
-export type CodeLanguage = "python" | "javascript" | "sql"
-
-/** A test of a code block; a hidden test shows only its name to students. */
-export type CodeTest = { id: string; name: string; code: string; hidden: boolean }
 
 /** A runnable code block (authoring); `solution` never reaches students. */
 export type CodeBlock = {
   id: string
   type: "code"
-  language: CodeLanguage
+  runtime: CodeRuntime
   instructions: string
   starter: string
   solution: string
+  stdin_sample: string
   tests: CodeTest[]
-  /** 1000..30000, default 5000. */
+  /** 1000..60000, default 5000. */
   time_limit_ms: number
+  memory_mb: number
+  grading: CodeGrading
+  validate_format: ValidateFormat | null
+  json_schema: Record<string, unknown> | null
+  web_files: WebFiles | null
   graded: boolean
 }
 
@@ -67,8 +101,14 @@ export type HtmlBlock = {
   id: string
   type: "html"
   title: string
+  /** `upload`: a sandboxed package; `embed`: an approved provider page framed directly. */
+  source: "upload" | "embed"
   package_id: string
   entry: "index.html"
+  /** Embed mode: the provider page, normalised by the server (e.g. Scratch `/projects/{id}/embed`). */
+  embed_url: string
+  /** Upload mode: approved origins the widget may nest in its own frames. */
+  allowed_sources: string[]
   /** 200..2000, default 600. */
   height_px: number
   allow_fullscreen: boolean
@@ -91,35 +131,80 @@ export type LearningExamBlock = {
     modules: { id: string; title: string; time_limit_sec: number; questions_count: number }[]
   }[]
   scaling: ExamScaling | null
+  template_params?: Record<string, boolean | string | number>
   passed: boolean
   /** My exam result once finished (raw points). */
   result?: BlockResult | null
+} & Partial<ExamSettings>
+
+/** A test as the student sees it; hidden tests have empty `code`, `stdin` and `expected_stdout`. */
+export type LearningCodeTest = {
+  id: string
+  name: string
+  hidden: boolean
+  code: string
+  stdin: string
+  expected_stdout: string
 }
 
-/** A code block as the student sees it: no solution; hidden tests have empty `code`. */
+/** A code block as the student sees it: no solution; with `grading: "isolated"` hidden tests are not listed. */
 export type LearningCodeBlock = {
   id: string
   type: "code"
-  language: CodeLanguage
+  runtime: CodeRuntime
   instructions: string
   starter: string
-  tests: { id: string; name: string; hidden: boolean; code: string }[]
+  stdin_sample: string
+  tests: LearningCodeTest[]
   time_limit_ms: number
+  memory_mb: number
+  grading: CodeGrading
+  validate_format: ValidateFormat | null
+  json_schema: Record<string, unknown> | null
+  web_files: WebFiles | null
   graded: boolean
   passed: boolean
   /** My best reported score (graded blocks). */
   result?: BlockResult | null
 }
 
+/** My saved draft of a code block (empty fields when none is saved). */
+export type LearningCodeDraft = { source: string; stdin: string; files?: WebFiles | null }
+
+/** POST .../grade: source code, or a WebAssembly module compiled in the browser (c/cpp). */
+export type LearningGradeBody = { source: string | null; wasm_b64: string | null; stdin?: string | null }
+
+export type LearningGradeTestResult = {
+  test_id: string
+  passed: boolean
+  hidden: boolean
+  stdout?: string | null
+  /** For hidden tests only an error category. */
+  error?: string | null
+}
+
+/** The server's grade: `passed` of `total` tests; `score` is 0..100. */
+export type LearningGrade = { passed: number; total: number; score: number; results: LearningGradeTestResult[] }
+
+/** An active runtime: its files are served same-origin under `base_url`; `entry` is the loader file. */
+export type ActiveRuntime = { runtime: string; version: string; base_url: string; entry: string }
+
 /** The hidden tests of a graded code block, fetched on submit. */
-export type LearningHiddenTests = { tests: { id: string; name: string; hidden: boolean; code: string }[] }
+export type LearningHiddenTests = { tests: LearningCodeTest[] }
 
 export type LearningHtmlBlock = {
   id: string
   type: "html"
   title: string
+  source: "upload" | "embed"
   package_id: string
   entry: string
+  embed_url: string
+  /** The provider's own page: always offered as "open in a new tab". */
+  open_url: string
+  /** Embed mode: the origin the frame loads from. */
+  frame_origin: string
+  allowed_sources: string[]
   height_px: number
   allow_fullscreen: boolean
   graded: boolean
@@ -149,7 +234,11 @@ export type ExamQuestion = {
   prompt: string
   points: number
   options?: { id: string; text: string }[] | null
+  passage?: S["LearningAttemptQuestionView"]["passage"]
 }
+
+/** The rendered admin exam template of one question, per device. */
+export type ExamQuestionFrame = { question_id: string; desktop_url: string; mobile_url: string }
 
 /** The open module: its server deadline, questions and my saved answers. */
 export type ExamModuleRun = ExamModuleRef & {
@@ -157,6 +246,10 @@ export type ExamModuleRun = ExamModuleRef & {
   deadline_at: string
   questions: ExamQuestion[]
   answers: Record<string, Answer>
+  /** Template pages per question (sandboxed iframes); empty when the exam kind has no template. */
+  frames?: ExamQuestionFrame[]
+  /** Furthest answered question (run order); without `allow_back`, earlier ones are locked. */
+  reached?: S["LearningExamModuleRunView"]["reached"]
 }
 
 export type ExamSectionScore = {
@@ -204,6 +297,9 @@ export type ExamSession = {
   next: ExamModuleRef | null
   next_is_new_section: boolean
   result: ExamResult | null
+  /** 1-based number of this sitting and the retakes still allowed after it. */
+  attempt?: S["LearningExamSessionView"]["attempt"]
+  attempts_left?: S["LearningExamSessionView"]["attempts_left"]
 }
 
 export type AiReviewTemplate = "review_table" | "rubric_checklist" | "strengths_cards" | "image_gallery"
@@ -230,6 +326,8 @@ export type AiReviewBlock = {
   /** At most 10. */
   reference_files: AiReviewFile[]
   web_search: boolean
+  /** Allow the reviewer to use external sources (default false). */
+  external_sources?: boolean
   /** At most 30, each up to 200 characters. */
   private_topics: string[]
   /** 1..20, default 3. */

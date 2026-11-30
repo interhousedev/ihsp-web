@@ -4392,6 +4392,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/lms/runtimes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Runtime Assets
+         * @description Every runtime version with status and progress, plus suggestions.
+         */
+        get: operations["list_runtime_assets_v1_admin_lms_runtimes_get"];
+        /**
+         * Upsert Runtime Asset
+         * @description Save a runtime version; downloading starts in the background.
+         */
+        put: operations["upsert_runtime_asset_v1_admin_lms_runtimes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/lms/runtimes/{asset_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate Runtime Asset
+         * @description Switch the runtime to a ready version (rollback).
+         */
+        post: operations["activate_runtime_asset_v1_admin_lms_runtimes__asset_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/lms/runtimes/{asset_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Runtime Asset
+         * @description Download a version again.
+         */
+        post: operations["retry_runtime_asset_v1_admin_lms_runtimes__asset_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/login-cues": {
         parameters: {
             query?: never;
@@ -14803,6 +14867,50 @@ export interface paths {
         patch: operations["patch_preferences_v1_id_me_preferences_patch"];
         trace?: never;
     };
+    "/v1/id/me/profile-privacy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profile Privacy
+         * @description Return the caller's privacy (defaults until the first save).
+         */
+        get: operations["get_profile_privacy_v1_id_me_profile_privacy_get"];
+        /**
+         * Put Profile Privacy
+         * @description Save the choices and confirm them.
+         */
+        put: operations["put_profile_privacy_v1_id_me_profile_privacy_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/id/me/profile-privacy/interests/import-admission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Admission Interests
+         * @description Draft interests from the caller's admission application; nothing is saved.
+         */
+        post: operations["import_admission_interests_v1_id_me_profile_privacy_interests_import_admission_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/id/me/security": {
         parameters: {
             query?: never;
@@ -16155,6 +16263,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lms/admin/exam-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Exam Templates
+         * @description List the effective template of every kind and device (built-ins too).
+         */
+        get: operations["list_exam_templates_v1_lms_admin_exam_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/admin/exam-templates/{kind}/{variant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Exam Template
+         * @description Return the stored template, else the built-in one (404 when none).
+         */
+        get: operations["get_exam_template_v1_lms_admin_exam_templates__kind___variant__get"];
+        /**
+         * Put Exam Template
+         * @description Check (422 with the line of a syntax error) and store a template.
+         */
+        put: operations["put_exam_template_v1_lms_admin_exam_templates__kind___variant__put"];
+        post?: never;
+        /**
+         * Delete Exam Template
+         * @description Delete the stored template; the built-in one applies again.
+         */
+        delete: operations["delete_exam_template_v1_lms_admin_exam_templates__kind___variant__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/admin/exam-templates/{kind}/{variant}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Exam Template
+         * @description Render an unsaved template with a sample question.
+         */
+        post: operations["preview_exam_template_v1_lms_admin_exam_templates__kind___variant__preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lms/ai-review/sessions/{session_id}": {
         parameters: {
             query?: never;
@@ -16355,6 +16531,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lms/badges/{badge_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Badge Image
+         * @description Redirect to the badge image of a signed URL or a publicly viewable course.
+         */
+        get: operations["get_badge_image_v1_lms_badges__badge_id__image_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lms/coach/sessions/{session_id}/close": {
         parameters: {
             query?: never;
@@ -16369,26 +16565,6 @@ export interface paths {
          * @description Close the session once; a repeat returns the stored outcome.
          */
         post: operations["lms_close_coach_session"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/lms/coach/sessions/{session_id}/explain-mistake": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Coach Explain Mistake
-         * @description Explain what is wrong in an answer without giving the solution.
-         */
-        post: operations["lms_coach_explain_mistake"];
         delete?: never;
         options?: never;
         head?: never;
@@ -16631,6 +16807,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lms/courses/{course_id}/banner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Course Banner
+         * @description Redirect to the banner; public courses for anyone, others need access.
+         */
+        get: operations["get_course_banner_v1_lms_courses__course_id__banner_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lms/courses/{course_id}/coach/insights": {
         parameters: {
             query?: never;
@@ -16685,6 +16881,26 @@ export interface paths {
          * @description Copy the course draft as "<title> (copy)" owned by the caller (editors).
          */
         post: operations["copy_course_v1_lms_courses__course_id__copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/courses/{course_id}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Course Cover
+         * @description Redirect to the cover; public courses for anyone, others need access.
+         */
+        get: operations["get_course_cover_v1_lms_courses__course_id__cover_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17270,7 +17486,7 @@ export interface paths {
         };
         /**
          * Get Step
-         * @description Return the live step without correct answers, with the caller's state.
+         * @description Return the live step in `lang` (source fallback), with the caller's state.
          */
         get: operations["get_step_v1_lms_courses__course_id__steps__step_id__get"];
         put?: never;
@@ -17295,6 +17511,70 @@ export interface paths {
          */
         put: operations["set_step_access_v1_lms_courses__course_id__steps__step_id__access_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/courses/{course_id}/steps/{step_id}/block-variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Block Variants
+         * @description Return every block of the step draft with its variant in ``lang``.
+         */
+        get: operations["get_block_variants_v1_lms_courses__course_id__steps__step_id__block_variants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/courses/{course_id}/steps/{step_id}/block-variants/{block_id}/{lang}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Block Variant
+         * @description Store the variant (idempotent per step, block and language).
+         */
+        put: operations["save_block_variant_v1_lms_courses__course_id__steps__step_id__block_variants__block_id___lang__put"];
+        post?: never;
+        /**
+         * Delete Block Variant
+         * @description Remove the variant; the block falls back to field translations.
+         */
+        delete: operations["delete_block_variant_v1_lms_courses__course_id__steps__step_id__block_variants__block_id___lang__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/courses/{course_id}/steps/{step_id}/block-variants/{block_id}/{lang}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Block Variant
+         * @description Mark the variant reviewed.
+         */
+        post: operations["review_block_variant_v1_lms_courses__course_id__steps__step_id__block_variants__block_id___lang__review_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17372,7 +17652,7 @@ export interface paths {
         put?: never;
         /**
          * Get Hidden Tests
-         * @description Return the hidden tests of a graded code block to run them on submit.
+         * @description Return the hidden tests of a graded code block (of one language) to run them.
          */
         post: operations["get_hidden_tests_v1_lms_courses__course_id__steps__step_id__blocks__block_id__hidden_tests_post"];
         delete?: never;
@@ -17525,6 +17805,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lms/courses/{course_id}/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Translations
+         * @description Return every source field with its translation and state.
+         */
+        get: operations["get_translations_v1_lms_courses__course_id__translations_get"];
+        /**
+         * Save Translations
+         * @description Store the translations; return the touched fields.
+         */
+        put: operations["save_translations_v1_lms_courses__course_id__translations_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/courses/{course_id}/translations/ai-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Translations
+         * @description Queue an AI draft; a repeat within 5 minutes returns the same job.
+         */
+        post: operations["draft_translations_v1_lms_courses__course_id__translations_ai_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/courses/{course_id}/translations/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Translations
+         * @description Mark the drafts reviewed; return the touched fields.
+         */
+        post: operations["review_translations_v1_lms_courses__course_id__translations_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lms/courses/{course_id}/versions": {
         parameters: {
             query?: never;
@@ -17594,7 +17938,7 @@ export interface paths {
         };
         /**
          * Get Course
-         * @description Show the course: description, staff, outline and the caller's progress.
+         * @description Show the course in `lang`: description, staff, outline and my progress.
          */
         get: operations["get_course_v1_lms_courses__slug__get"];
         put?: never;
@@ -17614,10 +17958,34 @@ export interface paths {
         };
         /**
          * Get Course Landing
-         * @description Describe the course; `?preview=1` shows drafts to people who can edit.
+         * @description Describe the course in `lang`; `?preview=1` shows drafts to editors.
          */
         get: operations["get_course_landing_v1_lms_courses__slug__landing_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/embed-origins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Embed Origins
+         * @description Return the built-in origins, then the ones administrators added.
+         */
+        get: operations["list_embed_origins_v1_lms_embed_origins_get"];
+        /**
+         * Put Embed Origins
+         * @description Replace the added origins; returns the whole list (422 for a bad origin).
+         */
+        put: operations["put_embed_origins_v1_lms_embed_origins_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -17765,6 +18133,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lms/exam-render/{course_id}/{step_id}/{block_id}/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Render Exam Question
+         * @description Serve one question rendered by the exam template (signed, no cookie).
+         */
+        get: operations["render_exam_question_v1_lms_exam_render__course_id___step_id___block_id___question_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/exam-templates/{kind}/params-schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exam Template Params Schema
+         * @description The parameters an exam block of the kind may set (desktop and mobile).
+         */
+        get: operations["exam_template_params_schema_v1_lms_exam_templates__kind__params_schema_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lms/imports/{job_id}": {
         parameters: {
             query?: never;
@@ -17799,6 +18207,78 @@ export interface paths {
          * @description Join with an invite code (rate limited); a wrong code is a 404.
          */
         post: operations["join_v1_lms_join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Code Draft
+         * @description Return my draft of a code block (empty fields when none is saved).
+         */
+        get: operations["get_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_get"];
+        /**
+         * Put Code Draft
+         * @description Replace my draft of a code block.
+         */
+        put: operations["put_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grade Code
+         * @description Grade my submission against the block's tests on the server and keep the score.
+         *
+         *     Hidden tests report only whether they passed and an error category. A retry
+         *     with the same ``Idempotency-Key`` returns the first grade without grading or
+         *     counting it again.
+         */
+        post: operations["grade_code_v1_lms_learning_steps__step_id__blocks__block_id__grade_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/learning/steps/{step_id}/blocks/{block_id}/position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Video Position
+         * @description Return where I stopped in an interactive video.
+         */
+        get: operations["get_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_get"];
+        /**
+         * Save Video Position
+         * @description Remember where I stopped in an interactive video.
+         */
+        put: operations["save_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17934,11 +18414,77 @@ export interface paths {
         };
         /**
          * Get Public Step
-         * @description Return a lesson of a public course without answers or personal state.
+         * @description Return a public lesson in `lang`, without answers or personal state.
          */
         get: operations["get_public_step_v1_lms_public_courses__course_id__steps__step_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/public/courses/{course_id}/steps/{step_id}/code/{block_id}/grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grade Public Code
+         * @description Grade a guest's code against the block's tests; the score is not kept.
+         *
+         *     Hidden tests report only whether they passed and an error category. Limited
+         *     per client address and per course; a retry with the same ``Idempotency-Key``
+         *     replays the first grade.
+         */
+        post: operations["grade_public_code_v1_lms_public_courses__course_id__steps__step_id__code__block_id__grade_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/attempt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Public Test
+         * @description Draw a guest variant of a test; nothing is stored, keep the id to check it.
+         */
+        post: operations["start_public_test_v1_lms_public_courses__course_id__steps__step_id__tests__block_id__attempt_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/public/courses/{course_id}/steps/{step_id}/tests/{block_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Public Test
+         * @description Grade a guest's answers; correct answers follow the test's reveal rule.
+         *
+         *     Attempts are not counted, so "after the last attempt" never reveals them.
+         */
+        post: operations["check_public_test_v1_lms_public_courses__course_id__steps__step_id__tests__block_id__check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17954,7 +18500,7 @@ export interface paths {
         };
         /**
          * Get Public Course
-         * @description Show a public course: description, staff names and outline, no progress.
+         * @description Show a public course in `lang`: description, staff names and outline.
          */
         get: operations["get_public_course_v1_lms_public_courses__slug__get"];
         put?: never;
@@ -17974,9 +18520,49 @@ export interface paths {
         };
         /**
          * Get Public Course Landing
-         * @description Describe a public course (what it teaches, authors, syllabus).
+         * @description Describe a public course in `lang` (what it teaches, authors, syllabus).
          */
         get: operations["get_public_course_landing_v1_lms_public_courses__slug__landing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/runtimes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Active Runtimes
+         * @description The active version of every runtime that has one.
+         */
+        get: operations["list_active_runtimes_v1_lms_runtimes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/runtimes/{runtime}/{version}/{path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Runtime File
+         * @description Stream one runtime file from object storage (versioned, immutable).
+         */
+        get: operations["get_runtime_file_v1_lms_runtimes__runtime___version___path__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -18081,6 +18667,9 @@ export interface paths {
         /**
          * Start Exam Module
          * @description Begin the next module (or return the open one) with its questions.
+         *
+         *     ``retake=true`` on a finished sitting starts a new attempt when the exam's
+         *     ``max_attempts`` allows one; otherwise the finished sitting is returned.
          */
         post: operations["start_exam_module_v1_lms_steps__step_id__blocks__block_id__exam_start_post"];
         delete?: never;
@@ -18355,6 +18944,26 @@ export interface paths {
          * @description Ask the Socratic tutor about the step; it hints and never gives answers.
          */
         post: operations["lms_ask_tutor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lms/steps/{step_id}/tutor/explain-mistake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explain Mistake
+         * @description Explain a missed question in the tutor chat; the server reads the attempt.
+         */
+        post: operations["lms_tutor_explain_mistake"];
         delete?: never;
         options?: never;
         head?: never;
@@ -22242,6 +22851,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/onboarding/welcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Welcome
+         * @description When the caller finished the welcome tour (null: show it).
+         */
+        get: operations["get_welcome_v1_onboarding_welcome_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/onboarding/welcome/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Welcome
+         * @description Mark the welcome tour finished or skipped; it is not shown again.
+         */
+        post: operations["complete_welcome_v1_onboarding_welcome_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/admission/essay-review/comments": {
         parameters: {
             query?: never;
@@ -22536,6 +23185,106 @@ export interface paths {
          * @description Create a public share of the caller's chat or flash card set (SHR-1).
          */
         post: operations["create_share_v1_shares_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sp/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Groups
+         * @description List the groups, sorted naturally by name.
+         */
+        get: operations["list_groups_v1_sp_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sp/groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Group
+         * @description Return a group; the roster is null for outsiders when the group hides it.
+         */
+        get: operations["get_group_v1_sp_groups__group_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sp/groups/{group_id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Visibility
+         * @description Show or hide the roster; only the curator or an admin may.
+         */
+        put: operations["set_visibility_v1_sp_groups__group_id__visibility_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sp/students/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search students by name (up to 20)
+         * @description Find active students by name (at least 2 characters, at most 20 results).
+         */
+        get: operations["search_students_v1_sp_students_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sp/students/{user_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Student Profile
+         * @description Return a student's profile as the caller may see it.
+         */
+        get: operations["get_student_profile_v1_sp_students__user_id__profile_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -24217,6 +24966,20 @@ export interface components {
             activation_url: string;
         };
         /**
+         * ActiveRuntimeResponse
+         * @description An active runtime version for the browser loader.
+         */
+        ActiveRuntimeResponse: {
+            /** Base Url */
+            base_url: string;
+            /** Entry */
+            entry: string;
+            /** Runtime */
+            runtime: string;
+            /** Version */
+            version: string;
+        };
+        /**
          * AddCardsBody
          * @description POST /v1/me/flashcard-sets/{id}/cards: a batch appended to the set.
          */
@@ -25051,6 +25814,11 @@ export interface components {
             accepted_types?: ("pdf" | "docx" | "pptx" | "image" | "text")[];
             /** Criteria */
             criteria?: components["schemas"]["AiReviewCriterion"][];
+            /**
+             * External Sources
+             * @default false
+             */
+            external_sources: boolean;
             /**
              * Id
              * @default
@@ -27460,6 +28228,62 @@ export interface components {
             type: "single" | "multiple" | "text" | "number" | "sorting" | "matching" | "table" | "blanks" | "random_number" | "formula" | "free" | "code";
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * BlockVariantBody
+         * @description The full translated block; grading data is taken from the source.
+         */
+        BlockVariantBody: {
+            /** Block */
+            block: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * BlockVariantView
+         * @description One block of the step draft with its variant in the target language.
+         */
+        BlockVariantView: {
+            /** Block */
+            block: {
+                [key: string]: unknown;
+            } | null;
+            /** Block Id */
+            block_id: string;
+            /** Block Type */
+            block_type: string;
+            /** Lang */
+            lang: string;
+            /** Origin */
+            origin: ("ai" | "human") | null;
+            /** Review */
+            review: ("draft" | "reviewed") | null;
+            /** Source */
+            source: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "missing" | "stale" | "current";
+        };
+        /**
+         * BlockVariantsView
+         * @description The blocks of a step draft and their variants in one language.
+         */
+        BlockVariantsView: {
+            /** Blocks */
+            blocks: components["schemas"]["BlockVariantView"][];
+            /** Lang */
+            lang: string;
+            /** Source Lang */
+            source_lang: string;
+            /**
+             * Step Id
+             * Format: uuid
+             */
+            step_id: string;
         };
         /**
          * BoardCountsResponse
@@ -30407,7 +31231,17 @@ export interface components {
         };
         /**
          * CodeBlock
-         * @description A runnable code panel with starter code, an author solution and tests.
+         * @description A runnable code panel: a runtime profile, starter code, a solution and tests.
+         *
+         *     ``time_limit_ms`` and ``memory_mb`` take the runtime's defaults when omitted
+         *     and may not exceed its maximums. ``grading="isolated"`` (server-side, private
+         *     tests) is allowed only for runtimes that support it.
+         *
+         *     ``languages`` (optional) lets the learner pick one of several runtimes;
+         *     ``runtime`` is the default and always one of them. ``variants`` holds the
+         *     starter code, solution and tests of the other languages; the default
+         *     language keeps the block's own ``starter``, ``solution`` and ``tests`` unless
+         *     a variant overrides them. A block without ``languages`` has one language.
          */
         "CodeBlock-Input": {
             /**
@@ -30415,6 +31249,12 @@ export interface components {
              * @default false
              */
             graded: boolean;
+            /**
+             * Grading
+             * @default browser
+             * @enum {string}
+             */
+            grading: "browser" | "isolated";
             /**
              * Id
              * @default
@@ -30425,12 +31265,23 @@ export interface components {
              * @default
              */
             instructions: string;
+            /** Json Schema */
+            json_schema?: {
+                [key: string]: unknown;
+            } | null;
+            /** Languages */
+            languages?: ("javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate")[];
             /**
-             * Language
+             * Memory Mb
+             * @default 256
+             */
+            memory_mb: number;
+            /**
+             * Runtime
              * @default python
              * @enum {string}
              */
-            language: "python" | "javascript" | "sql";
+            runtime: "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate";
             /**
              * Solution
              * @default
@@ -30441,6 +31292,11 @@ export interface components {
              * @default
              */
             starter: string;
+            /**
+             * Stdin Sample
+             * @default
+             */
+            stdin_sample: string;
             /** Tests */
             tests?: components["schemas"]["CodeTest"][];
             /**
@@ -30453,6 +31309,13 @@ export interface components {
              * @enum {string}
              */
             type: "code";
+            /** Validate Format */
+            validate_format?: ("yaml" | "json" | "toml" | "ini") | null;
+            /** Variants */
+            variants?: {
+                [key: string]: components["schemas"]["CodeVariant"];
+            };
+            web_files?: components["schemas"]["WebFiles"] | null;
         };
         /**
          * CodeBody
@@ -30484,7 +31347,12 @@ export interface components {
         };
         /**
          * CodeTest
-         * @description A test of a code block; hidden tests show only their name to students.
+         * @description A test of a code block.
+         *
+         *     ``code`` is an assertion script (JavaScript, SQL, Python and the like);
+         *     ``stdin`` and ``expected_stdout`` make an input/output test (C, C++ and any
+         *     runtime with standard input). Hidden tests show only their name to students,
+         *     and in isolated grading are not sent to the browser at all.
          */
         CodeTest: {
             /**
@@ -30492,6 +31360,11 @@ export interface components {
              * @default
              */
             code: string;
+            /**
+             * Expected Stdout
+             * @default
+             */
+            expected_stdout: string;
             /**
              * Hidden
              * @default false
@@ -30507,6 +31380,29 @@ export interface components {
              * @default
              */
             name: string;
+            /**
+             * Stdin
+             * @default
+             */
+            stdin: string;
+        };
+        /**
+         * CodeVariant
+         * @description The starter code, solution and tests of one language of a code block.
+         */
+        CodeVariant: {
+            /**
+             * Solution
+             * @default
+             */
+            solution: string;
+            /**
+             * Starter Code
+             * @default
+             */
+            starter_code: string;
+            /** Tests */
+            tests?: components["schemas"]["CodeTest"][];
         };
         /**
          * CollectionDetailResponse
@@ -31794,6 +32690,11 @@ export interface components {
             invite_code: string | null;
             /** Language */
             language: string;
+            /**
+             * Languages
+             * @default []
+             */
+            languages: string[];
             /** Level */
             level: string | null;
             /** Lock Version */
@@ -33236,6 +34137,82 @@ export interface components {
          */
         Direction: "in" | "out";
         /**
+         * DirectoryGroupDetailResponse
+         * @description A group with its roster; ``students`` is null while the roster is hidden.
+         */
+        DirectoryGroupDetailResponse: {
+            curator: components["schemas"]["DirectoryPersonResponse"] | null;
+            /** Grade */
+            grade: number | null;
+            head_student: components["schemas"]["DirectoryPersonResponse"] | null;
+            /** Homeroom */
+            homeroom: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Students */
+            students: components["schemas"]["DirectoryStudentResponse"][] | null;
+            /** Students Count */
+            students_count: number;
+            /** Students Hidden */
+            students_hidden: boolean;
+        };
+        /**
+         * DirectoryGroupResponse
+         * @description A group in the directory.
+         */
+        DirectoryGroupResponse: {
+            curator: components["schemas"]["DirectoryPersonResponse"] | null;
+            /** Grade */
+            grade: number | null;
+            head_student: components["schemas"]["DirectoryPersonResponse"] | null;
+            /** Homeroom */
+            homeroom: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Students Count */
+            students_count: number;
+            /** Students Hidden */
+            students_hidden: boolean;
+        };
+        /**
+         * DirectoryPersonResponse
+         * @description A person of a group.
+         */
+        DirectoryPersonResponse: {
+            /** Full Name */
+            full_name: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * DirectoryStudentResponse
+         * @description A roster row.
+         */
+        DirectoryStudentResponse: {
+            /** Full Name */
+            full_name: string;
+            /** Photo Url */
+            photo_url: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
          * DisableBody
          * @description Why a link is disabled.
          */
@@ -33654,6 +34631,48 @@ export interface components {
             new_email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * EmbedOriginItem
+         * @description One approved origin.
+         */
+        EmbedOriginItem: {
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /**
+             * Origin
+             * @description `https://host`.
+             */
+            origin: string;
+        };
+        /**
+         * EmbedOriginResponse
+         * @description An approved origin; `builtin` ones cannot be removed.
+         */
+        EmbedOriginResponse: {
+            /** Builtin */
+            builtin: boolean;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /**
+             * Origin
+             * @description `https://host`.
+             */
+            origin: string;
+        };
+        /**
+         * EmbedOriginsBody
+         * @description The full list of added origins (built-in ones are implied).
+         */
+        EmbedOriginsBody: {
+            /** Origins */
+            origins: components["schemas"]["EmbedOriginItem"][];
         };
         /**
          * EmisCertificateResponse
@@ -34865,11 +35884,21 @@ export interface components {
          */
         "ExamBlock-Input": {
             /**
+             * Allow Back
+             * @default true
+             */
+            allow_back: boolean;
+            /**
+             * Break Sec
+             * @default 0
+             */
+            break_sec: number;
+            /**
              * Calculator
              * @default none
              * @enum {string}
              */
-            calculator: "none" | "scientific" | "graphing";
+            calculator: "none" | "scientific" | "graphing" | "desmos";
             /**
              * Directions
              * @default
@@ -34887,13 +35916,38 @@ export interface components {
              */
             kind: "sat" | "ap" | "custom";
             /**
+             * Max Attempts
+             * @default 1
+             */
+            max_attempts: number;
+            /**
              * Reference Sheet
              * @default
              */
             reference_sheet: string;
+            /**
+             * Results
+             * @default full
+             * @enum {string}
+             */
+            results: "full" | "score" | "none";
             scaling?: components["schemas"]["ExamScaling"] | null;
             /** Sections */
             sections?: components["schemas"]["ExamSection"][];
+            /**
+             * Shuffle Options
+             * @default false
+             */
+            shuffle_options: boolean;
+            /**
+             * Shuffle Questions
+             * @default false
+             */
+            shuffle_questions: boolean;
+            /** Template Params */
+            template_params?: {
+                [key: string]: boolean | string | number;
+            };
             /**
              * Title
              * @default
@@ -35042,6 +36096,85 @@ export interface components {
              * @default
              */
             title: string;
+        };
+        /**
+         * ExamTemplatePreviewRequest
+         * @description An unsaved template rendered with a sample question.
+         */
+        ExamTemplatePreviewRequest: {
+            /**
+             * Lang
+             * @default en
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /** Params */
+            params?: {
+                [key: string]: boolean | string | number;
+            };
+            /** Params Schema */
+            params_schema?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Question Type
+             * @default single
+             * @enum {string}
+             */
+            question_type: "single" | "multiple" | "number" | "text" | "free";
+            /** Source */
+            source: string;
+            /**
+             * With Passage
+             * @default false
+             */
+            with_passage: boolean;
+        };
+        /**
+         * ExamTemplatePreviewResponse
+         * @description The rendered preview (for an iframe ``srcdoc`` with ``sandbox``).
+         */
+        ExamTemplatePreviewResponse: {
+            /** Frames */
+            frames: string[];
+            /** Html */
+            html: string;
+        };
+        /**
+         * ExamTemplateResponse
+         * @description The effective template of one exam kind and device.
+         */
+        ExamTemplateResponse: {
+            /** Builtin */
+            builtin: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "sat" | "ap" | "custom";
+            /** Params Schema */
+            params_schema: components["schemas"]["TemplateParam"][];
+            /** Source */
+            source: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "desktop" | "mobile";
+        };
+        /**
+         * ExamTemplateUpsert
+         * @description A new template source and its parameters.
+         */
+        ExamTemplateUpsert: {
+            /** Params Schema */
+            params_schema?: {
+                [key: string]: unknown;
+            }[];
+            /** Source */
+            source: string;
         };
         /**
          * ExcludedRefResponse
@@ -35635,14 +36768,6 @@ export interface components {
             note?: string | null;
             /** Score */
             score: number;
-        };
-        /**
-         * ExplainBody
-         * @description The answer the learner wants explained.
-         */
-        ExplainBody: {
-            /** Answer */
-            answer: string;
         };
         /**
          * ExportBody
@@ -36515,7 +37640,7 @@ export interface components {
         FlashcardsBlockInput: {
             /**
              * Cards
-             * @description Cards to add (at most 200).
+             * @description Cards to add.
              */
             cards: components["schemas"]["FlashcardInput"][];
             /**
@@ -36901,6 +38026,8 @@ export interface components {
             head_student: components["schemas"]["app__interfaces__http__v1__admin_schedule__shared_schemas__PersonRefResponse"] | null;
             /** Hidden */
             hidden: boolean;
+            /** Homeroom */
+            homeroom?: string | null;
             /**
              * Id
              * Format: uuid
@@ -36919,6 +38046,11 @@ export interface components {
             students: components["schemas"]["GroupStudentResponse"][];
             /** Students Count */
             students_count: number;
+            /**
+             * Students Hidden
+             * @default false
+             */
+            students_hidden: boolean;
             /** Subgroups Assigned */
             subgroups_assigned: number;
             /** Unregistered Count */
@@ -36983,10 +38115,14 @@ export interface components {
             current_semester?: number | null;
             /** Head Student Id */
             head_student_id?: string | null;
+            /** Homeroom */
+            homeroom?: string | null;
             /** Name */
             name?: string | null;
             /** Status */
             status?: ("active" | "archived") | null;
+            /** Students Hidden */
+            students_hidden?: boolean | null;
         };
         /**
          * GroupPlace
@@ -37814,7 +38950,11 @@ export interface components {
         };
         /**
          * HtmlBlock
-         * @description An author-uploaded custom HTML widget, served sandboxed.
+         * @description A custom HTML widget: an uploaded package served sandboxed, or an embed.
+         *
+         *     ``source="embed"`` frames an approved provider page (``embed_url``, stored
+         *     normalised); ``source="upload"`` serves the package, which may frame only the
+         *     approved origins listed in ``allowed_sources``.
          */
         "HtmlBlock-Input": {
             /**
@@ -37822,6 +38962,13 @@ export interface components {
              * @default false
              */
             allow_fullscreen: boolean;
+            /** Allowed Sources */
+            allowed_sources?: string[];
+            /**
+             * Embed Url
+             * @default
+             */
+            embed_url: string;
             /**
              * Entry
              * @default index.html
@@ -37848,6 +38995,12 @@ export interface components {
              * @default
              */
             package_id: string;
+            /**
+             * Source
+             * @default upload
+             * @enum {string}
+             */
+            source: "upload" | "embed";
             /**
              * Title
              * @default
@@ -38491,10 +39644,23 @@ export interface components {
         /**
          * Interaction
          * @description A pause of an interactive video: a question, a note or a link.
+         *
+         *     ``required`` questions count toward completing the block; ``pause`` stops the
+         *     video at ``at_sec`` (otherwise the checkpoint shows while it keeps playing).
          */
         Interaction: {
             /** At Sec */
             at_sec: number;
+            /**
+             * Feedback Correct
+             * @default
+             */
+            feedback_correct: string;
+            /**
+             * Feedback Incorrect
+             * @default
+             */
+            feedback_incorrect: string;
             /**
              * Id
              * @default
@@ -38512,12 +39678,22 @@ export interface components {
              */
             multiple: boolean;
             /** Options */
-            options?: components["schemas"]["Option"][];
+            options?: components["schemas"]["InteractionOption"][];
+            /**
+             * Pause
+             * @default true
+             */
+            pause: boolean;
             /**
              * Points
              * @default 1
              */
             points: number;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
             /**
              * Text
              * @default
@@ -38530,6 +39706,34 @@ export interface components {
             url: string;
         };
         /**
+         * InteractionOption
+         * @description An answer option of an interactive video question, with its own feedback.
+         */
+        InteractionOption: {
+            /**
+             * Correct
+             * @default false
+             */
+            correct: boolean;
+            /**
+             * Feedback
+             * @default
+             */
+            feedback: string;
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Pinned
+             * @default false
+             */
+            pinned: boolean;
+            /** Text */
+            text: string;
+        };
+        /**
          * InteractiveVideoBlock
          * @description A video that pauses at timestamps for questions, notes and links.
          */
@@ -38539,6 +39743,8 @@ export interface components {
              * @default
              */
             caption: string;
+            /** Captions */
+            captions?: components["schemas"]["VideoCaption"][];
             /** File Id */
             file_id?: string | null;
             /**
@@ -38554,6 +39760,8 @@ export interface components {
              * @enum {string}
              */
             source: "link" | "upload";
+            /** Transcripts */
+            transcripts?: components["schemas"]["VideoTranscript"][];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -38564,6 +39772,14 @@ export interface components {
              * @default
              */
             url: string;
+        };
+        /**
+         * InterestsDraftResponse
+         * @description Interests drafted from the student's admission application.
+         */
+        InterestsDraftResponse: {
+            /** Interests */
+            interests: string;
         };
         /**
          * InterestsIO
@@ -39860,6 +41076,8 @@ export interface components {
             options?: {
                 [key: string]: string;
             }[] | null;
+            /** Passage */
+            passage?: string | null;
             /** Points */
             points: number;
             /** Prompt */
@@ -40078,6 +41296,8 @@ export interface components {
         /**
          * LearningCodeBlockView
          * @description A runnable code panel, without the author's solution.
+         *
+         *     With ``grading="isolated"`` hidden tests are not listed: the server runs them.
          */
         LearningCodeBlockView: {
             /**
@@ -40085,6 +41305,12 @@ export interface components {
              * @default false
              */
             graded: boolean;
+            /**
+             * Grading
+             * @default browser
+             * @enum {string}
+             */
+            grading: "browser" | "isolated";
             /** Id */
             id: string;
             /**
@@ -40092,11 +41318,17 @@ export interface components {
              * @default
              */
             instructions: string;
+            /** Json Schema */
+            json_schema?: {
+                [key: string]: unknown;
+            } | null;
             /**
-             * Language
-             * @enum {string}
+             * Languages
+             * @description Languages the learner may pick; empty: only `runtime`.
              */
-            language: "python" | "javascript" | "sql";
+            languages?: ("javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate")[];
+            /** Memory Mb */
+            memory_mb: number;
             /**
              * Passed
              * @default false
@@ -40104,10 +41336,20 @@ export interface components {
             passed: boolean;
             result?: components["schemas"]["LearningBlockResultView"] | null;
             /**
+             * Runtime
+             * @enum {string}
+             */
+            runtime: "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate";
+            /**
              * Starter
              * @default
              */
             starter: string;
+            /**
+             * Stdin Sample
+             * @default
+             */
+            stdin_sample: string;
             /** Tests */
             tests?: components["schemas"]["LearningCodeTestView"][];
             /** Time Limit Ms */
@@ -40117,10 +41359,70 @@ export interface components {
              * @enum {string}
              */
             type: "code";
+            /** Validate Format */
+            validate_format?: ("yaml" | "json" | "toml" | "ini") | null;
+            /**
+             * Variants
+             * @description Starter code and tests per language of `languages`.
+             */
+            variants?: {
+                [key: string]: components["schemas"]["LearningCodeVariantView"];
+            };
+            web_files?: components["schemas"]["LearningWebFilesView"] | null;
+        };
+        /**
+         * LearningCodeDraftView
+         * @description A learner's draft of a code block; empty when nothing was saved.
+         */
+        LearningCodeDraftView: {
+            files?: components["schemas"]["LearningCodeFilesView"] | null;
+            /**
+             * Runtime
+             * @description The language picked last (multi-language block).
+             */
+            runtime?: ("javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate") | null;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * Sources
+             * @description The learner's code per language of a multi-language block.
+             */
+            sources?: {
+                [key: string]: string;
+            };
+            /**
+             * Stdin
+             * @default
+             */
+            stdin: string;
+        };
+        /**
+         * LearningCodeFilesView
+         * @description The web preview files of a draft.
+         */
+        LearningCodeFilesView: {
+            /**
+             * Css
+             * @default
+             */
+            css: string;
+            /**
+             * Html
+             * @default
+             */
+            html: string;
+            /**
+             * Js
+             * @default
+             */
+            js: string;
         };
         /**
          * LearningCodeTestView
-         * @description A code block test; a hidden test keeps its name and has empty code.
+         * @description A code block test; a hidden test keeps its name and has empty bodies.
          */
         LearningCodeTestView: {
             /**
@@ -40128,6 +41430,11 @@ export interface components {
              * @default
              */
             code: string;
+            /**
+             * Expected Stdout
+             * @default
+             */
+            expected_stdout: string;
             /**
              * Hidden
              * @default false
@@ -40140,6 +41447,24 @@ export interface components {
              * @default
              */
             name: string;
+            /**
+             * Stdin
+             * @default
+             */
+            stdin: string;
+        };
+        /**
+         * LearningCodeVariantView
+         * @description The starter code and tests of one language of a code block.
+         */
+        LearningCodeVariantView: {
+            /**
+             * Starter Code
+             * @default
+             */
+            starter_code: string;
+            /** Tests */
+            tests?: components["schemas"]["LearningCodeTestView"][];
         };
         /**
          * LearningContactView
@@ -40236,6 +41561,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Languages */
+            languages?: string[];
             /**
              * Locked
              * @default false
@@ -40326,10 +41653,20 @@ export interface components {
          */
         LearningExamBlockView: {
             /**
+             * Allow Back
+             * @default true
+             */
+            allow_back: boolean;
+            /**
+             * Break Sec
+             * @default 0
+             */
+            break_sec: number;
+            /**
              * Calculator
              * @enum {string}
              */
-            calculator: "none" | "scientific" | "graphing";
+            calculator: "none" | "scientific" | "graphing" | "desmos";
             /**
              * Directions
              * @default
@@ -40343,6 +41680,11 @@ export interface components {
              */
             kind: "sat" | "ap" | "custom";
             /**
+             * Max Attempts
+             * @default 1
+             */
+            max_attempts: number;
+            /**
              * Passed
              * @default false
              */
@@ -40353,9 +41695,29 @@ export interface components {
              */
             reference_sheet: string;
             result?: components["schemas"]["LearningBlockResultView"] | null;
+            /**
+             * Results
+             * @default full
+             * @enum {string}
+             */
+            results: "full" | "score" | "none";
             scaling?: components["schemas"]["LearningExamScalingView"] | null;
             /** Sections */
             sections?: components["schemas"]["LearningExamSectionView"][];
+            /**
+             * Shuffle Options
+             * @default false
+             */
+            shuffle_options: boolean;
+            /**
+             * Shuffle Questions
+             * @default false
+             */
+            shuffle_questions: boolean;
+            /** Template Params */
+            template_params?: {
+                [key: string]: boolean | string | number;
+            };
             /**
              * Title
              * @default
@@ -40445,6 +41807,8 @@ export interface components {
         /**
          * LearningExamModuleRunView
          * @description The open module: its questions (no answers) and the server-side timer.
+         *
+         *     ``frames`` is empty unless an exam template exists for the exam kind.
          */
         LearningExamModuleRunView: {
             /** Answers */
@@ -40458,6 +41822,8 @@ export interface components {
              * Format: date-time
              */
             deadline_at: string;
+            /** Frames */
+            frames?: components["schemas"]["LearningExamQuestionFrameView"][];
             /** Module Id */
             module_id: string;
             /** Module No */
@@ -40471,6 +41837,11 @@ export interface components {
             questions: components["schemas"]["LearningAttemptQuestionView"][];
             /** Questions Count */
             questions_count: number;
+            /**
+             * Reached
+             * @default 0
+             */
+            reached: number;
             /** Section Id */
             section_id: string;
             /** Section No */
@@ -40504,6 +41875,22 @@ export interface components {
              * @default
              */
             title: string;
+        };
+        /**
+         * LearningExamQuestionFrameView
+         * @description Signed URLs of a question rendered by the exam template, per device.
+         *
+         *     A device is None when no template of the exam kind exists for it. The
+         *     player may append ``&lang=uz|ru|en``; the frame posts ``ihsp-exam-answer``
+         *     messages and restores ``ihsp-exam-state``.
+         */
+        LearningExamQuestionFrameView: {
+            /** Desktop Url */
+            desktop_url?: string | null;
+            /** Mobile Url */
+            mobile_url?: string | null;
+            /** Question Id */
+            question_id: string;
         };
         /**
          * LearningExamResultView
@@ -40584,6 +41971,16 @@ export interface components {
          * @description My sitting of an exam block; questions only of the module that is open.
          */
         LearningExamSessionView: {
+            /**
+             * Attempt
+             * @default 1
+             */
+            attempt: number;
+            /**
+             * Attempts Left
+             * @default 0
+             */
+            attempts_left: number;
             /** Block Id */
             block_id: string;
             current?: components["schemas"]["LearningExamModuleRunView"] | null;
@@ -40638,6 +42035,73 @@ export interface components {
             type: "flashcards";
         };
         /**
+         * LearningGradeBody
+         * @description `POST .../grade`: the source (Python, JavaScript, SQL) or C/C++ WASI module.
+         *
+         *     ``stdin`` is accepted for parity with a run; grading uses each test's input.
+         */
+        LearningGradeBody: {
+            /**
+             * Runtime
+             * @description The language the learner picked; one of the block's `languages`. Omitted: the block's default runtime.
+             */
+            runtime?: ("javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate") | null;
+            /** Source */
+            source?: string | null;
+            /** Stdin */
+            stdin?: string | null;
+            /**
+             * Wasm B64
+             * @description Base64 of the WASI module (C, C++); at most 8 MB decoded.
+             */
+            wasm_b64?: string | null;
+        };
+        /**
+         * LearningGradeTestResultView
+         * @description One test's result; ``stdout`` and ``error`` detail only for visible tests.
+         */
+        LearningGradeTestResultView: {
+            /** Error */
+            error?: string | null;
+            /** Hidden */
+            hidden: boolean;
+            /** Passed */
+            passed: boolean;
+            /** Stdout */
+            stdout?: string | null;
+            /** Test Id */
+            test_id: string;
+        };
+        /**
+         * LearningGradeView
+         * @description The server grade of a code block submission.
+         */
+        LearningGradeView: {
+            /** Passed */
+            passed: number;
+            /** Results */
+            results: components["schemas"]["LearningGradeTestResultView"][];
+            /** Score */
+            score: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * LearningGuestCheckBody
+         * @description `POST .../tests/{block_id}/check`: the guest attempt id and its answers.
+         */
+        LearningGuestCheckBody: {
+            /** Answers */
+            answers: {
+                [key: string]: components["schemas"]["LearningAnswerBody"];
+            };
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+        };
+        /**
          * LearningGuestCoursePageView
          * @description The course page for guests: no ids or permissions of the staff.
          */
@@ -40672,6 +42136,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Languages */
+            languages?: string[];
             /**
              * Locked
              * @default false
@@ -40777,7 +42243,12 @@ export interface components {
         };
         /**
          * LearningHtmlBlockView
-         * @description An author-uploaded HTML widget.
+         * @description An uploaded HTML widget, or an embed of an approved provider.
+         *
+         *     For an embed ``embed_url`` is framed from ``frame_origin`` and ``open_url``
+         *     opens the provider's page in a new tab. For an upload these three are empty
+         *     (the signed entry URL comes from the widget launch) and ``allowed_sources``
+         *     lists the origins the widget may frame.
          */
         LearningHtmlBlockView: {
             /**
@@ -40785,11 +42256,23 @@ export interface components {
              * @default false
              */
             allow_fullscreen: boolean;
+            /** Allowed Sources */
+            allowed_sources?: string[];
+            /**
+             * Embed Url
+             * @default
+             */
+            embed_url: string;
             /**
              * Entry
              * @default index.html
              */
             entry: string;
+            /**
+             * Frame Origin
+             * @default
+             */
+            frame_origin: string;
             /**
              * Graded
              * @default false
@@ -40799,6 +42282,11 @@ export interface components {
             height_px: number;
             /** Id */
             id: string;
+            /**
+             * Open Url
+             * @default
+             */
+            open_url: string;
             /**
              * Package Id
              * @default
@@ -40810,6 +42298,12 @@ export interface components {
              */
             passed: boolean;
             result?: components["schemas"]["LearningBlockResultView"] | null;
+            /**
+             * Source
+             * @default upload
+             * @enum {string}
+             */
+            source: "upload" | "embed";
             /**
              * Title
              * @default
@@ -40852,16 +42346,31 @@ export interface components {
         /**
          * LearningInteractionResultView
          * @description The graded answer, the right options (shown after answering) and the total.
+         *
+         *     ``feedback`` is the question's correct or incorrect text for this answer;
+         *     ``option_feedback`` maps each chosen option to its own feedback (when set).
          */
         LearningInteractionResultView: {
             answer: components["schemas"]["LearningInteractionAnswerView"];
             /** Correct Option Ids */
             correct_option_ids: string[];
+            /**
+             * Feedback
+             * @default
+             */
+            feedback: string;
+            /** Option Feedback */
+            option_feedback?: {
+                [key: string]: string;
+            };
             result: components["schemas"]["LearningBlockResultView"];
         };
         /**
          * LearningInteractionView
          * @description A pause of an interactive video.
+         *
+         *     ``required`` questions must be answered to complete the block; ``pause``
+         *     stops playback at ``at_sec``.
          */
         LearningInteractionView: {
             /** At Sec */
@@ -40881,10 +42390,20 @@ export interface components {
             /** Options */
             options?: components["schemas"]["LearningInteractionOptionView"][];
             /**
+             * Pause
+             * @default true
+             */
+            pause: boolean;
+            /**
              * Points
              * @default 1
              */
             points: number;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
             /**
              * Text
              * @default
@@ -40910,6 +42429,8 @@ export interface components {
              * @default
              */
             caption: string;
+            /** Captions */
+            captions?: components["schemas"]["LearningVideoCaptionView"][];
             /** File Id */
             file_id?: string | null;
             /** Id */
@@ -40927,6 +42448,8 @@ export interface components {
              * @enum {string}
              */
             source: "link" | "upload";
+            /** Transcripts */
+            transcripts?: components["schemas"]["LearningVideoTranscriptView"][];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -40951,6 +42474,25 @@ export interface components {
             /** Role */
             role: string;
             user: components["schemas"]["LearningPersonRefView"];
+        };
+        /**
+         * LearningLandingBadgeView
+         * @description A course badge on the landing page and what earns it, in the page language.
+         */
+        LearningLandingBadgeView: {
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Image Url */
+            image_url: string | null;
+            /** Requirement */
+            requirement: string;
+            /** Title */
+            title: string;
         };
         /**
          * LearningLandingEnrolmentView
@@ -40987,6 +42529,23 @@ export interface components {
             title: string;
         };
         /**
+         * LearningLandingTierView
+         * @description A certificate level.
+         *
+         *     `min_pct` is the score it needs (None: completion), `require_optional` whether
+         *     every optional section must be passed too.
+         */
+        LearningLandingTierView: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Min Pct */
+            min_pct: number | null;
+            /** Require Optional */
+            require_optional: boolean;
+        };
+        /**
          * LearningLandingView
          * @description `CourseLanding`: the public page of a course.
          */
@@ -40997,10 +42556,20 @@ export interface components {
             audience: string[];
             /** Authors */
             authors: components["schemas"]["LearningLandingAuthorView"][];
+            /**
+             * Badges
+             * @default []
+             */
+            badges: components["schemas"]["LearningLandingBadgeView"][];
             /** Banner File Id */
             banner_file_id: string | null;
             /** Banner Url */
             banner_url: string | null;
+            /**
+             * Certificate Tiers
+             * @default []
+             */
+            certificate_tiers: components["schemas"]["LearningLandingTierView"][];
             /** Cover File Id */
             cover_file_id: string | null;
             /** Cover Url */
@@ -41323,10 +42892,10 @@ export interface components {
          * @description A text block of a step.
          */
         LearningTextBlockView: {
+            /** Html */
+            html: string;
             /** Id */
             id: string;
-            /** Markdown */
-            markdown: string;
             /**
              * Passed
              * @default false
@@ -41371,6 +42940,91 @@ export interface components {
             type: "video";
             /** Url */
             url: string;
+        };
+        /**
+         * LearningVideoCaptionView
+         * @description A WebVTT track of an interactive video: an https ``url`` or an uploaded file.
+         *
+         *     With an uploaded file ``url`` is empty and ``file_id`` names the file.
+         */
+        LearningVideoCaptionView: {
+            /**
+             * Default
+             * @default false
+             */
+            default: boolean;
+            /** File Id */
+            file_id?: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+        };
+        /**
+         * LearningVideoPositionBody
+         * @description `PUT .../blocks/{block_id}/position`: the current time of the video.
+         */
+        LearningVideoPositionBody: {
+            /** Position Sec */
+            position_sec: number;
+        };
+        /**
+         * LearningVideoPositionView
+         * @description Where the student stopped in an interactive video, in seconds.
+         */
+        LearningVideoPositionView: {
+            /**
+             * Position Sec
+             * @default 0
+             */
+            position_sec: number;
+        };
+        /**
+         * LearningVideoTranscriptView
+         * @description A transcript of an interactive video: text, or an uploaded file.
+         */
+        LearningVideoTranscriptView: {
+            /** File Id */
+            file_id?: string | null;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /**
+         * LearningWebFilesView
+         * @description Starter files of a web preview exercise.
+         */
+        LearningWebFilesView: {
+            /**
+             * Css
+             * @default
+             */
+            css: string;
+            /**
+             * Html
+             * @default
+             */
+            html: string;
+            /**
+             * Js
+             * @default
+             */
+            js: string;
         };
         /**
          * LearningWidgetResultBody
@@ -45607,7 +47261,7 @@ export interface components {
             correct: boolean;
             /**
              * Pinned
-             * @description Keep this option in place when options are shuffled, e.g. "None of the above".
+             * @description Stays in place on shuffle, e.g. "None of the above".
              * @default false
              */
             pinned: boolean;
@@ -46202,6 +47856,27 @@ export interface components {
              * @enum {string}
              */
             strength: "strong" | "ok" | "weak";
+        };
+        /**
+         * ParamLabel
+         * @description The label of a parameter in the three interface languages.
+         */
+        ParamLabel: {
+            /**
+             * En
+             * @default
+             */
+            en: string;
+            /**
+             * Ru
+             * @default
+             */
+            ru: string;
+            /**
+             * Uz
+             * @default
+             */
+            uz: string;
         };
         /**
          * ParamOut
@@ -47970,6 +49645,56 @@ export interface components {
             url: string;
         };
         /**
+         * ProfileBadgeResponse
+         * @description An earned badge.
+         */
+        ProfileBadgeResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Image Url */
+            image_url: string | null;
+            /** Title */
+            title: string;
+        };
+        /**
+         * ProfileCertificateResponse
+         * @description A certificate on the profile.
+         */
+        ProfileCertificateResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issued At */
+            issued_at: string | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * ProfileCourseResponse
+         * @description A passed course.
+         */
+        ProfileCourseResponse: {
+            /**
+             * Completed At
+             * Format: date-time
+             */
+            completed_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * ProfileDetailsOut
          * @description Interests, three words and the completion of the profile.
          */
@@ -47981,6 +49706,19 @@ export interface components {
             missing: components["schemas"]["MissingDetailOut"][];
             /** Three Words */
             three_words: string[];
+        };
+        /**
+         * ProfileGroupResponse
+         * @description The group of a student.
+         */
+        ProfileGroupResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /**
          * ProfileIn
@@ -48030,6 +49768,44 @@ export interface components {
              * Format: uuid
              */
             student_id: string;
+        };
+        /**
+         * ProfilePrivacyBody
+         * @description What the student chooses to show and whether others may find them.
+         */
+        ProfilePrivacyBody: {
+            /** Discoverable */
+            discoverable: boolean;
+            /** Interests */
+            interests: string;
+            /** Show Badges */
+            show_badges: boolean;
+            /** Show Certificates */
+            show_certificates: boolean;
+            /** Show Courses */
+            show_courses: boolean;
+            /** Show Photo */
+            show_photo: boolean;
+        };
+        /**
+         * ProfilePrivacyResponse
+         * @description The stored choices; `confirmed_at` null means the dialog is still due.
+         */
+        ProfilePrivacyResponse: {
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Discoverable */
+            discoverable: boolean;
+            /** Interests */
+            interests: string;
+            /** Show Badges */
+            show_badges: boolean;
+            /** Show Certificates */
+            show_certificates: boolean;
+            /** Show Courses */
+            show_courses: boolean;
+            /** Show Photo */
+            show_photo: boolean;
         };
         /**
          * ProfilePutIn
@@ -48153,6 +49929,8 @@ export interface components {
              * @default
              */
             measure: string;
+            /** Suggested Students */
+            suggested_students?: components["schemas"]["SuggestedStudentOut"][];
             /** Summary */
             summary: string;
             /** Title */
@@ -49193,6 +50971,11 @@ export interface components {
             /** Pairs */
             pairs?: components["schemas"]["Pair"][] | null;
             /**
+             * Passage
+             * @default
+             */
+            passage: string;
+            /**
              * Points
              * @default 1
              */
@@ -49244,7 +51027,7 @@ export interface components {
         };
         /**
          * QuestionInput
-         * @description A test question. Fill the fields that belong to its type.
+         * @description A test question; fill the fields of its type.
          */
         QuestionInput: {
             /**
@@ -49313,6 +51096,12 @@ export interface components {
              */
             pairs?: components["schemas"]["PairInput"][] | null;
             /**
+             * Passage
+             * @description Exam reading passage, HTML.
+             * @default
+             */
+            passage: string;
+            /**
              * Points
              * @description Score for a right answer.
              * @default 1
@@ -49341,7 +51130,7 @@ export interface components {
             tolerance: number;
             /**
              * Type
-             * @description single: one correct option; multiple: several; text; number; sorting: `items` in the right order; matching: `pairs`; table: `rows`, `columns`, `correct_cells`; blanks: `blanks`; random_number: `variables` and `formula`; formula: `expression`; code: optional `expected_outputs`; free: graded by a teacher.
+             * @description single: one correct option; multiple: several; text; number; sorting: `items` in order; matching: `pairs`; table: `rows`, `columns`, `correct_cells`; blanks; random_number: `variables`, `formula`; formula: `expression`; code: optional `expected_outputs`; free: teacher-graded.
              * @enum {string}
              */
             type: "single" | "multiple" | "text" | "number" | "sorting" | "matching" | "table" | "blanks" | "random_number" | "formula" | "free" | "code";
@@ -49477,7 +51266,7 @@ export interface components {
         };
         /**
          * QuizSettingsInput
-         * @description Settings of a test block; omitted fields get the defaults shown.
+         * @description Test block settings.
          */
         QuizSettingsInput: {
             /** Cooldown Sec */
@@ -51171,6 +52960,19 @@ export interface components {
             verdict: "strong" | "mixed" | "weak" | "missing";
         };
         /**
+         * ReviewTranslationsBody
+         * @description Fields whose drafts the teacher accepts.
+         */
+        ReviewTranslationsBody: {
+            /** Items */
+            items: components["schemas"]["TranslationKey"][];
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "en" | "uz" | "ru";
+        };
+        /**
          * ReviseSlidesBody
          * @description POST .../slides/revise.
          */
@@ -51565,6 +53367,91 @@ export interface components {
             user_id?: string | null;
         };
         /**
+         * RuntimeAssetListResponse
+         * @description Every version, the known runtimes and the suggested sources.
+         */
+        RuntimeAssetListResponse: {
+            /** Items */
+            items: components["schemas"]["RuntimeAssetResponse"][];
+            /** Runtimes */
+            runtimes: string[];
+            /** Suggestions */
+            suggestions: components["schemas"]["RuntimeSuggestion"][];
+        };
+        /**
+         * RuntimeAssetResponse
+         * @description One runtime version and the state of its download.
+         */
+        RuntimeAssetResponse: {
+            /** Active */
+            active: boolean;
+            /** Bytes Done */
+            bytes_done: number;
+            /** Bytes Total */
+            bytes_total: number | null;
+            /** Created At */
+            created_at: string | null;
+            /** Entry */
+            entry: string;
+            /** Error */
+            error: string | null;
+            /** File Count */
+            file_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Ready At */
+            ready_at: string | null;
+            /** Runtime */
+            runtime: string;
+            /** Sha256 */
+            sha256: string | null;
+            /** Size */
+            size: number | null;
+            /** Source Url */
+            source_url: string;
+            /** Status */
+            status: string;
+            /** Updated At */
+            updated_at: string | null;
+            /** Version */
+            version: string;
+        };
+        /**
+         * RuntimeAssetUpsert
+         * @description Set a runtime's source; a new or changed source is downloaded.
+         */
+        RuntimeAssetUpsert: {
+            /** Entry */
+            entry: string;
+            /** Runtime */
+            runtime: string;
+            /** Source Url */
+            source_url: string;
+            /** Version */
+            version: string;
+        };
+        /**
+         * RuntimeSuggestion
+         * @description A documented default source (not downloaded until saved).
+         */
+        RuntimeSuggestion: {
+            /** Entry */
+            entry: string;
+            /** Note */
+            note: string;
+            /** Runtime */
+            runtime: string;
+            /** Source Url */
+            source_url: string;
+            /** Version */
+            version: string;
+        };
+        /**
          * SampleIn
          * @description A pasted essay or a library exemplar; never a student's essay.
          */
@@ -51732,6 +53619,19 @@ export interface components {
         SaveToFilesBody: {
             /** Format */
             format?: ("docx" | "xlsx" | "pptx" | "md") | null;
+        };
+        /**
+         * SaveTranslationsBody
+         * @description Translations to store; they count as reviewed.
+         */
+        SaveTranslationsBody: {
+            /** Items */
+            items: components["schemas"]["TranslationItem"][];
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "en" | "uz" | "ru";
         };
         /**
          * SavedFileResponse
@@ -52772,6 +54672,8 @@ export interface components {
             friendly_name?: string | null;
             /** Language */
             language?: string | null;
+            /** Languages */
+            languages?: string[] | null;
             /** Level */
             level?: ("beginner" | "intermediate" | "advanced") | null;
             /** Navigation */
@@ -54758,6 +56660,23 @@ export interface components {
             group_id: string | null;
         };
         /**
+         * StudentHitResponse
+         * @description A student found by name.
+         */
+        StudentHitResponse: {
+            /** Full Name */
+            full_name: string;
+            /** Group Name */
+            group_name: string | null;
+            /** Photo Url */
+            photo_url: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
          * StudentItemResponse
          * @description StudentItem.
          */
@@ -54896,36 +56815,6 @@ export interface components {
             login: string | null;
             /** Name */
             name: string;
-        };
-        /**
-         * StudentProfileResponse
-         * @description StudentProfile.
-         */
-        StudentProfileResponse: {
-            curator: components["schemas"]["app__interfaces__http__v1__admin_schedule__shared_schemas__PersonRefResponse"] | null;
-            /** Current Semester */
-            current_semester: number | null;
-            /** Emis Status */
-            emis_status: string | null;
-            /** First Name */
-            first_name: string;
-            group: components["schemas"]["app__interfaces__http__v1__me_schedule__schemas__GroupRefResponse"] | null;
-            head_student: components["schemas"]["app__interfaces__http__v1__admin_schedule__shared_schemas__PersonRefResponse"] | null;
-            /** Last Name */
-            last_name: string;
-            /** Login */
-            login: string | null;
-            /** Mailbox */
-            mailbox: string | null;
-            /** Subgroup */
-            subgroup: (1 | 2) | null;
-            /** Synced At */
-            synced_at: string | null;
-            /**
-             * User Id
-             * Format: uuid
-             */
-            user_id: string;
         };
         /**
          * StudentRef
@@ -55727,6 +57616,23 @@ export interface components {
             year_published?: number | null;
             /** Years Of Study */
             years_of_study?: number[];
+        };
+        /**
+         * SuggestedStudentOut
+         * @description A discoverable student who may join the project.
+         */
+        SuggestedStudentOut: {
+            /** Full Name */
+            full_name: string;
+            /** Group Name */
+            group_name: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /**
          * SuggestionBody
@@ -56895,6 +58801,24 @@ export interface components {
             scope: components["schemas"]["BadgeScope"];
         };
         /**
+         * TemplateParam
+         * @description One parameter a template reads as ``params.<name>``.
+         */
+        TemplateParam: {
+            /** Default */
+            default?: boolean | string | number | null;
+            label?: components["schemas"]["ParamLabel"];
+            /** Name */
+            name: string;
+            /** Options */
+            options?: string[] | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "bool" | "string" | "number" | "enum";
+        };
+        /**
          * TemplateResponse
          * @description A certificate design.
          */
@@ -57175,19 +59099,19 @@ export interface components {
         };
         /**
          * TextBlock
-         * @description A markdown text block.
+         * @description A rich text block: HTML, sanitized on validation (``rich_text``).
          */
         "TextBlock-Input": {
+            /**
+             * Html
+             * @default
+             */
+            html: string;
             /**
              * Id
              * @default
              */
             id: string;
-            /**
-             * Markdown
-             * @default
-             */
-            markdown: string;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -57196,14 +59120,14 @@ export interface components {
         };
         /**
          * TextBlockInput
-         * @description A Markdown text block (LaTeX goes between ``$...$`` or ``$$...$$``).
+         * @description An HTML text block.
          */
         TextBlockInput: {
             /**
-             * Markdown
-             * @description Markdown. Headings, lists, tables, code and LaTeX are allowed.
+             * Html
+             * @description HTML: headings from h3; img https or /files/; math in <span class="math-inline"> or "math-display"; <iframe src="https://..."> embeds (unapproved sites become links).
              */
-            markdown: string;
+            html: string;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -57962,6 +59886,96 @@ export interface components {
             status: string;
         };
         /**
+         * TranslationDraftBody
+         * @description Draft one language with AI, for the whole course or one step.
+         */
+        TranslationDraftBody: {
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "en" | "uz" | "ru";
+            /** Step Id */
+            step_id?: string | null;
+        };
+        /**
+         * TranslationFieldView
+         * @description One field: its source text, the translation and its state.
+         */
+        TranslationFieldView: {
+            /** Entity Id */
+            entity_id: string;
+            /** Entity Kind */
+            entity_kind: string;
+            /** Field Path */
+            field_path: string;
+            /** Origin */
+            origin: ("ai" | "human") | null;
+            /** Review */
+            review: ("draft" | "reviewed") | null;
+            /** Source */
+            source: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "missing" | "stale" | "current";
+            /** Text */
+            text: string | null;
+        };
+        /**
+         * TranslationItem
+         * @description A human translation of one field.
+         */
+        TranslationItem: {
+            /** Entity Id */
+            entity_id: string;
+            /**
+             * Entity Kind
+             * @enum {string}
+             */
+            entity_kind: "course" | "section" | "module" | "step";
+            /** Field Path */
+            field_path: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * TranslationJobView
+         * @description The queued AI draft job.
+         */
+        TranslationJobView: {
+            /** Job Id */
+            job_id: string;
+        };
+        /**
+         * TranslationKey
+         * @description One translatable field.
+         */
+        TranslationKey: {
+            /** Entity Id */
+            entity_id: string;
+            /**
+             * Entity Kind
+             * @enum {string}
+             */
+            entity_kind: "course" | "section" | "module" | "step";
+            /** Field Path */
+            field_path: string;
+        };
+        /**
+         * TranslationsView
+         * @description The fields of a course (or one step) in one target language.
+         */
+        TranslationsView: {
+            /** Fields */
+            fields: components["schemas"]["TranslationFieldView"][];
+            /** Languages */
+            languages: string[];
+            /** Source Lang */
+            source_lang: string;
+        };
+        /**
          * TurnBody
          * @description A message of the learner.
          */
@@ -57986,9 +60000,24 @@ export interface components {
         };
         /**
          * TutorAskBody
-         * @description A question for the tutor.
+         * @description A question for the tutor and the page the student has open (ids only).
          */
         TutorAskBody: {
+            /**
+             * Attempt Id
+             * @description The student's own attempt shown on the page.
+             */
+            attempt_id?: string | null;
+            /**
+             * Block Id
+             * @description The block in focus; the server loads its attempt and draft.
+             */
+            block_id?: string | null;
+            /**
+             * Code Output
+             * @description Output of the last browser run of the focused code block.
+             */
+            code_output?: string | null;
             /**
              * Language
              * @default en
@@ -58010,6 +60039,25 @@ export interface components {
              * @description Questions left today; null for staff (no cap).
              */
             remaining_today: number | null;
+        };
+        /**
+         * TutorExplainBody
+         * @description A missed question of the student's own attempt to explain.
+         */
+        TutorExplainBody: {
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "uz" | "ru" | "en";
+            /** Question Id */
+            question_id: string;
         };
         /**
          * TutorMessageOut
@@ -59137,8 +61185,8 @@ export interface components {
          * VideoBlock
          * @description A video: a link (YouTube, Vimeo, direct file) or an uploaded file.
          *
-         *     ``captions`` are WebVTT tracks; players show them on native video only
-         *     (embedded YouTube/Vimeo players use their own captions).
+         *     ``captions`` are uploaded WebVTT tracks: a native video plays them as
+         *     ``<track>``s, over a YouTube/Vimeo embed the page draws them as an overlay.
          */
         "VideoBlock-Input": {
             /**
@@ -59191,6 +61239,31 @@ export interface components {
             /**
              * Url
              * @description Video link, https only.
+             */
+            url: string;
+        };
+        /**
+         * VideoCaption
+         * @description A WebVTT caption track of an interactive video: an upload or an https URL.
+         */
+        VideoCaption: {
+            /**
+             * Default
+             * @default false
+             */
+            default: boolean;
+            /** File Id */
+            file_id?: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /**
+             * Url
+             * @default
              */
             url: string;
         };
@@ -59272,22 +61345,29 @@ export interface components {
             url: string;
         };
         /**
+         * VideoTranscript
+         * @description A transcript of an interactive video in one language: text or a file.
+         */
+        VideoTranscript: {
+            /** File Id */
+            file_id?: string | null;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "uz" | "ru" | "en";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /**
          * Visibility
          * @description Who may see a published item.
          * @enum {string}
          */
         "Visibility-Output": "public" | "lyceum" | "hidden";
-        /**
-         * VisibilityBody
-         * @description Share with the subject's teachers, or take it back.
-         */
-        VisibilityBody: {
-            /**
-             * Visibility
-             * @enum {string}
-             */
-            visibility: "teacher" | "subject";
-        };
         /**
          * VoiceFieldIn
          * @description One field of the caller's form.
@@ -59352,6 +61432,27 @@ export interface components {
             options: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * WebFiles
+         * @description The starter files of a web preview exercise.
+         */
+        WebFiles: {
+            /**
+             * Css
+             * @default
+             */
+            css: string;
+            /**
+             * Html
+             * @default
+             */
+            html: string;
+            /**
+             * Js
+             * @default
+             */
+            js: string;
         };
         /**
          * WebQuotaResponse
@@ -59419,6 +61520,17 @@ export interface components {
         WebSearchSuggestion: {
             /** Query */
             query: string;
+        };
+        /**
+         * WelcomeTourOut
+         * @description Whether the caller finished the ecosystem welcome tour.
+         */
+        WelcomeTourOut: {
+            /**
+             * Completed At
+             * @description When the tour was finished or skipped; null while it is not.
+             */
+            completed_at: string | null;
         };
         /**
          * WhenDenied
@@ -59990,6 +62102,8 @@ export interface components {
             head_student: components["schemas"]["app__interfaces__http__v1__admin_schedule__shared_schemas__PersonRefResponse"] | null;
             /** Hidden */
             hidden: boolean;
+            /** Homeroom */
+            homeroom?: string | null;
             /**
              * Id
              * Format: uuid
@@ -60006,6 +62120,11 @@ export interface components {
             status: "active" | "archived";
             /** Students Count */
             students_count: number;
+            /**
+             * Students Hidden
+             * @default false
+             */
+            students_hidden: boolean;
             /** Subgroups Assigned */
             subgroups_assigned: number;
             /** Unregistered Count */
@@ -62266,6 +64385,36 @@ export interface components {
             name: string;
         };
         /**
+         * StudentProfileResponse
+         * @description StudentProfile.
+         */
+        app__interfaces__http__v1__me_schedule__schemas__StudentProfileResponse: {
+            curator: components["schemas"]["app__interfaces__http__v1__admin_schedule__shared_schemas__PersonRefResponse"] | null;
+            /** Current Semester */
+            current_semester: number | null;
+            /** Emis Status */
+            emis_status: string | null;
+            /** First Name */
+            first_name: string;
+            group: components["schemas"]["app__interfaces__http__v1__me_schedule__schemas__GroupRefResponse"] | null;
+            head_student: components["schemas"]["app__interfaces__http__v1__admin_schedule__shared_schemas__PersonRefResponse"] | null;
+            /** Last Name */
+            last_name: string;
+            /** Login */
+            login: string | null;
+            /** Mailbox */
+            mailbox: string | null;
+            /** Subgroup */
+            subgroup: (1 | 2) | null;
+            /** Synced At */
+            synced_at: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
          * AiReviewBlock
          * @description An AI review block (only shown, as the step already has it).
          */
@@ -62303,12 +64452,13 @@ export interface components {
              * @default
              */
             instructions: string;
+            /** Languages */
+            languages?: string[];
             /**
-             * Language
+             * Runtime
              * @default python
-             * @enum {string}
              */
-            language: "python" | "javascript" | "sql";
+            runtime: string;
             /**
              * Solution
              * @default
@@ -62333,6 +64483,12 @@ export interface components {
              * @enum {string}
              */
             type: "code";
+            /** Variants */
+            variants?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
         } & {
             [key: string]: unknown;
         };
@@ -62346,7 +64502,7 @@ export interface components {
              * @default none
              * @enum {string}
              */
-            calculator: "none" | "scientific" | "graphing";
+            calculator: "none" | "scientific" | "graphing" | "desmos";
             /**
              * Directions
              * @default
@@ -62562,19 +64718,19 @@ export interface components {
         };
         /**
          * TextBlock
-         * @description A Markdown text block.
+         * @description A rich-text (sanitized HTML) block.
          */
         app__interfaces__http__v1__notebooks__schemas_apply__TextBlock: {
+            /**
+             * Html
+             * @default
+             */
+            html: string;
             /**
              * Id
              * @default
              */
             id: string;
-            /**
-             * Markdown
-             * @default
-             */
-            markdown: string;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -62677,6 +64833,42 @@ export interface components {
             };
         };
         /**
+         * VisibilityBody
+         * @description Body of PUT /v1/sp/groups/{id}/visibility.
+         */
+        app__interfaces__http__v1__sp_groups__router__VisibilityBody: {
+            /** Students Hidden */
+            students_hidden: boolean;
+        };
+        /**
+         * StudentProfileResponse
+         * @description A student's profile; a null section is hidden by the owner or not allowed.
+         */
+        app__interfaces__http__v1__sp_students__router__StudentProfileResponse: {
+            /** Badges */
+            badges: components["schemas"]["ProfileBadgeResponse"][] | null;
+            /** Certificates */
+            certificates: components["schemas"]["ProfileCertificateResponse"][] | null;
+            /** Courses Passed */
+            courses_passed: components["schemas"]["ProfileCourseResponse"][] | null;
+            /** Full Name */
+            full_name: string;
+            /** Gpa */
+            gpa: number | null;
+            group: components["schemas"]["ProfileGroupResponse"] | null;
+            /** Interests */
+            interests: string | null;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Rating Place */
+            rating_place: number | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
          * ReviewBody
          * @description Body of ``PUT /v1/staff/homework/submissions/{submission_id}/review``.
          *
@@ -62706,6 +64898,17 @@ export interface components {
             options?: string[];
             /** Question */
             question: string;
+        };
+        /**
+         * VisibilityBody
+         * @description Share with the subject's teachers, or take it back.
+         */
+        app__interfaces__http__v1__teacher_ai__question_bank__VisibilityBody: {
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "teacher" | "subject";
         };
         /**
          * MediaKind
@@ -62738,6 +64941,11 @@ export interface components {
             accepted_types?: ("pdf" | "docx" | "pptx" | "image" | "text")[];
             /** Criteria */
             criteria?: components["schemas"]["AiReviewCriterion"][];
+            /**
+             * External Sources
+             * @default false
+             */
+            external_sources: boolean;
             /**
              * Id
              * @default
@@ -62796,7 +65004,17 @@ export interface components {
         };
         /**
          * CodeBlock
-         * @description A runnable code panel with starter code, an author solution and tests.
+         * @description A runnable code panel: a runtime profile, starter code, a solution and tests.
+         *
+         *     ``time_limit_ms`` and ``memory_mb`` take the runtime's defaults when omitted
+         *     and may not exceed its maximums. ``grading="isolated"`` (server-side, private
+         *     tests) is allowed only for runtimes that support it.
+         *
+         *     ``languages`` (optional) lets the learner pick one of several runtimes;
+         *     ``runtime`` is the default and always one of them. ``variants`` holds the
+         *     starter code, solution and tests of the other languages; the default
+         *     language keeps the block's own ``starter``, ``solution`` and ``tests`` unless
+         *     a variant overrides them. A block without ``languages`` has one language.
          */
         app__modules__lms__domain__step_content__CodeBlock: {
             /**
@@ -62804,6 +65022,12 @@ export interface components {
              * @default false
              */
             graded: boolean;
+            /**
+             * Grading
+             * @default browser
+             * @enum {string}
+             */
+            grading: "browser" | "isolated";
             /**
              * Id
              * @default
@@ -62814,12 +65038,23 @@ export interface components {
              * @default
              */
             instructions: string;
+            /** Json Schema */
+            json_schema?: {
+                [key: string]: unknown;
+            } | null;
+            /** Languages */
+            languages?: ("javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate")[];
             /**
-             * Language
+             * Memory Mb
+             * @default 256
+             */
+            memory_mb: number;
+            /**
+             * Runtime
              * @default python
              * @enum {string}
              */
-            language: "python" | "javascript" | "sql";
+            runtime: "javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate";
             /**
              * Solution
              * @default
@@ -62830,6 +65065,11 @@ export interface components {
              * @default
              */
             starter: string;
+            /**
+             * Stdin Sample
+             * @default
+             */
+            stdin_sample: string;
             /** Tests */
             tests?: components["schemas"]["CodeTest"][];
             /**
@@ -62842,6 +65082,13 @@ export interface components {
              * @enum {string}
              */
             type: "code";
+            /** Validate Format */
+            validate_format?: ("yaml" | "json" | "toml" | "ini") | null;
+            /** Variants */
+            variants?: {
+                [key: string]: components["schemas"]["CodeVariant"];
+            };
+            web_files?: components["schemas"]["WebFiles"] | null;
         };
         /**
          * ExamBlock
@@ -62849,11 +65096,21 @@ export interface components {
          */
         app__modules__lms__domain__step_content__ExamBlock: {
             /**
+             * Allow Back
+             * @default true
+             */
+            allow_back: boolean;
+            /**
+             * Break Sec
+             * @default 0
+             */
+            break_sec: number;
+            /**
              * Calculator
              * @default none
              * @enum {string}
              */
-            calculator: "none" | "scientific" | "graphing";
+            calculator: "none" | "scientific" | "graphing" | "desmos";
             /**
              * Directions
              * @default
@@ -62871,13 +65128,38 @@ export interface components {
              */
             kind: "sat" | "ap" | "custom";
             /**
+             * Max Attempts
+             * @default 1
+             */
+            max_attempts: number;
+            /**
              * Reference Sheet
              * @default
              */
             reference_sheet: string;
+            /**
+             * Results
+             * @default full
+             * @enum {string}
+             */
+            results: "full" | "score" | "none";
             scaling?: components["schemas"]["ExamScaling"] | null;
             /** Sections */
             sections?: components["schemas"]["ExamSection"][];
+            /**
+             * Shuffle Options
+             * @default false
+             */
+            shuffle_options: boolean;
+            /**
+             * Shuffle Questions
+             * @default false
+             */
+            shuffle_questions: boolean;
+            /** Template Params */
+            template_params?: {
+                [key: string]: boolean | string | number;
+            };
             /**
              * Title
              * @default
@@ -62945,7 +65227,11 @@ export interface components {
         };
         /**
          * HtmlBlock
-         * @description An author-uploaded custom HTML widget, served sandboxed.
+         * @description A custom HTML widget: an uploaded package served sandboxed, or an embed.
+         *
+         *     ``source="embed"`` frames an approved provider page (``embed_url``, stored
+         *     normalised); ``source="upload"`` serves the package, which may frame only the
+         *     approved origins listed in ``allowed_sources``.
          */
         app__modules__lms__domain__step_content__HtmlBlock: {
             /**
@@ -62953,6 +65239,13 @@ export interface components {
              * @default false
              */
             allow_fullscreen: boolean;
+            /** Allowed Sources */
+            allowed_sources?: string[];
+            /**
+             * Embed Url
+             * @default
+             */
+            embed_url: string;
             /**
              * Entry
              * @default index.html
@@ -62980,6 +65273,12 @@ export interface components {
              */
             package_id: string;
             /**
+             * Source
+             * @default upload
+             * @enum {string}
+             */
+            source: "upload" | "embed";
+            /**
              * Title
              * @default
              */
@@ -63000,6 +65299,8 @@ export interface components {
              * @default
              */
             caption: string;
+            /** Captions */
+            captions?: components["schemas"]["VideoCaption"][];
             /** File Id */
             file_id?: string | null;
             /**
@@ -63015,6 +65316,8 @@ export interface components {
              * @enum {string}
              */
             source: "link" | "upload";
+            /** Transcripts */
+            transcripts?: components["schemas"]["VideoTranscript"][];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -63047,19 +65350,19 @@ export interface components {
         };
         /**
          * TextBlock
-         * @description A markdown text block.
+         * @description A rich text block: HTML, sanitized on validation (``rich_text``).
          */
         app__modules__lms__domain__step_content__TextBlock: {
+            /**
+             * Html
+             * @default
+             */
+            html: string;
             /**
              * Id
              * @default
              */
             id: string;
-            /**
-             * Markdown
-             * @default
-             */
-            markdown: string;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -63070,8 +65373,8 @@ export interface components {
          * VideoBlock
          * @description A video: a link (YouTube, Vimeo, direct file) or an uploaded file.
          *
-         *     ``captions`` are WebVTT tracks; players show them on native video only
-         *     (embedded YouTube/Vimeo players use their own captions).
+         *     ``captions`` are uploaded WebVTT tracks: a native video plays them as
+         *     ``<track>``s, over a YouTube/Vimeo embed the page draws them as an overlay.
          */
         app__modules__lms__domain__step_content__VideoBlock: {
             /**
@@ -71545,6 +73848,121 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SchemeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runtime_assets_v1_admin_lms_runtimes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeAssetListResponse"];
+                };
+            };
+        };
+    };
+    upsert_runtime_asset_v1_admin_lms_runtimes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuntimeAssetUpsert"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeAssetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_runtime_asset_v1_admin_lms_runtimes__asset_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeAssetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_runtime_asset_v1_admin_lms_runtimes__asset_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeAssetResponse"];
                 };
             };
             /** @description Validation Error */
@@ -82552,7 +84970,9 @@ export interface operations {
     admission_project_ideas_list: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Accept-Language"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -82565,6 +84985,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectIdeasOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -82607,7 +85036,9 @@ export interface operations {
     admission_project_ideas_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Accept-Language"?: string | null;
+            };
             path: {
                 run_id: string;
             };
@@ -91862,6 +94293,118 @@ export interface operations {
             };
         };
     };
+    get_profile_privacy_v1_id_me_profile_privacy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilePrivacyResponse"];
+                };
+            };
+            /** @description identity/profile-privacy-student-only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_profile_privacy_v1_id_me_profile_privacy_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePrivacyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilePrivacyResponse"];
+                };
+            };
+            /** @description identity/profile-privacy-student-only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_admission_interests_v1_id_me_profile_privacy_interests_import_admission_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "accept-language"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterestsDraftResponse"];
+                };
+            };
+            /** @description identity/profile-privacy-student-only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description identity/no-admission-data */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_security_v1_id_me_security_get: {
         parameters: {
             query?: never;
@@ -94216,6 +96759,160 @@ export interface operations {
             };
         };
     };
+    list_exam_templates_v1_lms_admin_exam_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamTemplateResponse"][];
+                };
+            };
+        };
+    };
+    get_exam_template_v1_lms_admin_exam_templates__kind___variant__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "sat" | "ap" | "custom";
+                variant: "desktop" | "mobile";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamTemplateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_exam_template_v1_lms_admin_exam_templates__kind___variant__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "sat" | "ap" | "custom";
+                variant: "desktop" | "mobile";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamTemplateUpsert"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamTemplateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_exam_template_v1_lms_admin_exam_templates__kind___variant__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "sat" | "ap" | "custom";
+                variant: "desktop" | "mobile";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_exam_template_v1_lms_admin_exam_templates__kind___variant__preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "sat" | "ap" | "custom";
+                variant: "desktop" | "mobile";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamTemplatePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamTemplatePreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lms_ai_review_get_session_v1_lms_ai_review_sessions__session_id__get: {
         parameters: {
             query?: never;
@@ -94319,7 +97016,9 @@ export interface operations {
     };
     get_attempt_v1_lms_attempts__attempt_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 attempt_id: string;
@@ -94350,7 +97049,9 @@ export interface operations {
     };
     save_answers_v1_lms_attempts__attempt_id__answers_put: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 attempt_id: string;
@@ -94420,7 +97121,9 @@ export interface operations {
     };
     submit_attempt_v1_lms_attempts__attempt_id__submit_post: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 attempt_id: string;
@@ -94518,6 +97221,38 @@ export interface operations {
             };
         };
     };
+    get_badge_image_v1_lms_badges__badge_id__image_get: {
+        parameters: {
+            query?: {
+                s?: string | null;
+                v?: string | null;
+            };
+            header?: never;
+            path: {
+                badge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lms_close_coach_session: {
         parameters: {
             query?: never;
@@ -94540,41 +97275,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CloseOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    lms_coach_explain_mistake: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExplainBody"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CoachReplyView"];
                 };
             };
             /** @description Validation Error */
@@ -95090,6 +97790,38 @@ export interface operations {
             };
         };
     };
+    get_course_banner_v1_lms_courses__course_id__banner_get: {
+        parameters: {
+            query?: {
+                s?: string | null;
+                v?: string | null;
+            };
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lms_coach_insights: {
         parameters: {
             query?: {
@@ -95177,6 +97909,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CourseCopied"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_course_cover_v1_lms_courses__course_id__cover_get: {
+        parameters: {
+            query?: {
+                s?: string | null;
+                v?: string | null;
+            };
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -96310,7 +99074,9 @@ export interface operations {
     };
     get_step_v1_lms_courses__course_id__steps__step_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 course_id: string;
@@ -96363,6 +99129,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CourseAccessRulesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_block_variants_v1_lms_courses__course_id__steps__step_id__block_variants_get: {
+        parameters: {
+            query: {
+                lang: "en" | "uz" | "ru";
+            };
+            header?: never;
+            path: {
+                course_id: string;
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockVariantsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_block_variant_v1_lms_courses__course_id__steps__step_id__block_variants__block_id___lang__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+                step_id: string;
+                lang: "en" | "uz" | "ru";
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockVariantBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockVariantView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_block_variant_v1_lms_courses__course_id__steps__step_id__block_variants__block_id___lang__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+                step_id: string;
+                lang: "en" | "uz" | "ru";
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_block_variant_v1_lms_courses__course_id__steps__step_id__block_variants__block_id___lang__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+                step_id: string;
+                lang: "en" | "uz" | "ru";
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockVariantView"];
                 };
             };
             /** @description Validation Error */
@@ -96477,7 +99381,10 @@ export interface operations {
     };
     get_hidden_tests_v1_lms_courses__course_id__steps__step_id__blocks__block_id__hidden_tests_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The language the learner picked; default: the block's. */
+                runtime?: ("javascript" | "sql" | "python" | "c" | "cpp" | "r" | "haskell" | "web" | "validate") | null;
+            };
             header?: never;
             path: {
                 course_id: string;
@@ -96785,6 +99692,145 @@ export interface operations {
             };
         };
     };
+    get_translations_v1_lms_courses__course_id__translations_get: {
+        parameters: {
+            query: {
+                lang: "en" | "uz" | "ru";
+                step_id?: string | null;
+            };
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_translations_v1_lms_courses__course_id__translations_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTranslationsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_translations_v1_lms_courses__course_id__translations_ai_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationDraftBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationJobView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_translations_v1_lms_courses__course_id__translations_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewTranslationsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_versions_v1_lms_courses__course_id__versions_get: {
         parameters: {
             query?: never;
@@ -96882,7 +99928,9 @@ export interface operations {
     };
     get_course_v1_lms_courses__slug__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -96915,6 +99963,7 @@ export interface operations {
         parameters: {
             query?: {
                 preview?: boolean;
+                lang?: string | null;
             };
             header?: never;
             path: {
@@ -96931,6 +99980,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearningLandingView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_embed_origins_v1_lms_embed_origins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbedOriginResponse"][];
+                };
+            };
+        };
+    };
+    put_embed_origins_v1_lms_embed_origins_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmbedOriginsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbedOriginResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -97136,6 +100238,85 @@ export interface operations {
             };
         };
     };
+    render_exam_question_v1_lms_exam_render__course_id___step_id___block_id___question_id__get: {
+        parameters: {
+            query: {
+                device: string;
+                rev: string;
+                exp: number;
+                sig: string;
+                lang?: string;
+                n?: number | null;
+            };
+            header?: never;
+            path: {
+                course_id: string;
+                step_id: string;
+                block_id: string;
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Bad or expired signature, or no template */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exam_template_params_schema_v1_lms_exam_templates__kind__params_schema_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "sat" | "ap" | "custom";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateParam"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_cartridge_import_v1_lms_imports__job_id__get: {
         parameters: {
             query?: never;
@@ -97187,6 +100368,209 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearningCoursePageView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningCodeDraftView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_code_draft_v1_lms_learning_steps__step_id__blocks__block_id__draft_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningCodeDraftView"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningCodeDraftView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grade_code_v1_lms_learning_steps__step_id__blocks__block_id__grade_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A client-chosen key; a retry with it replays the first grade. */
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningGradeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningGradeView"];
+                };
+            };
+            /** @description A grade with this Idempotency-Key is still running. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The WASI module is larger than 8388608 bytes. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many grade requests; see Retry-After. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Every grading slot is busy; see Retry-After. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningVideoPositionView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_video_position_v1_lms_learning_steps__step_id__blocks__block_id__position_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningVideoPositionBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningVideoPositionView"];
                 };
             };
             /** @description Validation Error */
@@ -97366,7 +100750,9 @@ export interface operations {
     };
     get_public_step_v1_lms_public_courses__course_id__steps__step_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 course_id: string;
@@ -97396,9 +100782,188 @@ export interface operations {
             };
         };
     };
-    get_public_course_v1_lms_public_courses__slug__get: {
+    grade_public_code_v1_lms_public_courses__course_id__steps__step_id__code__block_id__grade_post: {
         parameters: {
             query?: never;
+            header?: {
+                /** @description A client-chosen key; a retry with it replays the first grade. */
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                course_id: string;
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningGradeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningGradeView"];
+                };
+            };
+            /** @description The course, lesson or block is not public. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A grade with this Idempotency-Key is still running. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The WASI module is larger than 8388608 bytes. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many checks from this address; try again in a minute. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Every grading slot is busy; see Retry-After. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    start_public_test_v1_lms_public_courses__course_id__steps__step_id__tests__block_id__attempt_post: {
+        parameters: {
+            query?: {
+                lang?: string | null;
+            };
+            header?: never;
+            path: {
+                course_id: string;
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningAttemptView"];
+                };
+            };
+            /** @description The course, lesson or block is not public. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many checks from this address; try again in a minute. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    check_public_test_v1_lms_public_courses__course_id__steps__step_id__tests__block_id__check_post: {
+        parameters: {
+            query?: {
+                lang?: string | null;
+            };
+            header?: never;
+            path: {
+                course_id: string;
+                step_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningGuestCheckBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningAttemptResultView"];
+                };
+            };
+            /** @description The course, lesson or block is not public. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many checks from this address; try again in a minute. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_public_course_v1_lms_public_courses__slug__get: {
+        parameters: {
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -97429,7 +100994,9 @@ export interface operations {
     };
     get_public_course_landing_v1_lms_public_courses__slug__landing_get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: string | null;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -97445,6 +101012,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearningLandingView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_active_runtimes_v1_lms_runtimes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveRuntimeResponse"][];
+                };
+            };
+        };
+    };
+    get_runtime_file_v1_lms_runtimes__runtime___version___path__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runtime: string;
+                version: string;
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
                 };
             };
             /** @description Validation Error */
@@ -97526,6 +101146,7 @@ export interface operations {
         parameters: {
             query?: {
                 preview?: boolean;
+                lang?: string | null;
             };
             header?: never;
             path: {
@@ -97626,7 +101247,9 @@ export interface operations {
     };
     start_exam_module_v1_lms_steps__step_id__blocks__block_id__exam_start_post: {
         parameters: {
-            query?: never;
+            query?: {
+                retake?: boolean;
+            };
             header?: never;
             path: {
                 step_id: string;
@@ -98197,9 +101820,47 @@ export interface operations {
             };
         };
     };
-    mark_viewed_v1_lms_steps__step_id__viewed_post: {
+    lms_tutor_explain_mistake: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorExplainBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorConversationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_viewed_v1_lms_steps__step_id__viewed_post: {
+        parameters: {
+            query?: {
+                /** @description The block the student opened; a text or video one passes. */
+                block_id?: string | null;
+            };
             header?: never;
             path: {
                 step_id: string;
@@ -101696,7 +105357,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StudentProfileResponse"];
+                    "application/json": components["schemas"]["app__interfaces__http__v1__me_schedule__schemas__StudentProfileResponse"];
                 };
             };
         };
@@ -105339,6 +109000,46 @@ export interface operations {
             };
         };
     };
+    get_welcome_v1_onboarding_welcome_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WelcomeTourOut"];
+                };
+            };
+        };
+    };
+    complete_welcome_v1_onboarding_welcome_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WelcomeTourOut"];
+                };
+            };
+        };
+    };
     admission_add_essay_review_comment: {
         parameters: {
             query?: never;
@@ -105836,6 +109537,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_groups_v1_sp_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryGroupResponse"][];
+                };
+            };
+        };
+    };
+    get_group_v1_sp_groups__group_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryGroupDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_visibility_v1_sp_groups__group_id__visibility_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__interfaces__http__v1__sp_groups__router__VisibilityBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_students_v1_sp_students_search_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentHitResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_student_profile_v1_sp_students__user_id__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__interfaces__http__v1__sp_students__router__StudentProfileResponse"];
                 };
             };
             /** @description Validation Error */
@@ -108542,7 +112389,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["VisibilityBody"];
+                "application/json": components["schemas"]["app__interfaces__http__v1__teacher_ai__question_bank__VisibilityBody"];
             };
         };
         responses: {

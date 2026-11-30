@@ -115,8 +115,7 @@ export const lessonDraftContent: LessonDraftContent = {
   blocks: [
     {
       type: "text",
-      markdown:
-        "### Goal\n\nAfter this step you can state the three laws and use $F = ma$ to solve simple problems.\n\n### The second law\n\nThe net force on a body equals its mass times its acceleration.",
+      html: '<h3>Goal</h3><p>After this step you can state the three laws and use <span class="math-inline">F = ma</span> to solve simple problems.</p><h3>The second law</h3><p>The net force on a body equals its mass times its acceleration.</p>',
     },
     {
       type: "test",
@@ -224,9 +223,9 @@ export const applyPreviewStep: ApplyPreview = {
     title: "Newton's laws",
     lock_version: 4,
     mode: "replace",
-    current_blocks: [{ id: "blk00001", type: "text", markdown: "### Newton\n\nDraft text." }],
+    current_blocks: [{ id: "blk00001", type: "text", html: "<h3>Newton</h3><p>Draft text.</p>" }],
     new_blocks: [
-      { id: "", type: "text", markdown: "### Goal\n\nAfter this step you can state the three laws." },
+      { id: "", type: "text", html: "<h3>Goal</h3><p>After this step you can state the three laws.</p>" },
       { id: "", type: "flashcards", cards: [{ id: "", front: "State the second law.", back: "$F = ma$" }] },
     ],
   },

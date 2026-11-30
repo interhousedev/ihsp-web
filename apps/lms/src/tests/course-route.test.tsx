@@ -68,7 +68,7 @@ describe("deployment", () => {
 
   it("nginx serves the shell for ids in the path, and real folders first", () => {
     const match = conf.match(
-      /location ~ (\^\/course\/\S+) \{\s*try_files \$uri\/index\.html \/course\/shell\/index\.html;/,
+      /location ~ (\^\/course\/\S+) \{\s*include [^;\n]*security-headers-lms-lesson\.conf;\s*try_files \$uri\/index\.html \/course\/shell\/index\.html;/,
     )
     expect(match).not.toBeNull()
     const pattern = new RegExp(match?.[1] ?? "$^")

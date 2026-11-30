@@ -39,9 +39,7 @@ describe("the LMS for a guest", () => {
     asGuest()
     renderLms(<CourseRoute />, { session: null, route: `/course/${coursePage.slug}/` })
 
-    expect(
-      await screen.findByText("Sign in to join the course, take tests and keep your progress."),
-    ).toBeInTheDocument()
+    expect(await screen.findByText("Sign in to keep your progress and get certificates.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Join course" })).not.toBeInTheDocument()
   })
 

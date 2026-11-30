@@ -28,11 +28,6 @@ export function requestCoachHint(sessionId: string): Promise<CoachReply> {
   return api.post<CoachReply>(`/v1/lms/coach/sessions/${seg(sessionId)}/hint`)
 }
 
-/** POST /v1/lms/coach/sessions/{id}/explain-mistake: why the learner's answer is wrong. */
-export function explainCoachMistake(sessionId: string, answer: string): Promise<CoachReply> {
-  return api.post<CoachReply>(`/v1/lms/coach/sessions/${seg(sessionId)}/explain-mistake`, { answer })
-}
-
 /** GET /v1/lms/me/level: the learner's level on the platform, or in a course with `courseId`. */
 export function getMyLevel(courseId?: string): Promise<MyLevel> {
   return api.get<MyLevel>("/v1/lms/me/level", courseId ? { query: { course_id: courseId } } : undefined)

@@ -27,6 +27,7 @@ export function QuestionEditor({
   onMove,
   onRemove,
   types = QUESTION_TYPES,
+  passage,
 }: {
   question: Question
   index: number
@@ -37,6 +38,8 @@ export function QuestionEditor({
   onRemove: () => void
   /** The types the author may pick (an exam allows only a few). */
   types?: readonly QuestionType[]
+  /** An exam question's passage editor, shown above the prompt. */
+  passage?: React.ReactNode
 }) {
   const t = useT("testBuilder")
   const typeId = useId()
@@ -117,6 +120,7 @@ export function QuestionEditor({
         </Field>
       </div>
 
+      {passage}
       <Field>
         <FieldLabel htmlFor={promptId}>{t("prompt")}</FieldLabel>
         <Textarea

@@ -19,13 +19,26 @@ const COURSE_TITLE = "Derivatives 101"
 const PYTHON: CodeBlock = {
   id: "e2e-code-py",
   type: "code",
-  language: "python",
+  runtime: "python",
   instructions: "Write `add(a, b)` that returns the sum.",
+  stdin_sample: "",
+  memory_mb: 128,
+  grading: "browser",
+  validate_format: null,
+  json_schema: null,
+  web_files: null,
   starter: "def add(a, b):\n    return a - b\n\nprint(add(2, 3))\n",
   solution: "def add(a, b):\n    return a + b\n",
   tests: [
-    { id: "visible", name: "2 + 3", code: "assert add(2, 3) == 5", hidden: false },
-    { id: "secret", name: "Negative numbers", code: "assert add(-4, 1) == -3", hidden: true },
+    { id: "visible", name: "2 + 3", code: "assert add(2, 3) == 5", stdin: "", expected_stdout: "", hidden: false },
+    {
+      id: "secret",
+      name: "Negative numbers",
+      code: "assert add(-4, 1) == -3",
+      stdin: "",
+      expected_stdout: "",
+      hidden: true,
+    },
   ],
   time_limit_ms: 5000,
   graded: true,
@@ -33,7 +46,7 @@ const PYTHON: CodeBlock = {
 const JS: CodeBlock = {
   ...PYTHON,
   id: "e2e-code-js",
-  language: "javascript",
+  runtime: "javascript",
   instructions: "Print the squares.",
   starter: "for (let i = 1; i <= 3; i++) console.log(i * i)\n",
   solution: "",
@@ -43,7 +56,7 @@ const JS: CodeBlock = {
 const SQL: CodeBlock = {
   ...JS,
   id: "e2e-code-sql",
-  language: "sql",
+  runtime: "sql",
   instructions: "Sum the column.",
   starter: "CREATE TABLE t(x INTEGER);\nINSERT INTO t VALUES (1), (2), (4);\nSELECT sum(x) AS total FROM t;\n",
 }
@@ -101,7 +114,7 @@ test("LMS code blocks: run Python, JavaScript and SQL, submit with hidden tests,
     const stored = saved.content.blocks.find(
       (block) => block.type === "code" && block.instructions === ours.instructions,
     )
-    if (stored?.type !== "code") throw new Error(`block not saved: ${ours.language}`)
+    if (stored?.type !== "code") throw new Error(`block not saved: ${ours.runtime}`)
     ours.id = stored.id
     ours.tests.forEach((test, index) => (test.id = stored.tests[index]?.id ?? test.id))
   }
@@ -159,7 +172,7 @@ test("LMS code blocks: run Python, JavaScript and SQL, submit with hidden tests,
       const panel = student.locator(`[data-block-id="${block.id}"]`)
       await panel.locator('[data-code-action="run"]').click()
       await expect(panel.locator("[data-code-output]")).toContainText(expected, { timeout: 60_000 })
-      await shoot(student, `learner-${block.language}`)
+      await shoot(student, `learner-${block.runtime}`)
     }
     await student.close()
 

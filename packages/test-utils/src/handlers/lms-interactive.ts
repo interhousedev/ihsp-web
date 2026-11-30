@@ -1,5 +1,12 @@
 // TODO(contract): mirrors the hand-written H5P / interactive video endpoints of @ihsp/api (lms-interactive).
-import type { H5PPackage, InteractionResult, XapiStatement } from "@ihsp/api"
+import type {
+  ActiveRuntime,
+  H5PPackage,
+  InteractionResult,
+  LearningCodeDraft,
+  LearningGrade,
+  XapiStatement,
+} from "@ihsp/api"
 import { HttpResponse, http } from "msw"
 import { apiUrl, param, problem, readJson } from "./utils"
 
@@ -10,6 +17,19 @@ export const h5pPackageFixture: H5PPackage = {
   main_library: "H5P.QuestionSet",
   files: 42,
   byte_size: 123456,
+}
+
+const emptyCodeDraft: LearningCodeDraft = { source: "", stdin: "", files: null }
+
+/** The server grade of a code submission: one visible test passed, one hidden failed. */
+export const codeGradeFixture: LearningGrade = {
+  passed: 1,
+  total: 2,
+  score: 50,
+  results: [
+    { test_id: "t1", passed: true, hidden: false, stdout: "4\n", error: null },
+    { test_id: "t2", passed: false, hidden: true, stdout: null, error: "wrong_answer" },
+  ],
 }
 
 export const lmsInteractiveHandlers = [
@@ -36,6 +56,20 @@ export const lmsInteractiveHandlers = [
       completed: Boolean(statement?.result?.completion),
     })
   }),
+  http.get(apiUrl("/v1/lms/learning/steps/:stepId/blocks/:blockId/position"), () =>
+    HttpResponse.json({ position_sec: 0 }),
+  ),
+  http.put(apiUrl("/v1/lms/learning/steps/:stepId/blocks/:blockId/position"), async ({ request }) =>
+    HttpResponse.json(await readJson<{ position_sec: number }>(request)),
+  ),
+  // A code block draft: empty until a test saves one; the save echoes the body.
+  http.get(apiUrl("/v1/lms/learning/steps/:stepId/blocks/:blockId/draft"), () => HttpResponse.json(emptyCodeDraft)),
+  http.put(apiUrl("/v1/lms/learning/steps/:stepId/blocks/:blockId/draft"), async ({ request }) =>
+    HttpResponse.json({ ...emptyCodeDraft, ...(await readJson<LearningCodeDraft>(request)) }),
+  ),
+  http.post(apiUrl("/v1/lms/learning/steps/:stepId/blocks/:blockId/grade"), () => HttpResponse.json(codeGradeFixture)),
+  // No runtime installed: tests that run code add their own.
+  http.get(apiUrl("/v1/lms/runtimes"), () => HttpResponse.json([] satisfies ActiveRuntime[])),
   // Option `a` is the right one of every question.
   http.post(apiUrl("/v1/lms/steps/:stepId/blocks/:blockId/interactions/:interactionId/answer"), async ({ request }) => {
     const optionIds = (await readJson<{ option_ids: string[] }>(request)).option_ids ?? []

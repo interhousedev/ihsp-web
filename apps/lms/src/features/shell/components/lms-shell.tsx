@@ -17,7 +17,7 @@ import { LmsBrand } from "./lms-brand"
 import { ProfileMenu } from "./profile-menu"
 import { HeaderXp } from "../../engagement/components/header-xp"
 import { BadgeAwardDialog } from "../../badges/components/badge-award-dialog"
-import { SignInButton } from "./sign-in-button"
+import { ContinueAsGuestButton, SignInButton } from "./sign-in-button"
 
 /**
  * The frame of every page of this app: login check, sidebar, phone bottom bar and the header with the profile menu.
@@ -41,7 +41,12 @@ export function LmsShell({ children, access = "auth" }: { children: ReactNode; a
         profile={status === "anonymous" ? null : <ProfileMenu />}
         tools={
           <>
-            {status === "anonymous" ? <SignInButton /> : null}
+            {status === "anonymous" ? (
+              <>
+                <ContinueAsGuestButton compact />
+                <SignInButton />
+              </>
+            ) : null}
             {status === "authenticated" ? <HeaderXp /> : null}
             <OfflineBadge />
           </>

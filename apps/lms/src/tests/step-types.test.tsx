@@ -16,7 +16,7 @@ import {
   remapIds,
   validateContent,
 } from "../features/step-editor/utils/content-ops"
-import { STEP_TYPES, STEP_TYPE_GROUPS } from "../features/step-editor/utils/step-types"
+import { STEP_TYPES, STEP_TYPE_GROUPS, TEST_SUBTYPES } from "../features/step-editor/utils/step-types"
 import { renderLms } from "./helpers"
 import { setDropdownValue } from "@ihsp/test-utils"
 
@@ -50,7 +50,11 @@ describe("step type catalog", () => {
         return block.type === "test" ? block.questions.map((q) => q.type) : []
       }),
     )
-    for (const type of QUESTION_TYPES.filter((item) => item !== "multiple")) expect(questionTypes.has(type)).toBe(true)
+    for (const type of QUESTION_TYPES.filter(
+      (item) => item !== "multiple" && !TEST_SUBTYPES.some((s) => s.id === item),
+    ))
+      expect(questionTypes.has(type)).toBe(true)
+    for (const subtype of TEST_SUBTYPES) expect(subtype.create().type).toBe("test")
     expect(STEP_TYPES.find((t) => t.id === "video")?.create().type).toBe("video")
   })
 
@@ -95,20 +99,31 @@ describe("step type catalog", () => {
 })
 
 describe("step type picker", () => {
-  it("shows the grouped sections with title and description and adds the picked type", () => {
+  it("shows one Test entry that opens a subtype chooser and adds the picked subtype", () => {
     const added: Block[] = []
-    const { user } = renderLms(<AddBlockBar onAdd={(block) => added.push(block)} />)
+    renderLms(<AddBlockBar onAdd={(block) => added.push(block)} />)
     fireEvent.click(screen.getByRole("button", { name: "Add block" }))
     const dialog = screen.getByRole("dialog")
     expect(within(dialog).getByText("Choose a step type")).toBeInTheDocument()
     expect(within(dialog).getByRole("heading", { name: "Test tasks" })).toBeInTheDocument()
     expect(within(dialog).getByRole("heading", { name: "Tasks with a typed answer" })).toBeInTheDocument()
-    expect(within(dialog).getByText("Put the items in the right order")).toBeInTheDocument()
     expect(dialog.querySelectorAll("[data-step-type]")).toHaveLength(STEP_TYPES.length)
-    void user
+    expect(dialog.querySelector('[data-step-type="sorting"]')).toBeNull()
+    fireEvent.click(dialog.querySelector('[data-step-type="test"]') as HTMLElement)
+    expect(added).toHaveLength(0)
+    expect(within(dialog).getByText("Choose a test type")).toBeInTheDocument()
+    expect(dialog.querySelectorAll("[data-test-subtype]")).toHaveLength(TEST_SUBTYPES.length)
     fireEvent.click(within(dialog).getByRole("button", { name: /Sorting/ }))
     expect(added).toHaveLength(1)
     expect(added[0]?.type === "test" && added[0].questions[0]?.type).toBe("sorting")
+  })
+
+  it("offers choice with one and several answers", () => {
+    expect(TEST_SUBTYPES.map((s) => s.id)).toEqual(["single", "multiple", "sorting", "matching", "table", "blanks"])
+    for (const subtype of TEST_SUBTYPES) {
+      const block = subtype.create()
+      expect(block.type === "test" && block.questions[0]?.type).toBe(subtype.id)
+    }
   })
 })
 

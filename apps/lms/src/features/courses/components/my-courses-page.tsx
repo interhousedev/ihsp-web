@@ -11,12 +11,15 @@ import { StepikScope } from "../../shared/components/stepik-scope"
 import { hrefs } from "../../shared/utils/hrefs"
 import { LinkButton } from "../../shared/components/link-button"
 import { MyCertificateCard } from "../../certificates/components/my-certificate-card"
+import { CourseAboutButton } from "../../landing/components/landing-rewards"
+import { useSkin } from "../../skin/skin-provider"
 
 /** `/my/`: enrolled courses with progress and the courses the user manages. */
 export function MyCoursesPage() {
   const t = useT("my")
   const tCert = useT("courseCertificates")
   const courses = useQuery(getLmsMyCoursesQuery())
+  const playful = useSkin().skin === "playful"
   return (
     <StepikScope>
       <PageContainer title={t("title")}>
@@ -61,6 +64,7 @@ export function MyCoursesPage() {
                               >
                                 {t("mastery")}
                               </LinkButton>
+                              {playful ? <CourseAboutButton courseId={course.id} /> : null}
                             </>
                           }
                         />

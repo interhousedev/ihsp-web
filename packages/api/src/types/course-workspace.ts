@@ -73,7 +73,7 @@ export type DraftTestSettings = {
 }
 /** `BlockInput`: one block as a model writes it (ids are assigned by the server). */
 export type DraftBlock =
-  | { type: "text"; markdown: string }
+  | { type: "text"; html: string }
   | { type: "test"; settings?: DraftTestSettings | null; questions: DraftQuestion[] }
   | { type: "flashcards"; cards: { front: string; back: string }[] }
 /** `StepDraftInput`: the `lesson_draft` output. */

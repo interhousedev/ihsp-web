@@ -53,7 +53,10 @@
     "aiHarness": "AI infratuzilmasi",
     "lmsLevels": "Уровни и звания",
     "lmsBadges": "Бейджи",
-    "activities": "Активности"
+    "activities": "Активности",
+    "lmsRuntimes": "Ish muhitlari",
+    "lmsEmbedOrigins": "Joylanadigan saytlar",
+    "examTemplates": "Imtihon shablonlari"
   },
   "shared": {
     "lessonList": "Sanalar boʻyicha darslar",
@@ -633,6 +636,9 @@
       "people": "Kurator va guruh sardori",
       "curator": "Kurator",
       "headStudent": "Guruh sardori",
+      "homeroom": "Xona",
+      "hideStudents": "Talabalar roʻyxatini boshqa guruhlardan yashirish",
+      "hideStudentsHint": "Boshqa guruh talabalari bu guruhda kim borligini koʻrmaydi. Kurator, administratorlar va guruh aʼzolari roʻyxatni koʻrishda davom etadi.",
       "none": "Tayinlanmagan",
       "status": "Holati",
       "statusActive": "Faol",
@@ -3220,7 +3226,10 @@
     "media": {
       "description": "Shikoyat qilingan va yashirilgan klub foto va videolari, yuklash bloklari va klub xotira limitlari.",
       "queue": "Moderatsiya navbati",
-      "state": { "reported": "Shikoyat qilingan", "hidden": "Yashirilgan" },
+      "state": {
+        "reported": "Shikoyat qilingan",
+        "hidden": "Yashirilgan"
+      },
       "club": "Klub",
       "allClubs": "Barcha klublar",
       "pickClub": "Klubni tanlang",
@@ -3245,7 +3254,11 @@
       "noBlocks": "Hech kim bloklanmagan.",
       "limits": "Klub limitlari",
       "usage": "{quota} MB dan {used} MB band · fayllar: {n}",
-      "field": { "photo": "Foto maks. hajmi, MB", "video": "Video maks. hajmi, MB", "quota": "Klub xotirasi, MB" },
+      "field": {
+        "photo": "Foto maks. hajmi, MB",
+        "video": "Video maks. hajmi, MB",
+        "quota": "Klub xotirasi, MB"
+      },
       "defaultMb": "Standart: {n}",
       "limitsHint": "Platforma qiymati amal qilishi uchun maydonni boʻsh qoldiring.",
       "save": "Saqlash",
@@ -3447,6 +3460,76 @@
       "createOwner": "Egasi",
       "createSubmit": "Yaratish",
       "created": "«{name}» klubi yaratildi."
+    }
+  },
+  "examTemplates": {
+    "title": "Imtihon shablonlari",
+    "description": "Talabalarga imtihonning har bir savolini koʻrsatadigan sahifa: har bir imtihon turi va qurilma uchun Jinja shabloni. Bu yerda eʼlon qilingan parametrlar imtihon bloki muharririda chiqadi, mualliflar ularni har bir imtihon uchun belgilaydi.",
+    "kind": "Imtihon turi",
+    "kinds": { "sat": "SAT", "ap": "AP", "custom": "Boshqa" },
+    "device": "Qurilma",
+    "devices": { "desktop": "Kompyuter", "mobile": "Telefon" },
+    "source": "Shablon manbasi (Jinja)",
+    "params": "Parametrlar",
+    "paramsEmpty": "Hozircha parametrlar yoʻq.",
+    "paramName": "Nomi",
+    "paramType": "Turi",
+    "types": { "bool": "Kalit", "string": "Matn", "number": "Son", "enum": "Tanlov" },
+    "paramDefault": "Standart qiymat",
+    "paramOptions": "Variantlar",
+    "paramOptionsHint": "a, b, c",
+    "paramLabel": "Yorliq {lang}",
+    "addParam": "Parametr qoʻshish",
+    "removeParam": "{name} parametrini oʻchirish",
+    "yes": "Ha",
+    "no": "Yoʻq",
+    "save": "Saqlash",
+    "saved": "Shablon saqlandi.",
+    "delete": "Oʻrnatilganiga qaytarish",
+    "deleteConfirm": "Bu shablon oʻchirilsinmi? Imtihon turi oʻrnatilgan sahifaga qaytadi.",
+    "deleted": "Shablon oʻchirildi.",
+    "preview": "Oldindan koʻrish",
+    "previewWidth": "Koʻrish kengligi",
+    "previewEmpty": "Shablonni namunaviy savollar bilan koʻrish uchun “Oldindan koʻrish”ni bosing.",
+    "line": "{line}-qator"
+  },
+  "lmsEmbedOrigins": {
+    "title": "Joylanadigan saytlar",
+    "description": "Dars mualliflari dars ichidagi freymda koʻrsatishi mumkin boʻlgan saytlar. Oʻrnatilgan xizmatlarga doim ruxsat bor; boshqa saytlar sahifalarini siz bu yerda tasdiqlamaguningizcha oʻquvchilar havola sifatida koʻradi.",
+    "origin": "Sayt manzili",
+    "label": "Nomi (ixtiyoriy)",
+    "add": "Saytni tasdiqlash",
+    "remove": "Oʻchirish",
+    "builtin": "Oʻrnatilgan",
+    "saved": "Tasdiqlangan saytlar roʻyxati saqlandi"
+  },
+  "lmsRuntimes": {
+    "title": "Ish muhitlari",
+    "description": "Brauzer ish muhitlari (Pyodide, WebR, clang wasm) havoladan bizning xotiraga yuklanadi va oʻquvchilarga bir xil domendan beriladi. Yangi versiyani saqlang — u avtomatik yuklanadi; ortga qaytish uchun eskisini faollashtiring.",
+    "suggested": "Tavsiya etilgan manbalar",
+    "useSuggested": "{runtime} {version} ni olish",
+    "form": {
+      "runtime": "Muhit",
+      "version": "Versiya",
+      "sourceUrl": "Manba havolasi",
+      "entry": "Kirish fayli",
+      "entryHint": "Yuklagich boshlaydigan fayl, arxiv ildiziga nisbatan.",
+      "submit": "Yuklab olish va saqlash"
+    },
+    "saved": "Saqlandi. Yuklash boshlandi.",
+    "retried": "Yuklash qayta boshlandi.",
+    "activated": "Versiya faollashtirildi.",
+    "empty": "Hozircha versiyalar yoʻq.",
+    "active": "Faol",
+    "retry": "Qayta urinish",
+    "activate": "Faollashtirish",
+    "progress": "Yuklanmoqda: {percent}%",
+    "meta": "{size} · fayllar: {files} · sha256 {sha}",
+    "status": {
+      "pending": "Navbatda",
+      "downloading": "Yuklanmoqda",
+      "ready": "Tayyor",
+      "failed": "Xato"
     }
   }
 }

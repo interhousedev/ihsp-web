@@ -25,10 +25,15 @@ const config: NextConfig = {
   // Dev only, the counterpart of the /course/ location in deploy/sites/lms.conf; an export has no rewrites.
   ...(process.env.NODE_ENV === "development"
     ? {
+        // trailingSlash would 308 extensionless runtime files (webR's vfs/.../DESCRIPTION) to a "/" URL the
+        // backend does not serve, and the opaque-origin runner cannot follow it; nginx does not redirect either.
+        skipTrailingSlashRedirect: true,
         rewrites: async () => [
           { source: "/course/:course", destination: "/course/shell/" },
           { source: "/course/:course/step/:step", destination: "/course/shell/" },
           { source: "/course/:course/info", destination: "/course/shell/" },
+          // Admin-installed code runtimes: the /v1/lms/runtimes/ proxy location of deploy/sites/lms.conf.
+          { source: "/v1/lms/runtimes/:path*", destination: "http://localhost:8000/v1/lms/runtimes/:path*" },
         ],
         // The code runner workers load Pyodide and sql.js from an opaque origin (deploy/sites/lms.conf does the same).
         headers: async () => [

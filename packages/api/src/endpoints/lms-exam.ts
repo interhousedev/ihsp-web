@@ -18,9 +18,14 @@ export const getLmsExamSessionQuery = (stepId: string, blockId: string) =>
     queryFn: ({ signal }) => getLmsExamSession(stepId, blockId, { signal }),
   })
 
-/** POST .../exam/start — begin the next module (or return the open one). */
-export function postLmsExamStart(stepId: string, blockId: string, opts?: RequestOptions): Promise<ExamSession> {
-  return api.post<ExamSession>(`${base(stepId, blockId)}/start`, {}, opts)
+/** POST .../exam/start — begin the next module (or return the open one); `retake` starts a new sitting when attempts remain. */
+export function postLmsExamStart(
+  stepId: string,
+  blockId: string,
+  opts?: RequestOptions & { retake?: boolean },
+): Promise<ExamSession> {
+  const { retake, ...rest } = opts ?? {}
+  return api.post<ExamSession>(`${base(stepId, blockId)}/start${retake ? "?retake=true" : ""}`, {}, rest)
 }
 
 /** PUT .../exam/answers — merge answers into the open module; `lms/exam-module-closed` after the grace. */

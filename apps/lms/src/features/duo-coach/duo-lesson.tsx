@@ -5,7 +5,7 @@ import { useT } from "@ihsp/i18n"
 import { Icons } from "@ihsp/ui"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useMarkViewed } from "../player/hooks/use-mark-viewed"
 import { StepContent } from "../player/components/step-content"
 import { firstOpenBlock } from "../player/utils/block-nav"
@@ -18,6 +18,8 @@ import {
   sendCoachTurn,
 } from "./coach-api"
 import { lessonCtx, lessonHref, pathHref, stepKind, useDuoCourse, useDuoStep, type DuoCourse } from "./use-duo-course"
+import { BlockPills, isDynamicBlock, reachedBlock, useBlockSwipe } from "../skin/lesson/block-pills"
+import { PlayfulLessonSkeleton } from "../skin/lesson/playful-step-player"
 import "../skin/playful-lesson.css"
 import "./duo-coach.css"
 
@@ -44,13 +46,8 @@ export function DuoLesson() {
       </div>
     )
   }
-  if (!course || !step) {
-    return (
-      <p className="p-6" role="status">
-        {t("path.loading")}
-      </p>
-    )
-  }
+  // The Duo shape from the first paint: the course and the step load behind a skeleton of the same lesson chrome.
+  if (!course || !step) return <PlayfulLessonSkeleton />
   return <StepLesson key={stepId} stepId={stepId} course={course} step={step} />
 }
 
@@ -62,10 +59,16 @@ function StepLesson({ course, step, stepId }: { course: DuoCourse; step: StepVie
   const ctx = lessonCtx(course, stepId, step.title)
   const kind = stepKind(step)
   const back = pathHref(course.slug)
-  useMarkViewed({ courseId: course.id, stepId, slug: course.slug, step, enabled: true })
 
   const [block, setBlock] = useState(() => firstOpenBlock(step.blocks))
+  const [enter, setEnter] = useState<"next" | "previous" | null>(null)
   const current = step.blocks[block]
+  const go = (target: number) => {
+    if (target === block || target < 0 || target > reachedBlock(step.blocks, block)) return
+    setEnter(target > block ? "next" : "previous")
+    setBlock(target)
+  }
+  useMarkViewed({ courseId: course.id, stepId, slug: course.slug, step, block: current, enabled: true })
   const lastBlock = block >= step.blocks.length - 1
   const nextHref = ctx.nextStepId ? lessonHref(course.slug, ctx.nextStepId) : back
 
@@ -77,6 +80,10 @@ function StepLesson({ course, step, stepId }: { course: DuoCourse; step: StepVie
   const total = flat.length
 
   const [quitting, setQuitting] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  useBlockSwipe(root, !quitting && !isDynamicBlock(current), (direction) =>
+    go(direction === "next" ? block + 1 : block - 1),
+  )
   const [coachOpen, setCoachOpen] = useState(false)
   const [hintLevel, setHintLevel] = useState(0)
   const [messages, setMessages] = useState<CoachMessage[]>([])
@@ -156,7 +163,12 @@ function StepLesson({ course, step, stepId }: { course: DuoCourse; step: StepVie
   }
 
   const main = (
-    <section className={coachable ? "dc-card" : undefined} data-testid="lesson-body">
+    <section
+      key={block}
+      className={coachable ? "dc-card" : undefined}
+      data-testid="lesson-body"
+      data-enter={enter ?? undefined}
+    >
       <p className="dc-eyebrow">{t("lesson.where", { number: ctx.sectionNumber, title: ctx.sectionTitle })}</p>
       <h1 className="mb-3 text-lg font-extrabold" data-testid="lesson-title">
         {step.title}
@@ -178,7 +190,7 @@ function StepLesson({ course, step, stepId }: { course: DuoCourse; step: StepVie
   )
 
   return (
-    <div className="pl-lesson dc-lesson" data-testid={`duo-lesson-${kind}`}>
+    <div ref={root} className="pl-lesson dc-lesson" data-testid={`duo-lesson-${kind}`}>
       {quitting ? (
         <div
           className="dc-sheet-backdrop"
@@ -235,6 +247,11 @@ function StepLesson({ course, step, stepId }: { course: DuoCourse; step: StepVie
           </button>
         ) : null}
       </header>
+      {step.blocks.length > 1 ? (
+        <div className="dc-pills-row">
+          <BlockPills blocks={step.blocks} current={block} onSelect={go} />
+        </div>
+      ) : null}
 
       {coachable ? (
         <main className="dc-grid" data-coach={coachOpen ? "" : undefined}>
@@ -273,7 +290,10 @@ function StepLesson({ course, step, stepId }: { course: DuoCourse; step: StepVie
               type="button"
               className="pl-btn w-full md:w-auto md:min-w-48"
               data-testid="lesson-continue"
-              onClick={() => setBlock(block + 1)}
+              onClick={() => {
+                setEnter("next")
+                setBlock(block + 1)
+              }}
             >
               {t("lesson.continue")}
             </button>

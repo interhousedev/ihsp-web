@@ -35,6 +35,14 @@
   color: oklch(1 0 0);
   box-shadow: 0 var(--pl-ledge) 0 var(--pl-wrong-edge);
 }
+/* Disabled (e.g. Continue held back by required video questions): grey, flat, no press. */
+[data-skin="playful"] .pl-btn:disabled {
+  background: var(--pl-tile-edge);
+  color: var(--pl-muted-fg, oklch(0.55 0 0));
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
 
 /* ---------- Course path ---------- */
 [data-skin="playful"] .pl-path {
@@ -193,6 +201,8 @@
 
 /* ---------- Lesson chrome ---------- */
 [data-skin="playful"] .pl-lesson {
+  /* Horizontal strokes are block swipes: without this the browser claims them as a pan and cancels the pointer. */
+  touch-action: pan-y pinch-zoom;
   display: flex;
   min-height: 100dvh;
   flex-direction: column;
@@ -450,5 +460,162 @@
   [data-skin="playful"] .pl-node[data-state="current"]::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Block pills: one per block of the lesson, the current one filled and ringed; locked ones dimmed. Each is a 44px target. */
+[data-skin="playful"] .pl-pills {
+  min-width: 0;
+  flex: 1;
+}
+[data-skin="playful"] .pl-pills > ol {
+  --pl-fade-l: 0px;
+  --pl-fade-r: 0px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--pl-fade-l),
+    #000 calc(100% - var(--pl-fade-r)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--pl-fade-l),
+    #000 calc(100% - var(--pl-fade-r)),
+    transparent 100%
+  );
+}
+[data-skin="playful"] .pl-pills > ol[data-fade-start="true"] {
+  --pl-fade-l: 28px;
+}
+[data-skin="playful"] .pl-pills > ol[data-fade-end="true"] {
+  --pl-fade-r: 28px;
+}
+[data-skin="playful"] .pl-pills > ol::-webkit-scrollbar {
+  display: none;
+}
+[data-skin="playful"] .pl-pills li {
+  flex: 1 0 44px;
+  min-width: 44px;
+  height: 44px;
+}
+/* Numbers: every state is AA (>= 4.5:1) against its own fill, light and dark. */
+[data-skin="playful"] .pl-pill {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  color: var(--pl-fg);
+  -webkit-tap-highlight-color: transparent;
+}
+[data-skin="playful"] .pl-pill > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--pl-tile-edge);
+  transition:
+    background 150ms var(--pl-ease-out),
+    box-shadow 150ms var(--pl-ease-out);
+}
+[data-skin="playful"] .pl-pill[data-state="done"] {
+  color: var(--pl-primary-fg);
+}
+[data-skin="playful"] .pl-pill[data-state="done"] > span {
+  background: var(--pl-primary);
+}
+/* Current: white on the deep info edge (>= 4.5:1), ringed so it stands out. */
+[data-skin="playful"] .pl-pill[data-state="current"] {
+  color: oklch(1 0 0);
+}
+[data-skin="playful"] .pl-pill[data-state="current"] > span {
+  background: var(--pl-info-edge);
+  box-shadow:
+    0 0 0 2px var(--pl-bg),
+    0 0 0 4px var(--pl-info-edge);
+}
+/* Locked: muted by a dashed outline and the lock cursor, never by opacity, so the number stays readable. */
+[data-skin="playful"] .pl-pill[data-state="locked"] {
+  cursor: not-allowed;
+  color: var(--pl-fg);
+}
+[data-skin="playful"] .pl-pill[data-state="locked"] > span {
+  background: var(--pl-tile-edge);
+  outline: 1px dashed var(--pl-muted-fg);
+  outline-offset: -2px;
+}
+[data-skin="playful"] .pl-pill:not([aria-disabled="true"]):not([aria-current]):hover > span {
+  box-shadow: 0 0 0 2px var(--pl-info);
+}
+[data-skin="playful"] .pl-pill:focus-visible {
+  outline: none;
+}
+[data-skin="playful"] .pl-pill:focus-visible > span {
+  box-shadow: 0 0 0 3px var(--pl-info-edge);
+}
+
+/* The new block slides in from the side it came from; reduced motion turns it off (see above). */
+[data-skin="playful"] [data-enter="next"] {
+  animation: pl-enter-next 220ms var(--pl-ease-out);
+}
+[data-skin="playful"] [data-enter="previous"] {
+  animation: pl-enter-previous 220ms var(--pl-ease-out);
+}
+@keyframes pl-enter-next {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes pl-enter-previous {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="playful"] [data-enter] {
+    animation: none !important;
+  }
+  [data-skin="playful"] .pl-skeleton {
+    animation: none !important;
+  }
+}
+
+/* Loading shape of the lesson. */
+[data-skin="playful"] .pl-skeleton {
+  display: block;
+  border-radius: 9999px;
+  background: var(--pl-tile-edge);
+  animation: pl-skeleton 1.2s ease-in-out infinite alternate;
+}
+[data-skin="playful"] .pl-skeleton-title {
+  height: 1.25rem;
+  width: 50%;
+  margin: 1.25rem 1rem 0;
+}
+[data-skin="playful"] .pl-skeleton-line {
+  height: 0.875rem;
+  width: 100%;
+}
+@keyframes pl-skeleton {
+  to {
+    opacity: 0.45;
   }
 }

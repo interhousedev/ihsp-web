@@ -2,7 +2,6 @@ import { describe, expect, it } from "bun:test"
 import {
   alignmentAt,
   colorAt,
-  insertImage,
   insertTable,
   setAlignment,
   setColor,
@@ -55,11 +54,5 @@ describe("insertions", () => {
     const next = insertTable(at("before", 6))
     expect(next.text).toBe("before\n\n| H1 | H2 |\n| --- | --- |\n|   |   |\n|   |   |")
     expect(next.text.slice(next.start, next.end)).toBe("H1")
-  })
-
-  it("inserts an uploaded image as Markdown", () => {
-    const next = insertImage(at("x ", 2), "photo [1]", "/files/abc")
-    expect(next.text).toBe("x ![photo 1](/files/abc)")
-    expect(next.start).toBe(next.text.length)
   })
 })

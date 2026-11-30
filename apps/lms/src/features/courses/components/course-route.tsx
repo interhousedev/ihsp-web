@@ -125,7 +125,7 @@ export function CourseRoute() {
   if (target === null || target.kind === "redirect") return <PageLoading />
   if (target.kind === "missing") {
     return (
-      <LmsShell>
+      <LmsShell access="public">
         <MissingParam />
       </LmsShell>
     )

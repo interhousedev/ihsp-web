@@ -10,10 +10,10 @@ import { courseProgress, formatPoints } from "../../shared/utils/course-progress
 import { hrefs } from "../../shared/utils/hrefs"
 import { continueStep } from "../../shared/utils/outline"
 import { LockedNotice } from "../../shared/components/locked-notice"
-import { SignInButton } from "../../shell/components/sign-in-button"
+import { ContinueAsGuestButton, SignInButton } from "../../shell/components/sign-in-button"
 import { useEnroll } from "../hooks/use-enroll"
 
-const CTA = "min-h-11 w-full text-base font-semibold"
+const CTA = "min-h-11 md:min-h-11 w-full text-base font-semibold"
 
 /**
  * The side card of the course page, like Stepik's: the cover, the big green button (Join course, or Continue once
@@ -59,6 +59,7 @@ export function CoursePromoCard({ page, guest = false }: { page: CoursePage; gue
           <div className="flex flex-col gap-2">
             <p className="text-muted-foreground text-sm">{tGuest("courseCta")}</p>
             <SignInButton className={CTA} />
+            <ContinueAsGuestButton href={next ? hrefs.step(page.id, next.step_id) : null} className={CTA} />
           </div>
         ) : null}
         {!guest && !page.locked && !page.enrolled && page.visibility === "public" ? (

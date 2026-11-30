@@ -6,22 +6,39 @@
 export type VideoController = {
   play: () => void
   pause: () => void
+  /** Jumps to a time in seconds. */
+  seek: (seconds: number) => void
   /** Stops listening. */
   destroy: () => void
 }
 
 export type TimeListener = (seconds: number) => void
+/** Called when the video is paused (by the student, a checkpoint or the end). */
+export type PauseListener = () => void
 
-export function nativeController(video: HTMLVideoElement, onTime: TimeListener): VideoController {
+export function nativeController(
+  video: HTMLVideoElement,
+  onTime: TimeListener,
+  onPause?: PauseListener,
+): VideoController {
   const listener = () => onTime(video.currentTime)
+  const paused = () => onPause?.()
   video.addEventListener("timeupdate", listener)
   video.addEventListener("seeked", listener)
+  video.addEventListener("pause", paused)
   return {
     play: () => void video.play().catch(() => undefined),
     pause: () => video.pause(),
+    seek: (seconds) => {
+      video.currentTime = seconds
+      // before the metadata is loaded the assignment may be dropped: repeat it once the duration is known
+      if (video.readyState < 1)
+        video.addEventListener("loadedmetadata", () => (video.currentTime = seconds), { once: true })
+    },
     destroy: () => {
       video.removeEventListener("timeupdate", listener)
       video.removeEventListener("seeked", listener)
+      video.removeEventListener("pause", paused)
     },
   }
 }
@@ -56,19 +73,22 @@ export function youtubeController(
   frame: HTMLIFrameElement,
   onTime: TimeListener,
   target: Window = window,
+  onPause?: PauseListener,
 ): VideoController {
   // The command goes to the frame's own YouTube origin only (never "*"); without one, nothing is sent.
   const post = (message: object) => {
     const origin = youtubeOriginOf(frame)
     if (origin) frame.contentWindow?.postMessage(JSON.stringify(message), origin)
   }
-  const command = (func: string) => post({ event: "command", func, args: [] })
+  const command = (func: string, args: unknown[] = []) => post({ event: "command", func, args })
   const onMessage = (event: MessageEvent) => {
     if (!YOUTUBE_ORIGINS.has(event.origin) || event.source !== frame.contentWindow) return
     const message = parse(event.data)
-    const info = message?.info as { currentTime?: unknown } | undefined
+    const info = message?.info as { currentTime?: unknown; playerState?: unknown } | undefined
     if (message?.event === "infoDelivery" && typeof info?.currentTime === "number") onTime(info.currentTime)
+    if (message?.event === "infoDelivery" && info?.playerState === 2) onPause?.()
   }
+  // The page draws the uploaded captions itself (CaptionOverlay); the embed's own captions are never switched on.
   const onLoad = () => post({ event: "listening", id: frame.id, channel: "widget" })
   target.addEventListener("message", onMessage)
   frame.addEventListener("load", onLoad)
@@ -76,6 +96,7 @@ export function youtubeController(
   return {
     play: () => command("playVideo"),
     pause: () => command("pauseVideo"),
+    seek: (seconds) => command("seekTo", [seconds, true]),
     destroy: () => {
       target.removeEventListener("message", onMessage)
       frame.removeEventListener("load", onLoad)
@@ -88,12 +109,17 @@ export function vimeoController(
   frame: HTMLIFrameElement,
   onTime: TimeListener,
   target: Window = window,
+  onPause?: PauseListener,
 ): VideoController {
   const post = (message: object) => frame.contentWindow?.postMessage(JSON.stringify(message), VIMEO_ORIGIN)
   const onMessage = (event: MessageEvent) => {
     if (event.origin !== VIMEO_ORIGIN || event.source !== frame.contentWindow) return
     const message = parse(event.data)
-    if (message?.event === "ready") post({ method: "addEventListener", value: "timeupdate" })
+    if (message?.event === "ready") {
+      post({ method: "addEventListener", value: "timeupdate" })
+      post({ method: "addEventListener", value: "pause" })
+    }
+    if (message?.event === "pause") onPause?.()
     const data = message?.data as { seconds?: unknown } | undefined
     if (message?.event === "timeupdate" && typeof data?.seconds === "number") onTime(data.seconds)
   }
@@ -101,6 +127,7 @@ export function vimeoController(
   return {
     play: () => post({ method: "play" }),
     pause: () => post({ method: "pause" }),
+    seek: (seconds) => post({ method: "setCurrentTime", value: seconds }),
     destroy: () => target.removeEventListener("message", onMessage),
   }
 }

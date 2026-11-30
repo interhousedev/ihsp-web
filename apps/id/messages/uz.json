@@ -37,6 +37,8 @@
     "orSignIn": "yoki kiring",
     "cantGetIn": "EMIS orqali hisobni qaytaring",
     "help": "Kira olmayapsizmi?",
+    "continueGuest": "Mehmon sifatida davom etish",
+    "guestNotice": "Taraqqiyot faqat shu qurilmada saqlanadi.",
     "helpLinks": "Kirish boʻyicha yordam",
     "backToApp": "Ilovaga qaytish",
     "channel": {
@@ -177,7 +179,8 @@
     "done": {
       "title": "Hisob yaratildi",
       "description": "Loginingiz: {login}. U bilan va hozir kiritgan parolingiz bilan kiring.",
-      "open": "{brand}ʼni ochish"
+      "open": "{brand}ʼni ochish",
+      "tour": "Turni koʻrish"
     },
     "welcome": {
       "title": "{appId}ʼga xush kelibsiz",
@@ -190,7 +193,8 @@
       "telegram": "Telegramni ulash",
       "library": "Kutubxonani ochish",
       "lms": "LMSni ochish",
-      "continue": "Davom etish"
+      "continue": "Davom etish",
+      "tour": "Turni koʻrish"
     },
     "pickLink": "EMIS ID raqamimni eslay olmayman yoki parol oʻrnatmaganman",
     "cue": {
@@ -331,5 +335,80 @@
     "title": "Profil rasmi",
     "description": "Platformada ismingiz yonida koʻrsatiladi. JPEG yoki PNG, 5 MB gacha.",
     "removeDescription": "Rasm oʻchirilsa, oʻrniga bosh harflaringiz koʻrsatiladi."
+  },
+  "welcome": {
+    "title": "Ekotizimga xush kelibsiz!",
+    "skip": "Oʻtkazib yuborish",
+    "next": "Keyingi",
+    "back": "Orqaga",
+    "finish": "Tayyor",
+    "position": "{total} tadan {current}-slayd",
+    "slidesLabel": "Tur slaydlari",
+    "openMy": "{appMy} ga oʻtish",
+    "replay": "Turni qayta koʻrish",
+    "done": {
+      "title": "Hammasi tayyor",
+      "description": "Koʻrganlaringizning barchasi {appMy} da sizni kutmoqda."
+    },
+    "seen": {
+      "title": "Siz turni allaqachon koʻrgansiz",
+      "description": "Boshlash uchun {appMy} ni oching yoki turni qayta koʻring."
+    },
+    "days": {
+      "mon": "Du",
+      "tue": "Se",
+      "wed": "Ch",
+      "thu": "Pa",
+      "fri": "Ju"
+    },
+    "slides": {
+      "my": {
+        "title": "{appMy}: oʻquv kuningiz",
+        "description": "Dars jadvali, baholar, davomat, reyting, guruhlar va profilingiz bir joyda. Bugungi darslar va yangi baholarni bir zumda koʻring."
+      },
+      "lms": {
+        "title": "Kurslar",
+        "description": "Darslar, testlar va natijalarni kuzatish imkoniga ega onlayn kurslar. Ochiq kurslar hamma uchun mavjud."
+      },
+      "library": {
+        "title": "Kutubxona",
+        "description": "Litsey kutubxonasidagi kitob va darsliklarni toping va ularni onlayn oʻqing."
+      },
+      "study": {
+        "title": "Kartochkalar va daftarlar",
+        "description": "Intervalli takrorlash kartochkalari bilan oʻrganing va daftarlarda oʻz manbalaringiz boʻyicha savol bering."
+      },
+      "assistant": {
+        "title": "Yordamchi",
+        "description": "Sunʼiy intellekt yordamchisidan dars jadvali, uy vazifasi yoki oʻrganayotgan mavzu haqida soʻrang."
+      },
+      "bot": {
+        "title": "Telegram-bot",
+        "description": "Kirish kodlari hamda baholar va uy vazifalari haqidagi bildirishnomalar toʻgʻridan-toʻgʻri Telegramga keladi."
+      }
+    },
+    "screens": {
+      "timetable": "Dars jadvali",
+      "grades": "Baholar",
+      "attendance": "Davomat",
+      "rating": "Reyting",
+      "groups": "Guruhlar",
+      "profile": "Profil",
+      "certificates": "Sertifikatlar",
+      "security": "Xavfsizlik",
+      "courses": "Mening kurslarim",
+      "library": "Kutubxona",
+      "flashcards": "Kartochkalar",
+      "due": "Takrorlash uchun kartochkalar: {count}",
+      "notebook": "Daftar",
+      "notebookAnswer": "Oʻsimliklar yorugʻlik, suv va CO₂ ni glyukoza va kislorodga aylantiradi.",
+      "assistant": "Yordamchi",
+      "assistantAsk": "Ertaga menda nima bor?",
+      "assistantAnswer": "Ertaga: 08:30 da matematika, 09:20 da ingliz tili va 10:20 da fizika.",
+      "bot": "Telegram",
+      "botCode": "Kirish kodingiz: 482 913",
+      "botGrade": "Yangi baho: matematika — 5",
+      "botHomework": "Ertangi uy vazifasi: ingliz tili, insho"
+    }
   }
 }

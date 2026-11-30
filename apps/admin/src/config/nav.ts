@@ -43,6 +43,9 @@ export function useNav(): { groups: NavGroup[] } {
             { title: t("lmsLevels"), url: "/lms-levels/", icon: "trendingUp" },
             { title: t("activities"), url: "/activities/", icon: "trophy" },
             { title: t("lmsBadges"), url: "/lms-badges/", icon: "award" },
+            { title: t("lmsRuntimes"), url: "/lms-runtimes/", icon: "server" },
+            { title: t("lmsEmbedOrigins"), url: "/lms-embed-origins/", icon: "globe" },
+            { title: t("examTemplates"), url: "/exam-templates/", icon: "page" },
           ],
         },
         {
@@ -68,7 +71,7 @@ export function useNav(): { groups: NavGroup[] } {
             { title: t("devices"), url: "/devices/", icon: "laptop" },
             { title: t("vault"), url: "/vault/", icon: "lock" },
             { title: t("essayKeys"), url: "/essay-keys/", icon: "key" },
-            { title: t("migration"), url: "/migration/", icon: "server" },
+            { title: t("migration"), url: "/migration/", icon: "upload" },
             { title: t("legal"), url: "/legal/", icon: "fileTypeDoc" },
             { title: t("erasure"), url: "/erasure/", icon: "trash" },
           ],

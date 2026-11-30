@@ -150,7 +150,7 @@ export function newQuestion(type: QuestionType = "single"): Question {
 }
 
 export function newTextBlock(): TextBlock {
-  return { id: newTempId(), type: "text", markdown: "" }
+  return { id: newTempId(), type: "text", html: "" }
 }
 
 export function newTestBlock(): TestBlock {
@@ -195,12 +195,18 @@ export function newCodeBlock(): CodeBlock {
   return {
     id: newTempId(),
     type: "code",
-    language: "python",
+    runtime: "python",
     instructions: "",
     starter: "",
     solution: "",
+    stdin_sample: "",
     tests: [],
     time_limit_ms: 5000,
+    memory_mb: 128,
+    grading: "browser",
+    validate_format: null,
+    json_schema: null,
+    web_files: null,
     graded: false,
   }
 }
@@ -210,8 +216,11 @@ export function newHtmlBlock(): HtmlBlock {
     id: newTempId(),
     type: "html",
     title: "",
+    source: "upload",
     package_id: "",
     entry: "index.html",
+    embed_url: "",
+    allowed_sources: [],
     height_px: 600,
     allow_fullscreen: false,
     graded: false,
@@ -230,6 +239,7 @@ export function newAiReviewBlock(): AiReviewBlock {
     use_course_materials: true,
     reference_files: [],
     web_search: false,
+    external_sources: false,
     private_topics: [],
     max_submissions: 3,
     pass_threshold_pct: 60,

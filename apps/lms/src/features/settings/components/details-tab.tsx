@@ -123,6 +123,35 @@ export function DetailsTab({
             options={LANGUAGES.map((code) => ({ value: code, label: t(`languages.${code}`) }))}
           />
         </Field>
+        <fieldset className="flex flex-col gap-1 md:col-span-2" data-testid="translation-languages">
+          <legend className="text-sm font-medium">{t("translationLanguages")}</legend>
+          <div className="flex flex-wrap gap-x-6">
+            {LANGUAGES.map((code) => {
+              const isSource = code === values.language
+              const checked = isSource || (values.languages ?? []).includes(code)
+              return (
+                <label key={code} className="flex min-h-11 items-center gap-2 text-sm md:min-h-8">
+                  <input
+                    type="checkbox"
+                    className="size-4"
+                    checked={checked}
+                    disabled={isSource}
+                    onChange={() => {
+                      const others = LANGUAGES.filter(
+                        (item) =>
+                          item !== values.language &&
+                          (item === code ? !checked : (values.languages ?? []).includes(item)),
+                      )
+                      update({ languages: [values.language, ...others] })
+                    }}
+                  />
+                  {t(`languages.${code}`)}
+                </label>
+              )
+            })}
+          </div>
+          <p className="text-muted-foreground text-xs">{t("translationLanguagesHint")}</p>
+        </fieldset>
         <Field>
           <FieldLabel htmlFor="settings-level">{t("level")}</FieldLabel>
           <Dropdown

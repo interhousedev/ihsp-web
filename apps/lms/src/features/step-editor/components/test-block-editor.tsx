@@ -2,7 +2,9 @@
 
 import { useT } from "@ihsp/i18n"
 import { Button, Icons } from "@ihsp/ui"
+import { useState } from "react"
 import { moveItem, newQuestion, type TestBlock } from "../utils/content-ops"
+import { TestSubtypeList } from "./test-subtype-list"
 import { QuestionEditor } from "./question-editor"
 import { TestConfigForm } from "./test-config-form"
 
@@ -17,6 +19,8 @@ export function TestBlockEditor({
   onChange: (block: TestBlock) => void
 }) {
   const t = useT("testBuilder")
+  const tStep = useT("stepEditor")
+  const [adding, setAdding] = useState(false)
   return (
     <div className="flex flex-col gap-4">
       <TestConfigForm config={block.config} onChange={(config) => onChange({ ...block, config })} />
@@ -51,21 +55,36 @@ export function TestBlockEditor({
             />
           ))}
         </ol>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            onChange({
-              ...block,
-              questions: [...block.questions, newQuestion("single")],
-            })
-          }
-          className="w-fit min-h-11 md:min-h-7"
-        >
-          <Icons.add aria-hidden />
-          {t("addQuestion")}
-        </Button>
+        {adding ? (
+          <div className="flex flex-col gap-2">
+            <TestSubtypeList
+              onPick={(type) => {
+                onChange({ ...block, questions: [...block.questions, newQuestion(type)] })
+                setAdding(false)
+              }}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setAdding(false)}
+              className="w-fit min-h-11 md:min-h-7"
+            >
+              {tStep("typePicker.back")}
+            </Button>
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setAdding(true)}
+            className="w-fit min-h-11 md:min-h-7"
+          >
+            <Icons.add aria-hidden />
+            {t("addQuestion")}
+          </Button>
+        )}
       </div>
     </div>
   )
