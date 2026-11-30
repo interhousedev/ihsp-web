@@ -25,6 +25,8 @@ apps/lms/public/h5p-player/
 # Copied from pyodide and sql.js by `bun run copy:code` (apps/lms/scripts/copy-code-runtimes.mjs)
 apps/lms/public/pyodide/
 apps/lms/public/sqljs/
+# Copied from katex by `bun run copy:katex` (apps/lms/scripts/copy-katex.mjs)
+apps/lms/public/katex/
 apps/sp/public/pdfjs/
 apps/staff/public/pdfjs/
 .hypothesis/

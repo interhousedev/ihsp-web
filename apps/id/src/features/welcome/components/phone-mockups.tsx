@@ -33,6 +33,7 @@ export function PhoneMockup({ label, children }: { label: string; children: Reac
 
 /** The fixture avatar, or the initials when the picture fails to load. */
 export function MiniAvatar({ person, size = "size-6" }: { person: FixturePerson; size?: string }) {
+  const t = useTr()
   const [failed, setFailed] = useState(false)
   if (failed) {
     return (
@@ -40,7 +41,7 @@ export function MiniAvatar({ person, size = "size-6" }: { person: FixturePerson;
         data-testid="avatar-initials"
         className={`${size} bg-primary/15 text-primary flex shrink-0 items-center justify-center rounded-full text-[8px] font-semibold`}
       >
-        {initials(person.name)}
+        {initials(t(`welcome.fixtures.people.${person.id}`))}
       </span>
     )
   }
@@ -71,8 +72,10 @@ export function TimetableScreen() {
       {TIMETABLE.map((lesson) => (
         <Row key={lesson.time}>
           <span className="text-muted-foreground w-8 tabular-nums">{lesson.time}</span>
-          <span className="flex-1 truncate font-medium">{lesson.subject}</span>
-          <span className="text-muted-foreground">{lesson.room}</span>
+          <span className="flex-1 truncate font-medium">{t(`welcome.fixtures.subjects.${lesson.subject}`)}</span>
+          <span className="text-muted-foreground">
+            {lesson.room === "lab" ? t("welcome.fixtures.rooms.lab") : lesson.room}
+          </span>
         </Row>
       ))}
     </>
@@ -86,7 +89,7 @@ export function GradesScreen() {
       <Title>{t("welcome.screens.grades")}</Title>
       {GRADES.map((row) => (
         <Row key={row.subject}>
-          <span className="flex-1 truncate">{row.subject}</span>
+          <span className="flex-1 truncate">{t(`welcome.fixtures.subjects.${row.subject}`)}</span>
           {row.marks.map((mark, index) => (
             <span
               key={index}
@@ -128,10 +131,10 @@ export function RatingScreen() {
     <>
       <Title>{t("welcome.screens.rating")}</Title>
       {RATING.map((person, index) => (
-        <Row key={person.name}>
+        <Row key={person.id}>
           <span className="w-3 font-semibold">{index + 1}</span>
           <MiniAvatar person={person} size="size-5" />
-          <span className="flex-1 truncate">{person.name}</span>
+          <span className="flex-1 truncate">{t(`welcome.fixtures.people.${person.id}`)}</span>
           <span className="tabular-nums">{person.score}</span>
         </Row>
       ))}
@@ -146,7 +149,7 @@ export function GroupsScreen() {
       <Title>{t("welcome.screens.groups")}</Title>
       {GROUPS.map((group) => (
         <Row key={group.name}>
-          <span className="flex-1 truncate font-medium">{group.name}</span>
+          <span className="flex-1 truncate font-medium">{t(`welcome.fixtures.groups.${group.name}`)}</span>
           <span className="text-muted-foreground">{group.members}</span>
         </Row>
       ))}
@@ -161,7 +164,7 @@ export function ProfileScreen() {
       <Title>{t("welcome.screens.profile")}</Title>
       <div className="flex flex-col items-center gap-1 py-2">
         <MiniAvatar person={ME} size="size-14" />
-        <span className="text-xs font-semibold">{ME.name}</span>
+        <span className="text-xs font-semibold">{t(`welcome.fixtures.people.${ME.id}`)}</span>
         <span className="text-muted-foreground">11-A</span>
       </div>
       <Row>{t("welcome.screens.certificates")}</Row>
@@ -194,12 +197,12 @@ export function LibraryScreen() {
       <Title>{t("welcome.screens.library")}</Title>
       <div className="grid grid-cols-2 gap-1.5">
         {BOOKS.map((book, index) => (
-          <div key={book.title} className="grid gap-0.5">
+          <div key={book} className="grid gap-0.5">
             <span
               className={`h-14 rounded ${["bg-primary/30", "bg-warning/30", "bg-info/30", "bg-success/30"][index % 4]}`}
             />
-            <span className="line-clamp-2 font-medium">{book.title}</span>
-            <span className="text-muted-foreground truncate">{book.author}</span>
+            <span className="line-clamp-2 font-medium">{t(`welcome.fixtures.books.${book}.title`)}</span>
+            <span className="text-muted-foreground truncate">{t(`welcome.fixtures.books.${book}.author`)}</span>
           </div>
         ))}
       </div>
@@ -214,8 +217,8 @@ export function FlashcardsScreen() {
       <Title>{t("welcome.screens.flashcards")}</Title>
       <span className="text-muted-foreground">{t("welcome.screens.due", { count: FLASHCARDS.due })}</span>
       <div className="bg-muted/60 flex flex-1 flex-col items-center justify-center gap-2 rounded-lg p-2 text-center">
-        <span className="text-sm font-semibold">{FLASHCARDS.front}</span>
-        <span className="text-muted-foreground">{FLASHCARDS.back}</span>
+        <span className="text-sm font-semibold">{t("welcome.fixtures.flashcard.front")}</span>
+        <span className="text-muted-foreground">{t("welcome.fixtures.flashcard.back")}</span>
       </div>
       <div className="grid grid-cols-3 gap-1 text-center">
         <span className="rounded bg-destructive/15 py-1">1</span>
@@ -233,7 +236,7 @@ export function NotebookScreen() {
       <Title>{t("welcome.screens.notebook")}</Title>
       {NOTEBOOK_SOURCES.map((source) => (
         <Row key={source}>
-          <span className="truncate">{source}</span>
+          <span className="truncate">{t(`welcome.fixtures.sources.${source}`)}</span>
         </Row>
       ))}
       <div className="bg-primary/10 rounded-md p-1.5">{t("welcome.screens.notebookAnswer")}</div>

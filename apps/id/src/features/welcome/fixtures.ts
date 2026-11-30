@@ -1,31 +1,35 @@
-/** Static synthetic data of the tour mockups: made-up students, grades and courses, never real people. */
+/**
+ * Static synthetic data of the tour mockups: made-up students, grades and courses, never real people.
+ * Every text is a key of `welcome.fixtures.*` in the app messages; the screens translate it.
+ */
 
-export type FixturePerson = { name: string; avatar: string }
+export type FixturePerson = { id: string; avatar: string }
 
 export const PEOPLE: FixturePerson[] = [
-  { name: "Dilnoza Karimova", avatar: "/welcome/avatars/a1.webp" },
-  { name: "Timur Rakhimov", avatar: "/welcome/avatars/a2.webp" },
-  { name: "Anna Smirnova", avatar: "/welcome/avatars/a3.webp" },
-  { name: "Jasur Toʻxtayev", avatar: "/welcome/avatars/a4.webp" },
-  { name: "Sevara Yusupova", avatar: "/welcome/avatars/a5.webp" },
-  { name: "Ilya Petrov", avatar: "/welcome/avatars/a6.webp" },
+  { id: "p1", avatar: "/welcome/avatars/a1.webp" },
+  { id: "p2", avatar: "/welcome/avatars/a2.webp" },
+  { id: "p3", avatar: "/welcome/avatars/a3.webp" },
+  { id: "p4", avatar: "/welcome/avatars/a4.webp" },
+  { id: "p5", avatar: "/welcome/avatars/a5.webp" },
+  { id: "p6", avatar: "/welcome/avatars/a6.webp" },
 ]
 
 export const ME = PEOPLE[0]
 
+/** `subject` is a key of `welcome.fixtures.subjects`; `room` is a number or the key `lab`. */
 export const TIMETABLE = [
-  { time: "08:30", subject: "Mathematics", room: "204" },
-  { time: "09:20", subject: "English", room: "112" },
-  { time: "10:20", subject: "Physics", room: "301" },
-  { time: "11:10", subject: "Ona tili", room: "108" },
-  { time: "12:30", subject: "Informatics", room: "Lab 2" },
+  { time: "08:30", subject: "math", room: "204" },
+  { time: "09:20", subject: "english", room: "112" },
+  { time: "10:20", subject: "physics", room: "301" },
+  { time: "11:10", subject: "native", room: "108" },
+  { time: "12:30", subject: "informatics", room: "lab" },
 ]
 
 export const GRADES = [
-  { subject: "Mathematics", marks: [5, 4, 5, 5] },
-  { subject: "English", marks: [5, 5, 4] },
-  { subject: "Physics", marks: [4, 4, 5] },
-  { subject: "History", marks: [5, 3, 4] },
+  { subject: "math", marks: [5, 4, 5, 5] },
+  { subject: "english", marks: [5, 5, 4] },
+  { subject: "physics", marks: [4, 4, 5] },
+  { subject: "history", marks: [5, 3, 4] },
 ]
 
 /** Attendance of the week, Monday to Friday: present lessons out of the day's lessons. */
@@ -39,30 +43,23 @@ export const ATTENDANCE = [
 
 export const RATING = PEOPLE.slice(0, 5).map((person, index) => ({ ...person, score: 98 - index * 3 }))
 
+/** `name` is a key of `welcome.fixtures.groups`. */
 export const GROUPS = [
-  { name: "11-A", members: 24 },
-  { name: "11-A · English B2", members: 12 },
-  { name: "Robotics club", members: 9 },
+  { name: "class", members: 24 },
+  { name: "english", members: 12 },
+  { name: "robotics", members: 9 },
 ]
 
-export const COURSES = [
-  "Python asoslari",
-  "Подготовка к SAT: математика",
-  "IELTS Writing Task 2",
-  "Algebra 10–11",
-  "Информатика: алгоритмы",
-]
+/** The keys of `welcome.fixtures.courses`, shown when the public catalog has none. */
+export const COURSES = ["python", "sat", "ielts", "algebra", "algorithms"]
 
-export const BOOKS = [
-  { title: "Oʻtkan kunlar", author: "Abdulla Qodiriy" },
-  { title: "Мастер и Маргарита", author: "М. Булгаков" },
-  { title: "A Brief History of Time", author: "S. Hawking" },
-  { title: "Physics 11", author: "Textbook" },
-]
+/** Keys of `welcome.fixtures.books`, each with a `title` and an `author`. */
+export const BOOKS = ["kunlar", "master", "time", "physics"]
 
-export const FLASHCARDS = { front: "Photosynthesis", back: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂", due: 12 }
+export const FLASHCARDS = { due: 12 }
 
-export const NOTEBOOK_SOURCES = ["Biology — chapter 4.pdf", "Lesson notes 18.11", "Cell structure (video)"]
+/** Keys of `welcome.fixtures.sources`. */
+export const NOTEBOOK_SOURCES = ["biology", "notes", "cell"]
 
 export function initials(name: string): string {
   return name
