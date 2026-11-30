@@ -29,6 +29,6 @@
     "codemirror": "6.0.2",
     "h5p-standalone": "3.8.2",
     "pyodide": "314.0.8",
-    "sql.js": "1.16.0"
+    "sql.js": "1.17.0"
   }
 }
