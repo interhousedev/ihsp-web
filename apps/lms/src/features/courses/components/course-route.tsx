@@ -17,6 +17,7 @@ import { PageLoading } from "@ihsp/features-core"
 import { CoursePath } from "../../skin/lesson/course-path"
 import { useSkin } from "../../skin/skin-provider"
 import { CourseInfoPlayer } from "./course-info-player"
+import { CourseNotFound, isCourseUnavailable } from "./course-not-found"
 import { CoursePage } from "./course-page"
 
 const LOCATION_CHANGED = "lms:course-location"
@@ -95,7 +96,11 @@ function CourseEntry({ courseRef, preview }: { courseRef: string; preview: boole
     return (
       <LmsShell access="public">
         <PageContainer title={t("title")}>
-          <StateView state="error" error={course.error} onRetry={() => void course.refetch()} />
+          {isCourseUnavailable(course.error) ? (
+            <CourseNotFound />
+          ) : (
+            <StateView state="error" error={course.error} onRetry={() => void course.refetch()} />
+          )}
         </PageContainer>
       </LmsShell>
     )

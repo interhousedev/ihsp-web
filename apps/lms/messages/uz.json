@@ -340,7 +340,10 @@
     "updatesEmpty": "Oxirgi tashrifingizdan beri yangi yoki oʻzgargan narsa yoʻq.",
     "updatesLabel": "Yangi yoki oʻzgargan darslar",
     "aiNote": "Yordamchi kurs bloknotidagi kurs materiallari asosida javob beradi. Umumiy yordamchi bitta kurs bilan cheklanmagan.",
-    "aiOpen": "Kurs chatini ochish"
+    "aiOpen": "Kurs chatini ochish",
+    "notFoundTitle": "Kurs topilmadi yoki ochiq emas",
+    "notFoundDescription": "Bunday kurs yoʻq yoki u mehmonlar uchun ochiq emas. Sizga mavjud kurslarni koʻrish uchun tizimga kiring.",
+    "allCourses": "Barcha kurslar"
   },
   "join": {
     "title": "Kursga qoʻshilish",

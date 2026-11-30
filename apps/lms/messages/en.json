@@ -340,7 +340,10 @@
     "updatesEmpty": "Nothing is new or changed since your last visit.",
     "updatesLabel": "Lessons that are new or changed",
     "aiNote": "The assistant answers from the course materials in your course notebook. The general assistant is not limited to one course.",
-    "aiOpen": "Open the course chat"
+    "aiOpen": "Open the course chat",
+    "notFoundTitle": "Course not found or not public",
+    "notFoundDescription": "This course does not exist or is not open to guests. Sign in to see the courses available to you.",
+    "allCourses": "All courses"
   },
   "join": {
     "title": "Join a course",

@@ -166,7 +166,7 @@ describe("the unified page", () => {
 })
 
 describe("a course that cannot be opened", () => {
-  it("ends in an error state on 404 instead of an endless skeleton", async () => {
+  it("ends in the not-found state on 404 instead of an endless skeleton", async () => {
     let calls = 0
     server.use(
       http.get(apiUrl("/v1/lms/courses/:ref"), () => {
@@ -176,7 +176,8 @@ describe("a course that cannot be opened", () => {
       http.get(apiUrl("/v1/lms/courses/:slug/landing"), () => problem(404, "lms/course-not-found", "Not found")),
     )
     renderLms(<CourseRoute />, { route: `/course/${ids.course}/` })
-    expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toBeTruthy()
+    expect(await screen.findByText("Course not found or not public", {}, { timeout: 5000 })).toBeTruthy()
+    expect(screen.queryByText("Something went wrong")).toBeNull()
     expect(document.querySelector("[aria-busy=true]")).toBeNull()
     expect(calls).toBeLessThanOrEqual(2)
   })

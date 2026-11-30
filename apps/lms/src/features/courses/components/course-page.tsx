@@ -28,6 +28,7 @@ import { StepikScope } from "../../shared/components/stepik-scope"
 import { accentStyle } from "../../settings/utils/color"
 import { courseProgress, formatPoints } from "../../shared/utils/course-progress"
 import { notebookHref } from "../../notebooks/utils/hrefs"
+import { CourseNotFound, isCourseUnavailable } from "./course-not-found"
 import { CourseOutline } from "./course-outline"
 import { CoursePromoCard } from "./course-promo-card"
 import { MyCertificateCard } from "../../certificates/components/my-certificate-card"
@@ -276,7 +277,11 @@ export function CoursePage({ slug, preview = false }: { slug: string; preview?: 
     return (
       <StepikScope>
         <PageContainer title={t("title")}>
-          <StateView state="error" error={primary.error} onRetry={() => void primary.refetch()} />
+          {isCourseUnavailable(primary.error) ? (
+            <CourseNotFound />
+          ) : (
+            <StateView state="error" error={primary.error} onRetry={() => void primary.refetch()} />
+          )}
         </PageContainer>
       </StepikScope>
     )
