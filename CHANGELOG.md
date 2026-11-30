@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.18.2] - 2026-11-30
+
+### Changed
+
+- API contract synced with backend 1.18.2 (`admission_get_org_media`).
+
 ## [1.18.1] - 2026-11-30
 
 ### Fixed
