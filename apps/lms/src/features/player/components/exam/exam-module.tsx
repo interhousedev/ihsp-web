@@ -300,7 +300,8 @@ export function ExamModuleRunner({
     }
   }, [lineReader])
 
-  const title = `${t("section", { number: run.section_no })}, ${t("module", { number: run.module_no })}: ${run.section_title}`
+  const heading = `${t("section", { number: run.section_no })}, ${t("module", { number: run.module_no })}`
+  const title = run.section_title ? `${heading}: ${run.section_title}` : heading
   const answeredCount = questions.filter((q) => isAnswered(answers[q.id])).length
   const navQuestions = questions.map((q, i) => ({
     id: q.id,
@@ -350,7 +351,8 @@ export function ExamModuleRunner({
       data-exam-module
     >
       <ExamTopBar
-        title={title}
+        heading={heading}
+        name={run.section_title}
         directions={block.directions}
         remaining={remaining}
         warning={warning}

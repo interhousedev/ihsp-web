@@ -35,10 +35,12 @@ const config: NextConfig = {
           // Admin-installed code runtimes: the /v1/lms/runtimes/ proxy location of deploy/sites/lms.conf.
           { source: "/v1/lms/runtimes/:path*", destination: "http://localhost:8000/v1/lms/runtimes/:path*" },
         ],
-        // The code runner workers load Pyodide and sql.js from an opaque origin (deploy/sites/lms.conf does the same).
+        // The code runner workers load Pyodide and sql.js, the exam question frames KaTeX, from an opaque origin
+        // (deploy/sites/lms.conf does the same).
         headers: async () => [
           { source: "/pyodide/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
           { source: "/sqljs/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+          { source: "/katex/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
         ],
       }
     : {}),

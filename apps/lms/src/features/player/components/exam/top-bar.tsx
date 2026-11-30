@@ -16,7 +16,8 @@ export type MoreItem = { key: string; label: string; pressed?: boolean; mobileOn
 type Popover = "directions" | "highlights" | "more" | null
 
 export function ExamTopBar({
-  title,
+  heading,
+  name,
   directions,
   remaining,
   warning,
@@ -30,7 +31,10 @@ export function ExamTopBar({
   onEditNote,
   moreItems,
 }: {
-  title: string
+  /** "Section 1, Module 2": the position in the exam. */
+  heading: string
+  /** The section name; a second line on narrow screens, after the heading on wide ones. */
+  name: string
   directions: string
   remaining: number
   warning: boolean
@@ -65,7 +69,17 @@ export function ExamTopBar({
       data-exam-top-bar
     >
       <div className="flex min-w-0 flex-1 flex-col">
-        <h1 className="line-clamp-1 text-sm font-semibold md:line-clamp-2 md:text-base">{title}</h1>
+        <h1 className="text-sm leading-tight font-semibold break-words md:line-clamp-2 md:text-base md:leading-normal">
+          <span className="line-clamp-2 md:inline">
+            {heading}
+            {name ? <span className="hidden md:inline">: </span> : null}
+          </span>
+          {name ? (
+            <span className="text-muted-foreground line-clamp-2 text-xs font-medium md:inline md:text-base md:font-semibold md:text-foreground">
+              {name}
+            </span>
+          ) : null}
+        </h1>
         <button
           type="button"
           className="hidden w-fit items-center gap-1 text-sm font-medium underline-offset-2 hover:underline md:flex"
@@ -97,7 +111,7 @@ export function ExamTopBar({
         </button>
       </div>
 
-      <div className="flex flex-1 items-center justify-end gap-1" role="toolbar" aria-label={t("tools")}>
+      <div className="flex items-center justify-end gap-1 md:flex-1" role="toolbar" aria-label={t("tools")}>
         <BarButton
           label={t(fullscreen ? "exitFullScreen" : "fullScreen")}
           onClick={onToggleFullscreen}
