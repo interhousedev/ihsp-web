@@ -192,7 +192,7 @@ describe("Docker build inputs", () => {
       const text = read(name)
       expect(text).toMatch(/^FROM nginxinc\/nginx-unprivileged:1\.31\.7-alpine@sha256:[0-9a-f]{64}$/m)
       // The security upgrade runs as root, before the stage returns to the unprivileged user
-      const upgrade = text.indexOf("RUN apk upgrade --no-cache\n")
+      const upgrade = text.indexOf("RUN apk --no-cache upgrade\n")
       expect(upgrade).toBeGreaterThan(text.indexOf("USER root\n"))
       expect(upgrade).toBeLessThan(text.indexOf("USER 101\n"))
       expect(text).toContain("EXPOSE 8080\n")
