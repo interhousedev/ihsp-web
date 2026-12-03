@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.18.3] - 2026-12-03
+
+- Rebuilt alongside backend 1.18.3; no web behavior changes.
+
 ## [1.18.2] - 2026-11-30
 
 ### Changed
