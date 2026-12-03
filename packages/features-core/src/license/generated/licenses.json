@@ -3859,7 +3859,7 @@
     },
     {
       "name": "ws",
-      "version": "8.22.0",
+      "version": "8.23.1",
       "license": "MIT",
       "url": "https://github.com/websockets/ws",
       "ecosystem": "npm"
