@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-11
+
+### Added
+- LMS: course cards in the catalog show "Sign up for the course" when enrolment is open; signing up opens the first lesson. Enrolled cards show progress and Open; closed courses say so.
+- my.iht: achievements (courses with progress, badges, certificates) on the own profile and as a dashboard widget; new dashboard widgets for flash card sets, admission opportunities and admission deadlines.
+- Admission: the student's LMS achievements on the own profile and in the counselor's student view.
+
 ## [1.18.3] - 2026-12-03
 
 - Rebuilt alongside backend 1.18.3; no web behavior changes.
