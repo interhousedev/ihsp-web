@@ -291,7 +291,11 @@
         "alerts": "Needs attention",
         "get_started": "Get started",
         "library_loans": "Library: reading",
-        "notebook_recents": "Recent notebooks"
+        "notebook_recents": "Recent notebooks",
+        "flashcard_sets": "Flash card sets",
+        "opportunities": "Opportunities",
+        "admission_deadlines": "Admission deadlines",
+        "achievements": "Achievements"
       },
       "notebookPrompt": {
         "templates": {
@@ -312,12 +316,21 @@
       "newMarks": "new marks",
       "noAlerts": "Nothing needs attention.",
       "noAttendance": "No attendance data yet.",
+      "noSets": "No flash card sets yet.",
+      "setCards": "{count, plural, one {# card} other {# cards}}",
+      "setDue": "{count} due",
+      "noOpportunities": "No opportunities yet.",
+      "until": "until {date}",
+      "noDeadlines": "No deadlines in the next two months.",
+      "scrollPrev": "Scroll back",
+      "scrollNext": "Scroll forward",
       "noLoans": "You are not reading any book.",
       "loansCount": "books in progress",
       "noNotebooks": "No notebooks yet.",
       "alertsCount": "to look at",
       "allSet": "All set.",
-      "stepsLeft": "steps left"
+      "stepsLeft": "steps left",
+      "noAchievements": "No achievements yet."
     },
     "connectAi": {
       "title": "Connect my AI to {app}",
@@ -1061,6 +1074,24 @@
       "title": "Profile photo",
       "rule": "Your entrance photo is your profile photo until you upload another one.",
       "removeDescription": "The photo you uploaded is removed. The entrance photo is shown instead, if you have one."
+    },
+    "achievements": {
+      "title": "Achievements",
+      "empty": "No achievements yet. Complete a course to earn badges and certificates.",
+      "courses": "Courses",
+      "badges": "Badges",
+      "certificates": "Certificates",
+      "completed": "Completed",
+      "stats": {
+        "courses_enrolled": "Courses",
+        "courses_completed": "Completed",
+        "badges": "Badges",
+        "certificates": "Certificates"
+      },
+      "source": {
+        "lms": "Course",
+        "school": "School"
+      }
     }
   },
   "settings": {

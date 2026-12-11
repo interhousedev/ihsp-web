@@ -3,11 +3,15 @@
 import type { DashboardWidgetKind } from "@ihsp/api"
 import type { ComponentType } from "react"
 import type { Widget } from "../model"
+import { AchievementsWidget } from "./achievements-widget"
 import { AlertsWidget } from "./alerts-widget"
 import { AnnouncementsWidget } from "./announcements-widget"
 import { AttendanceWidget } from "./attendance-widget"
 import { ExamsWidget } from "./exams-widget"
 import { FlashcardsDueWidget } from "./flashcards-widget"
+import { FlashcardSetsWidget } from "./flashcard-sets-widget"
+import { OpportunitiesWidget } from "./opportunities-widget"
+import { AdmissionDeadlinesWidget } from "./admission-deadlines-widget"
 import { GetStartedWidget } from "./get-started-widget"
 import { HomeworkWidget } from "./homework-widget"
 import { LibraryLoansWidget } from "./library-loans-widget"
@@ -43,4 +47,8 @@ export const WIDGET_VIEWS: Record<DashboardWidgetKind, WidgetView> = {
   get_started: GetStartedWidget,
   library_loans: LibraryLoansWidget,
   notebook_recents: NotebookRecentsWidget,
+  flashcard_sets: FlashcardSetsWidget,
+  opportunities: OpportunitiesWidget,
+  admission_deadlines: AdmissionDeadlinesWidget,
+  achievements: AchievementsWidget,
 }

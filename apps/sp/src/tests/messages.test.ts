@@ -302,6 +302,8 @@ describe("keys used in the code", () => {
       "activities.roles.${m.role}": ["owner", "co_owner", "team", "member"],
       "activities.eventsAdmin.status.${e.status}": ["draft", "scheduled", "cancelled", "done"],
       "timetable.gap.kind.${entry.block.kind}": ["lunch", "second_lunch", "break", "assembly", "other"],
+      "profile.achievements.stats.${key}": ["courses_enrolled", "courses_completed", "badges", "certificates"],
+      "profile.achievements.source.${cert.source}": ["lms", "school"],
     }
     const unknown = [...dynamic.keys()].filter((key) => !(key in expected))
     expect(unknown).toEqual([])

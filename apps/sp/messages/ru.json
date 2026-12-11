@@ -291,7 +291,11 @@
         "alerts": "Требует внимания",
         "get_started": "Начало работы",
         "library_loans": "Библиотека: читаю",
-        "notebook_recents": "Недавние блокноты"
+        "notebook_recents": "Недавние блокноты",
+        "flashcard_sets": "Наборы карточек",
+        "opportunities": "Возможности",
+        "admission_deadlines": "Дедлайны поступления",
+        "achievements": "Достижения"
       },
       "notebookPrompt": {
         "templates": {
@@ -312,12 +316,21 @@
       "newMarks": "новых оценок",
       "noAlerts": "Всё в порядке.",
       "noAttendance": "Данных о посещаемости пока нет.",
+      "noSets": "Наборов карточек пока нет.",
+      "setCards": "{count, plural, one {# карточка} few {# карточки} many {# карточек} other {# карточки}}",
+      "setDue": "к повторению: {count}",
+      "noOpportunities": "Возможностей пока нет.",
+      "until": "до {date}",
+      "noDeadlines": "В ближайшие два месяца дедлайнов нет.",
+      "scrollPrev": "Прокрутить назад",
+      "scrollNext": "Прокрутить вперёд",
       "noLoans": "Сейчас вы не читаете книг.",
       "loansCount": "книг в процессе",
       "noNotebooks": "Блокнотов пока нет.",
       "alertsCount": "требуют внимания",
       "allSet": "Всё готово.",
-      "stepsLeft": "шагов осталось"
+      "stepsLeft": "шагов осталось",
+      "noAchievements": "Достижений пока нет."
     },
     "connectAi": {
       "title": "Подключить мой ИИ к {app}",
@@ -1061,6 +1074,24 @@
       "title": "Фото профиля",
       "rule": "Фото для входа служит вашим фото профиля, пока вы не загрузите другое.",
       "removeDescription": "Загруженное вами фото будет удалено. Вместо него отобразится фото для входа, если оно есть."
+    },
+    "achievements": {
+      "title": "Достижения",
+      "empty": "Достижений пока нет. Пройдите курс, чтобы получить значки и сертификаты.",
+      "courses": "Курсы",
+      "badges": "Значки",
+      "certificates": "Сертификаты",
+      "completed": "Пройден",
+      "stats": {
+        "courses_enrolled": "Курсы",
+        "courses_completed": "Пройдено",
+        "badges": "Значки",
+        "certificates": "Сертификаты"
+      },
+      "source": {
+        "lms": "Курс",
+        "school": "Школа"
+      }
     }
   },
   "settings": {

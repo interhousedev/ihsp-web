@@ -291,7 +291,11 @@
         "alerts": "Eʼtibor kerak",
         "get_started": "Boshlash",
         "library_loans": "Kutubxona: oʻqiyapman",
-        "notebook_recents": "Oxirgi daftarlar"
+        "notebook_recents": "Oxirgi daftarlar",
+        "flashcard_sets": "Kartochka toʻplamlari",
+        "opportunities": "Imkoniyatlar",
+        "admission_deadlines": "Qabul muddatlari",
+        "achievements": "Yutuqlar"
       },
       "notebookPrompt": {
         "templates": {
@@ -312,12 +316,21 @@
       "newMarks": "yangi baho",
       "noAlerts": "Eʼtibor talab qiladigan narsa yoʻq.",
       "noAttendance": "Davomat maʼlumoti hali yoʻq.",
+      "noSets": "Kartochka toʻplamlari hali yoʻq.",
+      "setCards": "{count, plural, one {# kartochka} other {# kartochka}}",
+      "setDue": "takrorlash: {count}",
+      "noOpportunities": "Imkoniyatlar hali yoʻq.",
+      "until": "{date} gacha",
+      "noDeadlines": "Keyingi ikki oyda muddatlar yoʻq.",
+      "scrollPrev": "Orqaga surish",
+      "scrollNext": "Oldinga surish",
       "noLoans": "Hozir hech qanday kitob oʻqimayapsiz.",
       "loansCount": "oʻqilayotgan kitob",
       "noNotebooks": "Daftarlar hali yoʻq.",
       "alertsCount": "koʻrish kerak",
       "allSet": "Hammasi tayyor.",
-      "stepsLeft": "qadam qoldi"
+      "stepsLeft": "qadam qoldi",
+      "noAchievements": "Yutuqlar hali yoʻq."
     },
     "connectAi": {
       "title": "Sunʼiy intellektni {app} ga ulash",
@@ -1061,6 +1074,24 @@
       "title": "Profil surati",
       "rule": "Kirish fotosurati yangisini yuklamaguningizcha profil fotosuratingiz hisoblanadi.",
       "removeDescription": "Siz yuklagan fotosurat oʻchiriladi. Kirish fotosurati bor boʻlsa, oʻrniga shu koʻrsatiladi."
+    },
+    "achievements": {
+      "title": "Yutuqlar",
+      "empty": "Yutuqlar hali yoʻq. Nishonlar va sertifikatlar olish uchun kursni tugating.",
+      "courses": "Kurslar",
+      "badges": "Nishonlar",
+      "certificates": "Sertifikatlar",
+      "completed": "Tugatilgan",
+      "stats": {
+        "courses_enrolled": "Kurslar",
+        "courses_completed": "Tugatilgan",
+        "badges": "Nishonlar",
+        "certificates": "Sertifikatlar"
+      },
+      "source": {
+        "lms": "Kurs",
+        "school": "Maktab"
+      }
     }
   },
   "settings": {

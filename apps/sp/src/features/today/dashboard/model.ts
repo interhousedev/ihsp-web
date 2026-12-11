@@ -25,6 +25,10 @@ export const WIDGET_SIZES: Record<DashboardWidgetKind, readonly DashboardWidgetS
   get_started: ["2x1", "2x2"],
   library_loans: ["1x1", "2x1", "2x2"],
   notebook_recents: ["2x1", "2x2", "2x4"],
+  flashcard_sets: ["2x1", "4x1"],
+  opportunities: ["2x1", "4x1"],
+  admission_deadlines: ["2x1", "2x2", "2x4"],
+  achievements: ["2x1", "2x2", "4x2"],
 }
 
 /**
@@ -65,7 +69,17 @@ export const WIDGET_GROUPS: readonly {
   { id: "news", kinds: ["announcements"] },
   {
     id: "tools",
-    kinds: ["flashcards_due", "notebook_prompt", "notebook_recents", "library_loans", "get_started"],
+    kinds: [
+      "flashcards_due",
+      "flashcard_sets",
+      "notebook_prompt",
+      "notebook_recents",
+      "library_loans",
+      "get_started",
+      "opportunities",
+      "admission_deadlines",
+      "achievements",
+    ],
   },
 ]
 

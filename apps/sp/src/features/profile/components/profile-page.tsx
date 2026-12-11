@@ -15,6 +15,7 @@ import { fullName } from "../../shared/utils/people"
 import { useAccount, useProfile } from "../hooks/use-profile"
 import { ProfileCard } from "./profile-card"
 import { CertificatesSection } from "./certificates-section"
+import { AchievementsSection } from "./achievements-section"
 import { AccountCard } from "./account-card"
 import { EmisCard } from "./emis-card"
 import { StorageCard } from "./storage-card"
@@ -68,6 +69,7 @@ export function ProfileSections() {
           </div>
         )}
       </QueryState>
+      <AchievementsSection />
       <CertificatesSection />
     </div>
   )

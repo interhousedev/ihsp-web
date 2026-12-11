@@ -27,6 +27,10 @@ export const WIDGET_ICONS: Record<DashboardWidgetKind, CatalogEntry["icon"]> = {
   get_started: Icons.circleCheck,
   library_loans: Icons.journal,
   notebook_recents: Icons.chat,
+  flashcard_sets: Icons.flashcards,
+  opportunities: Icons.trendingUp,
+  admission_deadlines: Icons.calendarEvent,
+  achievements: Icons.trendingUp,
 }
 
 /** The widgets a student can add, by group; the titles are `today.dashboard.kinds.<kind>` and `groups.<id>`. */
