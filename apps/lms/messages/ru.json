@@ -276,7 +276,11 @@
     "invite": "По приглашению",
     "progress": "Прогресс по курсу",
     "lessons": "{count, plural, one {# урок} few {# урока} many {# уроков} other {# урока}}",
-    "continue": "Продолжить"
+    "continue": "Продолжить",
+    "signUp": "Записаться на курс",
+    "open": "Открыть",
+    "closed": "Набор закрыт",
+    "closedError": "Набор на этот курс закрыт."
   },
   "catalog": {
     "title": "Курсы",

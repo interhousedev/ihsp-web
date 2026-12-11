@@ -276,7 +276,11 @@
     "invite": "Invite only",
     "progress": "Course progress",
     "lessons": "{count, plural, one {# lesson} other {# lessons}}",
-    "continue": "Continue"
+    "continue": "Continue",
+    "signUp": "Sign up for the course",
+    "open": "Open",
+    "closed": "Enrolment closed",
+    "closedError": "Enrolment is closed for this course."
   },
   "catalog": {
     "title": "Courses",

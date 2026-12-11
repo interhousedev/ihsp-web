@@ -276,7 +276,11 @@
     "invite": "Faqat taklif bilan",
     "progress": "Kurs boʻyicha natija",
     "lessons": "{count, plural, one {# dars} other {# dars}}",
-    "continue": "Davom etish"
+    "continue": "Davom etish",
+    "signUp": "Kursga yozilish",
+    "open": "Ochish",
+    "closed": "Qabul yopilgan",
+    "closedError": "Bu kursga qabul yopilgan."
   },
   "catalog": {
     "title": "Kurslar",
