@@ -34,7 +34,7 @@ function AchievementsBody({ data }: { data: StudentAchievementsResponse }) {
     <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {STAT_KEYS.map((key) => (
-          <div key={key} className="bg-card flex flex-col gap-0.5 rounded-2xl border p-3">
+          <div key={key} className="bg-card flex flex-col gap-0.5 rounded-card border p-3">
             <dd className="text-2xl font-semibold tabular-nums">{stats[key]}</dd>
             <dt className="text-muted-foreground text-xs">{t(`stats.${key}`)}</dt>
           </div>
@@ -45,7 +45,7 @@ function AchievementsBody({ data }: { data: StudentAchievementsResponse }) {
           <h3 className="text-sm font-medium">{t("courses")}</h3>
           <ul className="flex flex-col gap-2">
             {courses.map((course) => (
-              <li key={course.course_id} className="bg-card flex flex-col gap-1.5 rounded-2xl border p-3">
+              <li key={course.course_id} className="bg-card flex flex-col gap-1.5 rounded-card border p-3">
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-medium">{course.title}</span>
                   <span className="tabular-nums">{course.progress_pct}%</span>
@@ -73,7 +73,7 @@ function AchievementsBody({ data }: { data: StudentAchievementsResponse }) {
             {badges.map((badge) => (
               <li
                 key={badge.id}
-                className="bg-card flex flex-col items-center gap-1 rounded-2xl border p-3 text-center"
+                className="bg-card flex flex-col items-center gap-1 rounded-card border p-3 text-center"
               >
                 {badge.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -95,7 +95,7 @@ function AchievementsBody({ data }: { data: StudentAchievementsResponse }) {
             {certificates.map((cert) => (
               <li
                 key={cert.id}
-                className="bg-card flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-3 text-sm"
+                className="bg-card flex flex-wrap items-center justify-between gap-2 rounded-card border p-3 text-sm"
               >
                 {cert.url ? (
                   <a

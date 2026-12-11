@@ -54,7 +54,7 @@ export function AdmissionDeadlinesWidget({ widget, editing }: { widget: Widget; 
               <li key={entry.key} data-urgent={urgent || undefined} className="flex items-baseline gap-2">
                 <time
                   dateTime={entry.day}
-                  className={`w-14 shrink-0 font-medium tabular-nums ${urgent ? "text-red-600 dark:text-red-400" : ""}`}
+                  className={`w-14 shrink-0 font-medium tabular-nums ${urgent ? "text-destructive" : ""}`}
                 >
                   {fmt.format(new Date(`${entry.day}T00:00:00`))}
                 </time>
