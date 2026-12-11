@@ -16,6 +16,7 @@ import type { getAdminLogIssues } from "./endpoints/admin-logs"
 import type { getAdminMigration, postAdminMigrationRollback, postAdminMigrationStart } from "./endpoints/admin-migration"
 import type { activateAdminPrompt, getAdminPrompt, getAdminPromptAnalytics, getAdminPromptCalls, getAdminPrompts, getAdmissionPickup, putAdminPrompt, putAdmissionPickup } from "./endpoints/admin-prompts"
 import type { getAdminVaultStatus, postAdminVaultUnseal } from "./endpoints/admin-vault"
+import type { getAdmissionCalendar, getAdmissionOpportunities } from "./endpoints/admission-dashboard"
 import type { getAiChat, getAiChats, getAiProjectFiles, getAiProjects, getAiUsage, getAiWebSearch, patchAiChat, patchAiProject, postAiChatMessages, postAiChatRegenerate, postAiChatToolCallApprove, postAiChatToolCallReject, postAiChats, postAiProject } from "./endpoints/ai"
 import type { getAppMap } from "./endpoints/app-map"
 import type { getAdminAssessments, getMeAssessments, getMeControlPeriods, getMeSubjectPlanner, getStaffAssessments, patchAdminAssessment, patchStaffAssessment, postAdminAssessment, postMeAssessment, postStaffAssessment } from "./endpoints/assessments"
@@ -76,6 +77,7 @@ import type { getMyOverallRating } from "./endpoints/rating"
 import type { getInternalEmisProfile, getInternalEmisRatings, getInternalEmisSubjects, postIdReclaimEmail, postIdReclaimEmis, postIdRegisterComplete, postIdRegisterEmail, postIdRegisterEmis } from "./endpoints/registration"
 import type { getAdminGroup, getAdminGroups, getAdminLessons, getAdminRooms, getAdminStudents, getAdminSubjects, getAdminTerms, getAdminTimetable, getMeProfile, getMeTimetable, getStaffGroup, getStaffGroups, getStaffTimetable, patchAdminGroup, patchAdminLesson, patchAdminRoom, patchAdminSubject, patchAdminTerm, patchAdminTimetable, postAdminGroups, postAdminLessons, postAdminRoomArchive, postAdminRoomMerge, postAdminRoomRegeneratePin, postAdminStudentsImport, postAdminStudentsImportConfirm, postAdminSubjects, postAdminTerms, postAdminTimetable, postAdminTimetableCheck, postAdminTimetableCopy, putAdminGroupHidden, putAdminGroupSubgroups, putStaffGroupSubgroups } from "./endpoints/schedule"
 import type { getFileShares, getLinkedSets, getNotebookShares, getShareRecipients, getSharedFileUrl, getSharedFiles, getSharedNotebooks, postFileShareLink, postJoinFile, postJoinNotebook, postLinkedSet, postNotebookCopy, postNotebookShareLink } from "./endpoints/sharing"
+import type { getSpMyAchievements } from "./endpoints/sp-achievements"
 import type { getSpGroup, getSpGroups } from "./endpoints/sp-groups"
 import type { getMeStudentCard, postMeStudentCardGoogleWallet, postMeStudentCardToken } from "./endpoints/student-card"
 import type { getMeProfilePrivacy, getStudentProfile, postMeProfileInterestsImport, putMeProfilePrivacy, searchStudents } from "./endpoints/student-profiles"
@@ -232,6 +234,14 @@ export const served_getAdminVaultStatus: Awaited<ReturnType<typeof getAdminVault
 // POST /v1/admin/vault/unseal — postAdminVaultUnseal
 declare const gen_postAdminVaultUnseal: ResponseOf<"/v1/admin/vault/unseal", "post">
 export const served_postAdminVaultUnseal: Awaited<ReturnType<typeof postAdminVaultUnseal>> = gen_postAdminVaultUnseal
+
+// GET /v1/admission/opportunities — getAdmissionOpportunities
+declare const gen_getAdmissionOpportunities: ResponseOf<"/v1/admission/opportunities", "get">
+export const served_getAdmissionOpportunities: Awaited<ReturnType<typeof getAdmissionOpportunities>> = gen_getAdmissionOpportunities
+
+// GET /v1/admission/calendar — getAdmissionCalendar
+declare const gen_getAdmissionCalendar: ResponseOf<"/v1/admission/calendar", "get">
+export const served_getAdmissionCalendar: Awaited<ReturnType<typeof getAdmissionCalendar>> = gen_getAdmissionCalendar
 
 // GET /v1/ai/chats — getAiChats
 declare const gen_getAiChats: ResponseOf<"/v1/ai/chats", "get">
@@ -2636,6 +2646,10 @@ export const served_getFileShares: Awaited<ReturnType<typeof getFileShares>> = g
 // POST /v1/files/{file_id}/shares/link — postFileShareLink
 declare const gen_postFileShareLink: ResponseOf<"/v1/files/{file_id}/shares/link", "post">
 export const served_postFileShareLink: Awaited<ReturnType<typeof postFileShareLink>> = gen_postFileShareLink
+
+// GET /v1/sp/me/achievements — getSpMyAchievements
+declare const gen_getSpMyAchievements: ResponseOf<"/v1/sp/me/achievements", "get">
+export const served_getSpMyAchievements: Awaited<ReturnType<typeof getSpMyAchievements>> = gen_getSpMyAchievements
 
 // GET /v1/sp/groups — getSpGroups
 declare const gen_getSpGroups: ResponseOf<"/v1/sp/groups", "get">

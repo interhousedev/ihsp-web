@@ -15,6 +15,7 @@ import type { getAdminLogIssues } from "./endpoints/admin-logs"
 import type { getAdminMigration, postAdminMigrationRollback, postAdminMigrationStart } from "./endpoints/admin-migration"
 import type { activateAdminPrompt, getAdminPrompt, getAdminPromptAnalytics, getAdminPromptCalls, getAdminPrompts, getAdmissionPickup, putAdminPrompt, putAdmissionPickup } from "./endpoints/admin-prompts"
 import type { getAdminVaultStatus, postAdminVaultUnseal } from "./endpoints/admin-vault"
+import type { getAdmissionCalendar, getAdmissionOpportunities } from "./endpoints/admission-dashboard"
 import type { getAiChat, getAiChats, getAiProjectFiles, getAiProjects, getAiUsage, getAiWebSearch, patchAiChat, patchAiProject, postAiChatMessages, postAiChatRegenerate, postAiChatToolCallApprove, postAiChatToolCallReject, postAiChats, postAiProject } from "./endpoints/ai"
 import type { getAppMap } from "./endpoints/app-map"
 import type { getAdminAssessments, getMeAssessments, getMeControlPeriods, getMeSubjectPlanner, getStaffAssessments, patchAdminAssessment, patchStaffAssessment, postAdminAssessment, postMeAssessment, postStaffAssessment } from "./endpoints/assessments"
@@ -75,6 +76,7 @@ import type { getMyOverallRating } from "./endpoints/rating"
 import type { getInternalEmisProfile, getInternalEmisRatings, getInternalEmisSubjects, postIdReclaimEmail, postIdReclaimEmis, postIdRegisterComplete, postIdRegisterEmail, postIdRegisterEmis } from "./endpoints/registration"
 import type { getAdminGroup, getAdminGroups, getAdminLessons, getAdminRooms, getAdminStudents, getAdminSubjects, getAdminTerms, getAdminTimetable, getMeProfile, getMeTimetable, getStaffGroup, getStaffGroups, getStaffTimetable, patchAdminGroup, patchAdminLesson, patchAdminRoom, patchAdminSubject, patchAdminTerm, patchAdminTimetable, postAdminGroups, postAdminLessons, postAdminRoomArchive, postAdminRoomMerge, postAdminRoomRegeneratePin, postAdminStudentsImport, postAdminStudentsImportConfirm, postAdminSubjects, postAdminTerms, postAdminTimetable, postAdminTimetableCheck, postAdminTimetableCopy, putAdminGroupHidden, putAdminGroupSubgroups, putStaffGroupSubgroups } from "./endpoints/schedule"
 import type { getFileShares, getLinkedSets, getNotebookShares, getShareRecipients, getSharedFileUrl, getSharedFiles, getSharedNotebooks, postFileShareLink, postJoinFile, postJoinNotebook, postLinkedSet, postNotebookCopy, postNotebookShareLink } from "./endpoints/sharing"
+import type { getSpMyAchievements } from "./endpoints/sp-achievements"
 import type { getSpGroup, getSpGroups } from "./endpoints/sp-groups"
 import type { getMeStudentCard, postMeStudentCardGoogleWallet, postMeStudentCardToken } from "./endpoints/student-card"
 import type { getMeProfilePrivacy, getStudentProfile, postMeProfileInterestsImport, putMeProfilePrivacy, searchStudents } from "./endpoints/student-profiles"
@@ -342,6 +344,14 @@ export const response_getAdminVaultStatus: ResponseOf<"/v1/admin/vault/status", 
 // POST /v1/admin/vault/unseal — postAdminVaultUnseal
 declare const res_postAdminVaultUnseal: Awaited<ReturnType<typeof postAdminVaultUnseal>>
 export const response_postAdminVaultUnseal: ResponseOf<"/v1/admin/vault/unseal", "post"> = res_postAdminVaultUnseal
+
+// GET /v1/admission/opportunities — getAdmissionOpportunities
+declare const res_getAdmissionOpportunities: Awaited<ReturnType<typeof getAdmissionOpportunities>>
+export const response_getAdmissionOpportunities: ResponseOf<"/v1/admission/opportunities", "get"> = res_getAdmissionOpportunities
+
+// GET /v1/admission/calendar — getAdmissionCalendar
+declare const res_getAdmissionCalendar: Awaited<ReturnType<typeof getAdmissionCalendar>>
+export const response_getAdmissionCalendar: ResponseOf<"/v1/admission/calendar", "get"> = res_getAdmissionCalendar
 
 // GET /v1/ai/chats — getAiChats
 declare const res_getAiChats: Awaited<ReturnType<typeof getAiChats>>
@@ -3694,6 +3704,10 @@ export type route_putFileShare = OperationOf<"/v1/files/{file_id}/shares/{user_i
 // DELETE /v1/files/{file_id}/shares/{user_id} — deleteFileShare
 // no JSON success response (204, CSV, calendar or HTML): only the route is checked
 export type route_deleteFileShare = OperationOf<"/v1/files/{file_id}/shares/{user_id}", "delete">
+
+// GET /v1/sp/me/achievements — getSpMyAchievements
+declare const res_getSpMyAchievements: Awaited<ReturnType<typeof getSpMyAchievements>>
+export const response_getSpMyAchievements: ResponseOf<"/v1/sp/me/achievements", "get"> = res_getSpMyAchievements
 
 // GET /v1/sp/groups — getSpGroups
 declare const res_getSpGroups: Awaited<ReturnType<typeof getSpGroups>>

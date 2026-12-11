@@ -23,6 +23,12 @@ export type CourseCard = {
   /** Who may open the course; `locked` is true when this caller may not (the card stays visible with a lock). */
   access?: AccessAudience
   locked?: boolean
+  /** The viewer has an enrolment. */
+  enrolled?: boolean
+  /** The viewer may self-enrol now. */
+  can_enrol?: boolean
+  /** First visible step, to open the materials after sign-up. */
+  first_step_id?: string | null
 }
 
 export type AccessAudience = "public" | "signed_in" | "students" | "chosen"

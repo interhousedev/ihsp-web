@@ -1,6 +1,7 @@
 import { privacyHandlers } from "./privacy"
 import { legalHandlers } from "./legal"
 import { studentCardHandlers } from "./student-card"
+import { achievementsHandlers } from "./achievements"
 import { honoursHandlers } from "./honours"
 import { studentProfilesHandlers } from "./student-profiles"
 import { adminAiHandlers } from "./admin-ai"
@@ -291,6 +292,7 @@ export const allHandlers = [
   ...subjectMaterialsHandlers,
   ...staffSubjectsHandlers,
   ...presentationPlansHandlers,
+  ...achievementsHandlers,
   ...honoursHandlers,
   ...studentProfilesHandlers,
   ...studentCardHandlers,

@@ -8905,6 +8905,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admission/me/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Achievements
+         * @description Return my courses, badges and certificates.
+         */
+        get: operations["admission_my_achievements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admission/me/alignment": {
         parameters: {
             query?: never;
@@ -11673,6 +11693,26 @@ export interface paths {
          * @description Remind officers (once per day).
          */
         post: operations["admission_remind_transcript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admission/students/{student_id}/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Student Achievements
+         * @description Return a student's courses, badges and certificates as the caller may see.
+         */
+        get: operations["admission_student_achievements"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -23271,6 +23311,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sp/me/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Achievements
+         * @description Return my courses, badges and certificates.
+         */
+        get: operations["sp_my_achievements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sp/students/search": {
         parameters: {
             query?: never;
@@ -24937,6 +24997,83 @@ export interface components {
          * @enum {string}
          */
         AccountKind: "school" | "alumni" | "external" | "staff";
+        /**
+         * AchievementBadgeResponse
+         * @description An earned badge.
+         */
+        AchievementBadgeResponse: {
+            /**
+             * Awarded At
+             * Format: date-time
+             */
+            awarded_at: string;
+            /** Course Title */
+            course_title: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Image Url */
+            image_url: string | null;
+            /** Title */
+            title: string;
+        };
+        /**
+         * AchievementCertificateResponse
+         * @description A school or course certificate.
+         */
+        AchievementCertificateResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issued At */
+            issued_at: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "lms" | "school";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /**
+         * AchievementCourseResponse
+         * @description An enrolled course.
+         */
+        AchievementCourseResponse: {
+            /** Completed */
+            completed: boolean;
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Cover Url */
+            cover_url: string | null;
+            /** Progress Pct */
+            progress_pct: number;
+            /** Title */
+            title: string;
+        };
+        /**
+         * AchievementStatsResponse
+         * @description Counts of the achievements.
+         */
+        AchievementStatsResponse: {
+            /** Badges */
+            badges: number;
+            /** Certificates */
+            certificates: number;
+            /** Courses Completed */
+            courses_completed: number;
+            /** Courses Enrolled */
+            courses_enrolled: number;
+        };
         /**
          * ActivateBody
          * @description POST /v1/id/activation/{token}.
@@ -41509,12 +41646,24 @@ export interface components {
              * @enum {string}
              */
             access?: "public" | "signed_in" | "students" | "chosen";
+            /**
+             * Can Enrol
+             * @default false
+             */
+            can_enrol?: boolean;
             /** Cover File Id */
             cover_file_id?: string | null;
             /** Cover Url */
             cover_url: string | null;
             /** Description */
             description: string;
+            /**
+             * Enrolled
+             * @default false
+             */
+            enrolled?: boolean;
+            /** First Step Id */
+            first_step_id?: string | null;
             /**
              * Id
              * Format: uuid
@@ -41561,6 +41710,11 @@ export interface components {
             access?: "public" | "signed_in" | "students" | "chosen";
             /** Can Edit */
             can_edit: boolean;
+            /**
+             * Can Enrol
+             * @default false
+             */
+            can_enrol?: boolean;
             /** Changed Since Last Visit */
             changed_since_last_visit: string[];
             contact?: components["schemas"]["LearningContactView"] | null;
@@ -41576,6 +41730,8 @@ export interface components {
             enrolled: boolean;
             /** Enrolled Via */
             enrolled_via?: string | null;
+            /** First Step Id */
+            first_step_id?: string | null;
             /**
              * Id
              * Format: uuid
@@ -42136,6 +42292,11 @@ export interface components {
             access?: "public" | "signed_in" | "students" | "chosen";
             /** Can Edit */
             can_edit: boolean;
+            /**
+             * Can Enrol
+             * @default false
+             */
+            can_enrol?: boolean;
             /** Changed Since Last Visit */
             changed_since_last_visit: string[];
             contact?: components["schemas"]["LearningContactView"] | null;
@@ -42151,6 +42312,8 @@ export interface components {
             enrolled: boolean;
             /** Enrolled Via */
             enrolled_via?: string | null;
+            /** First Step Id */
+            first_step_id?: string | null;
             /**
              * Id
              * Format: uuid
@@ -56594,6 +56757,19 @@ export interface components {
             timetable_week: components["schemas"]["app__interfaces__http__v1__composition__shared_schemas__LessonItemResponse"][];
         };
         /**
+         * StudentAchievementsResponse
+         * @description Courses, badges and certificates of a student.
+         */
+        StudentAchievementsResponse: {
+            /** Badges */
+            badges: components["schemas"]["AchievementBadgeResponse"][];
+            /** Certificates */
+            certificates: components["schemas"]["AchievementCertificateResponse"][];
+            /** Courses */
+            courses: components["schemas"]["AchievementCourseResponse"][];
+            stats: components["schemas"]["AchievementStatsResponse"];
+        };
+        /**
          * StudentCardResponse
          * @description The student's own card with its permanent QR token.
          */
@@ -61581,12 +61757,12 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "timetable" | "homework" | "marks" | "exams" | "flashcards_due" | "notebook_prompt" | "attendance" | "clock_next_lesson" | "upcoming_controls" | "next_lesson" | "today_lessons" | "semester_summary" | "announcements" | "new_marks" | "alerts" | "get_started" | "library_loans" | "notebook_recents";
+            kind: "timetable" | "homework" | "marks" | "exams" | "flashcards_due" | "notebook_prompt" | "attendance" | "clock_next_lesson" | "upcoming_controls" | "next_lesson" | "today_lessons" | "semester_summary" | "announcements" | "new_marks" | "alerts" | "get_started" | "library_loans" | "notebook_recents" | "flashcard_sets" | "opportunities" | "admission_deadlines" | "achievements";
             /**
              * Size
              * @enum {string}
              */
-            size: "1x1" | "1x2" | "2x1" | "2x2" | "2x4" | "4x1";
+            size: "1x1" | "1x2" | "2x1" | "2x2" | "2x4" | "4x1" | "4x2";
             /** X */
             x: number;
             /** Y */
@@ -61612,12 +61788,12 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "timetable" | "homework" | "marks" | "exams" | "flashcards_due" | "notebook_prompt" | "attendance" | "clock_next_lesson" | "upcoming_controls" | "next_lesson" | "today_lessons" | "semester_summary" | "announcements" | "new_marks" | "alerts" | "get_started" | "library_loans" | "notebook_recents";
+            kind: "timetable" | "homework" | "marks" | "exams" | "flashcards_due" | "notebook_prompt" | "attendance" | "clock_next_lesson" | "upcoming_controls" | "next_lesson" | "today_lessons" | "semester_summary" | "announcements" | "new_marks" | "alerts" | "get_started" | "library_loans" | "notebook_recents" | "flashcard_sets" | "opportunities" | "admission_deadlines" | "achievements";
             /**
              * Size
              * @enum {string}
              */
-            size: "1x1" | "1x2" | "2x1" | "2x2" | "2x4" | "4x1";
+            size: "1x1" | "1x2" | "2x1" | "2x2" | "2x4" | "4x1" | "4x2";
             /** Text Color */
             text_color: string | null;
             /** X */
@@ -82567,6 +82743,26 @@ export interface operations {
             };
         };
     };
+    admission_my_achievements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAchievementsResponse"];
+                };
+            };
+        };
+    };
     admission_get_my_alignment: {
         parameters: {
             query?: never;
@@ -88413,6 +88609,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["app__interfaces__http__v1__admission__routes_documents__TranscriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admission_student_achievements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAchievementsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -109679,6 +109906,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sp_my_achievements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAchievementsResponse"];
                 };
             };
         };
