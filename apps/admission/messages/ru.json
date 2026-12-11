@@ -7048,5 +7048,19 @@
         "right": "В следующий этап"
       }
     }
+  },
+  "achievements": {
+    "title": "Достижения в LMS",
+    "empty": "Пока нет достижений.",
+    "enrolled": "Курсов начато",
+    "completed": "Курсов завершено",
+    "badges": "Значки",
+    "certificates": "Сертификаты",
+    "badgesTitle": "Значки",
+    "certificatesTitle": "Сертификаты",
+    "source": {
+      "lms": "LMS",
+      "school": "Школа"
+    }
   }
 }

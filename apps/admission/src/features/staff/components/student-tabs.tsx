@@ -1,6 +1,7 @@
 "use client"
 
 import { useT } from "@ihsp/i18n"
+import { StudentAchievements } from "../../profile/components/achievements-block"
 import { Pill, Skeleton, StateView } from "@ihsp/ui"
 import type { UseQueryResult } from "@tanstack/react-query"
 import type { ReactNode } from "react"
@@ -114,6 +115,7 @@ export function ProfileTab({ studentId }: { studentId: string }) {
                 })}
               </p>
             ) : null}
+            <StudentAchievements studentId={studentId} />
           </div>
         )
       }}

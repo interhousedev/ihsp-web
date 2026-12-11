@@ -7,6 +7,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { AppPageHeader, PageSection, pageClass, ProgressRing } from "../../../components/lib/page"
 import { UnderlineTabs } from "../../../components/lib/underline-tabs"
+import { MyAchievements } from "./achievements-block"
 import { AdmissionShell } from "../../shell/components/admission-shell"
 import { WordsBody } from "../../words/components/words-page"
 import { useProfileDetails } from "../details-api"
@@ -149,6 +150,7 @@ export function ProfileBody({ base = "/profile/?section=" }: { base?: string }) 
           ) : (
             <BackgroundTab config={config.data} profile={profile.data} />
           )}
+          <MyAchievements />
         </div>
         <MissingDetails missing={details.data.missing} />
       </div>

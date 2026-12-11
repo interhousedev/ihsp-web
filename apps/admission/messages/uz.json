@@ -7048,5 +7048,19 @@
         "right": "Keyingi bosqichga"
       }
     }
+  },
+  "achievements": {
+    "title": "LMS yutuqlari",
+    "empty": "Hozircha yutuqlar yoʻq.",
+    "enrolled": "Boshlangan kurslar",
+    "completed": "Tugatilgan kurslar",
+    "badges": "Nishonlar",
+    "certificates": "Sertifikatlar",
+    "badgesTitle": "Nishonlar",
+    "certificatesTitle": "Sertifikatlar",
+    "source": {
+      "lms": "LMS",
+      "school": "Maktab"
+    }
   }
 }

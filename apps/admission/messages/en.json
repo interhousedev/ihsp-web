@@ -7048,5 +7048,19 @@
         "right": "Move to next stage"
       }
     }
+  },
+  "achievements": {
+    "title": "LMS achievements",
+    "empty": "No achievements yet.",
+    "enrolled": "Courses enrolled",
+    "completed": "Courses completed",
+    "badges": "Badges",
+    "certificates": "Certificates",
+    "badgesTitle": "Badges",
+    "certificatesTitle": "Certificates",
+    "source": {
+      "lms": "LMS",
+      "school": "School"
+    }
   }
 }
