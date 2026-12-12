@@ -1,7 +1,7 @@
 /** LMSUI: course settings (details form, visibility, navigation, link check) and the learner landing page. */
 import { beforeEach, describe, expect, it, setDefaultTimeout } from "bun:test"
 import { courseSettingsFixture, ids, resetLmsSettings, server, setDropdownValue } from "@ihsp/test-utils"
-import { screen, waitFor, within } from "@testing-library/react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
 import { CoursePage } from "../features/courses/components/course-page"
 import { CourseSettingsPage } from "../features/settings/components/settings-page"
@@ -215,6 +215,35 @@ describe("landing page", () => {
 describe("course card link", () => {
   it("opens the one course page for every card, whatever the progress", () => {
     expect(courseCardHref({ slug: "algebra" })).toBe("/course/algebra/")
+  })
+
+  it("keeps custom actions above the stretched title link and clickable", () => {
+    let clicks = 0
+    renderLms(
+      <CourseCardView
+        course={{
+          id: "c",
+          slug: "c",
+          title: "Zeta",
+          description: "",
+          summary: "",
+          cover_url: null,
+          steps_count: 1,
+          progress_pct: null,
+          visibility: "public",
+          updated_at: null,
+          accent_color: null,
+        }}
+        actions={<button onClick={() => clicks++}>Edit course</button>}
+      />,
+    )
+    const button = screen.getByRole("button", { name: "Edit course" })
+    const titleLink = screen.getByRole("link", { name: "Zeta" })
+    expect(titleLink.className).toContain("after:absolute")
+    expect(titleLink.contains(button)).toBe(false)
+    expect(button.closest("[data-testid='course-card-actions']")).toHaveClass("relative", "z-10")
+    fireEvent.click(button)
+    expect(clicks).toBe(1)
   })
 })
 

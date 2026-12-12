@@ -122,7 +122,13 @@ export function CourseCardView({
             <span className="text-muted-foreground ms-auto text-xs tabular-nums">{course.progress_pct}%</span>
           </Progress>
         ) : null}
-        {actions ?? <CourseCardAction course={course} />}
+        {actions ? (
+          <div data-testid="course-card-actions" className="relative z-10 mt-auto flex flex-wrap gap-2 pt-3">
+            {actions}
+          </div>
+        ) : (
+          <CourseCardAction course={course} />
+        )}
       </CardContent>
     </Card>
   )
