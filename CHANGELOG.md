@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-12
+
+### Added
+- Admin: the role editor lists every role except the superuser, including the new "LMS partner" (external course author, own courses only); LMS admin and course creator no longer require teacher or Administration.
+- LMS: partners can open the authoring area and create courses.
+
 ## [1.19.0] - 2026-12-11
 
 ### Added

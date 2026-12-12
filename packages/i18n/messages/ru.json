@@ -2381,9 +2381,11 @@
       "admin": "Администрация",
       "lms_admin": "Администратор LMS",
       "lms_creator": "Автор курсов LMS",
+      "lms_partner": "Партнёр LMS",
       "counselor": "Консультант",
       "mentor": "Наставник",
       "transcript_officer": "Сотрудник по транскриптам",
+      "activities_admin": "Администратор внеучебной деятельности",
       "librarian": "Библиотекарь"
     },
     "cards": {

@@ -11,10 +11,12 @@ const BY_ROLE: Record<Role, readonly PlatformKey[]> = {
   admin: ["admin", "lms", "library", "admission", "id"],
   lms_admin: ["lms", "library", "admission", "id"],
   lms_creator: ["lms", "library", "admission", "id"],
+  lms_partner: ["lms", "id"],
   librarian: ["library", "admission", "id"],
   counselor: ["admission", "id"],
   mentor: ["admission", "id"],
   transcript_officer: ["admission", "id"],
+  activities_admin: ["id"],
 }
 
 /**

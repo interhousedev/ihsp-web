@@ -429,6 +429,7 @@
       "admin": "Maʼmuriyat",
       "lms_admin": "LMS administratori",
       "lms_creator": "LMS kurs muallifi",
+      "lms_partner": "LMS hamkori",
       "librarian": "Kutubxonachi",
       "legend": "Berish mumkin boʻlgan rollar",
       "save": "Rollarni saqlash",
@@ -437,7 +438,8 @@
       "confirmDescription": "Foydalanuvchi hamma joydan chiqariladi. Maʼmuriyatning yangi aʼzosi kirishda bir martalik kod sozlaydi.",
       "counselor": "Maslahatchi",
       "mentor": "Mentor",
-      "transcript_officer": "Transkript masʼuli"
+      "transcript_officer": "Transkript masʼuli",
+      "activities_admin": "Faoliyatlar administratori"
     },
     "status": {
       "active": "Faol",

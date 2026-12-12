@@ -27671,7 +27671,7 @@ export interface components {
             /** Group Ids */
             group_ids: string[];
             /** Roles */
-            roles: ("student" | "teacher" | "admin" | "lms_admin" | "lms_creator" | "librarian" | "counselor" | "mentor" | "transcript_officer")[];
+            roles: ("student" | "teacher" | "admin" | "lms_admin" | "lms_creator" | "librarian" | "counselor" | "mentor" | "transcript_officer" | "lms_partner" | "activities_admin")[];
             /** Semesters */
             semesters: number[];
         };
@@ -53259,7 +53259,7 @@ export interface components {
          * @description Global roles stored in users.roles.
          * @enum {string}
          */
-        Role: "student" | "teacher" | "admin" | "lms_admin" | "lms_creator" | "librarian" | "counselor" | "mentor" | "transcript_officer" | "su" | "activities_admin";
+        Role: "student" | "teacher" | "admin" | "lms_admin" | "lms_creator" | "lms_partner" | "librarian" | "counselor" | "mentor" | "transcript_officer" | "su" | "activities_admin";
         /**
          * RoleIn
          * @description An event role of an attendee.
@@ -56726,7 +56726,7 @@ export interface components {
             /** Mailbox */
             mailbox: string | null;
             /** Roles */
-            roles: ("student" | "teacher" | "admin" | "lms_admin" | "lms_creator" | "librarian" | "counselor" | "mentor" | "transcript_officer")[];
+            roles: ("student" | "teacher" | "admin" | "lms_admin" | "lms_creator" | "librarian" | "counselor" | "mentor" | "transcript_officer" | "lms_partner" | "activities_admin")[];
             /** Status */
             status: string;
             /** Subgroup */
@@ -63437,7 +63437,7 @@ export interface components {
             /** Recovery Email */
             recovery_email: string | null;
             /** Roles */
-            roles: ("student" | "teacher" | "admin" | "lms_admin" | "lms_creator" | "librarian" | "counselor" | "mentor" | "transcript_officer")[];
+            roles: ("student" | "teacher" | "admin" | "lms_admin" | "lms_creator" | "librarian" | "counselor" | "mentor" | "transcript_officer" | "lms_partner" | "activities_admin")[];
             /** Status */
             status: string;
         };

@@ -24,10 +24,12 @@ export const CREATABLE_ROLES: readonly Role[] = [
   "admin",
   "lms_admin",
   "lms_creator",
+  "lms_partner",
   "librarian",
   "counselor",
   "mentor",
   "transcript_officer",
+  "activities_admin",
 ]
 
 type FormState = {

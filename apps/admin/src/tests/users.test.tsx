@@ -146,20 +146,37 @@ describe("users list", () => {
 })
 
 describe("roles editor", () => {
-  test("offers LMS admin and the course creator to teachers and admins, nothing to a student", () => {
-    const student = renderAdmin(<RolesEditor user={adminStudentUser} />)
-    expect(screen.queryByRole("checkbox", { name: "LMS admin" })).toBeNull()
-    expect(screen.queryByRole("checkbox", { name: "LMS course creator" })).toBeNull()
-    student.unmount()
+  test("offers every role but the superuser to everybody, LMS roles included", () => {
+    renderAdmin(<RolesEditor user={adminStudentUser} />)
+    for (const name of [
+      "LMS admin",
+      "LMS course creator",
+      "LMS partner",
+      "Activities administrator",
+      "Student",
+      "Teacher",
+    ]) {
+      expect(screen.getByRole("checkbox", { name })).toBeInTheDocument()
+    }
+  })
 
-    const teacher = renderAdmin(<RolesEditor user={adminTeacherUser} />)
-    expect(screen.getByRole("checkbox", { name: "LMS admin" })).not.toBeChecked()
-    expect(screen.getByRole("checkbox", { name: "LMS course creator" })).not.toBeChecked()
-    teacher.unmount()
+  test("granting a student the LMS partner role sends only that role", async () => {
+    let body: unknown
+    server.use(
+      http.post(apiUrl(`/v1/admin/users/${adminStudentUser.id}/roles`), async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ ...adminStudentUser, roles: ["student", "lms_partner"] })
+      }),
+    )
+    const { user } = renderAdmin(<RolesEditor user={adminStudentUser} />)
 
-    renderAdmin(<RolesEditor user={adminAdminUser} />)
-    expect(screen.getByRole("checkbox", { name: "LMS admin" })).toBeChecked()
-    expect(screen.getByRole("checkbox", { name: "LMS course creator" })).not.toBeChecked()
+    await user.click(screen.getByRole("checkbox", { name: "LMS partner" }))
+    await user.click(screen.getByRole("button", { name: "Save roles" }))
+    const dialog = await screen.findByRole("alertdialog")
+    await user.click(within(dialog).getByRole("button", { name: "Save roles" }))
+
+    await waitUntil(() => body !== undefined, "no request")
+    expect(body).toEqual({ grant: ["lms_partner"], revoke: [] })
   })
 
   test("granting a teacher the course creator role sends only that role", async () => {
@@ -181,7 +198,7 @@ describe("roles editor", () => {
     expect(body).toEqual({ grant: ["lms_creator"], revoke: [] })
   })
 
-  test("taking Administration away takes LMS admin with it", async () => {
+  test("taking Administration away keeps LMS admin", async () => {
     let body: unknown
     server.use(
       http.post(apiUrl(`/v1/admin/users/${adminAdminUser.id}/roles`), async ({ request }) => {
@@ -192,13 +209,13 @@ describe("roles editor", () => {
     const { user } = renderAdmin(<RolesEditor user={adminAdminUser} />)
 
     await user.click(screen.getByRole("checkbox", { name: "Administration" }))
-    expect(screen.queryByRole("checkbox", { name: "LMS admin" })).toBeNull()
+    expect(screen.getByRole("checkbox", { name: "LMS admin" })).toBeChecked()
     await user.click(screen.getByRole("button", { name: "Save roles" }))
     const dialog = await screen.findByRole("alertdialog")
     await user.click(within(dialog).getByRole("button", { name: "Save roles" }))
 
     await waitUntil(() => body !== undefined, "no request")
-    expect(body).toEqual({ grant: [], revoke: ["admin", "lms_admin"] })
+    expect(body).toEqual({ grant: [], revoke: ["admin"] })
   })
 })
 

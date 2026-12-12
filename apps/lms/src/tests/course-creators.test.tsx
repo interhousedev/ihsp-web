@@ -13,6 +13,7 @@ import { renderLms } from "./helpers"
 setDefaultTimeout(60_000)
 
 const lmsAdmin = { user: { ...teacherMe, roles: ["admin" as const, "lms_admin" as const] } }
+const partnerOnly = { user: { ...teacherMe, roles: ["lms_partner" as const] } }
 const creatorOnly = { user: { ...teacherMe, roles: ["teacher" as const, "lms_creator" as const] } }
 
 const existing: CourseCreator = {
@@ -105,9 +106,19 @@ describe("course creators", () => {
   })
 })
 
+describe("LMS partner", () => {
+  it("can create courses but sees no creators section", async () => {
+    renderLms(<AdminPage />, { session: partnerOnly })
+
+    expect(await screen.findByRole("button", { name: "Create course" })).toBeInTheDocument()
+    expect(screen.queryByText("Course creators")).not.toBeInTheDocument()
+  })
+})
+
 describe("navigation", () => {
   for (const [label, session] of [
     ["a course creator", creatorOnly],
+    ["an LMS partner", partnerOnly],
     ["an LMS admin", lmsAdmin],
   ] as const) {
     it(`shows "Create course" to ${label}`, async () => {

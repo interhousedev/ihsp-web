@@ -34,10 +34,12 @@ export const ROLES: readonly Role[] = [
   "admin",
   "lms_admin",
   "lms_creator",
+  "lms_partner",
   "librarian",
   "counselor",
   "mentor",
   "transcript_officer",
+  "activities_admin",
 ]
 const FILTER_KEYS = ["query", "role", "status", "account_kind"] as const
 const STATUSES = ["active", "pending_activation", "blocked", "deactivated"] as const

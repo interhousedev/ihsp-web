@@ -10,34 +10,25 @@ import { fullNameWithMiddle } from "../../shared/utils/names"
 import { TOUCH } from "../../shared/utils/touch"
 import { userInvalidations } from "./block-actions"
 
-/** Roles an administrator may grant or revoke. Student and teacher come from EMIS and from teacher accounts. */
+/** Roles an administrator may grant or revoke: all of them except the superuser. */
 const GRANTABLE: readonly Role[] = [
+  "student",
+  "teacher",
   "admin",
   "lms_admin",
   "lms_creator",
+  "lms_partner",
   "librarian",
   "counselor",
   "mentor",
   "transcript_officer",
+  "activities_admin",
 ]
 
 /**
- * `lms_admin` is offered to (and kept by) teachers and holders of `admin`; a course creator is a teacher or an
- * administrator. A role that is already selected always stays on the list.
- */
-function isOffered(role: Role, selected: readonly Role[]): boolean {
-  if (role === "lms_admin")
-    return selected.some((item) => item === "teacher" || item === "admin" || item === "lms_admin")
-  if (role === "lms_creator") {
-    return selected.some((item) => item === "teacher" || item === "admin" || item === "lms_creator")
-  }
-  return true
-}
-
-/**
- * Grant or revoke Administration, LMS admin, LMS course creator and Librarian (UF-ADM-11 step 3). A change logs the user out
- * everywhere and a new Administration member sets up OTP at the next login, so it asks for confirmation first. Teachers
- * are LMS admins by default (an administrator can remove it); without teacher and Administration the role goes away.
+ * Grant or revoke any role but the superuser (UF-ADM-11 step 3). A change logs the user out everywhere and a new
+ * Administration member sets up OTP at the next login, so it asks for confirmation first. The LMS roles are independent
+ * of Administration and teacher.
  */
 export function RolesEditor({ user }: { user: AdminUser }) {
   const t = useT("users.roles")
@@ -49,11 +40,7 @@ export function RolesEditor({ user }: { user: AdminUser }) {
   }, [user.roles])
 
   function toggle(role: Role, checked: boolean) {
-    setSelected((current) => {
-      const next = checked ? [...current, role] : current.filter((item) => item !== role)
-      const keepsBase = next.includes("teacher") || next.includes("admin")
-      return role === "admin" && !checked && !keepsBase ? next.filter((item) => item !== "lms_admin") : next
-    })
+    setSelected((current) => (checked ? [...current, role] : current.filter((item) => item !== role)))
   }
 
   const grant = GRANTABLE.filter((role) => selected.includes(role) && !user.roles.includes(role))
@@ -80,7 +67,7 @@ export function RolesEditor({ user }: { user: AdminUser }) {
       </div>
       <fieldset className="flex flex-col">
         <legend className="sr-only">{t("legend")}</legend>
-        {GRANTABLE.filter((role) => isOffered(role, selected)).map((role) => (
+        {GRANTABLE.map((role) => (
           <CheckField
             key={role}
             checked={selected.includes(role)}

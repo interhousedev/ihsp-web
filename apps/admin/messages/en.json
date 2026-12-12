@@ -429,6 +429,7 @@
       "admin": "Administration",
       "lms_admin": "LMS admin",
       "lms_creator": "LMS course creator",
+      "lms_partner": "LMS partner",
       "librarian": "Librarian",
       "legend": "Roles that can be granted",
       "save": "Save roles",
@@ -437,7 +438,8 @@
       "confirmDescription": "The user is logged out everywhere. A new Administration member sets up a one-time code at next login.",
       "counselor": "Counselor",
       "mentor": "Mentor",
-      "transcript_officer": "Transcript officer"
+      "transcript_officer": "Transcript officer",
+      "activities_admin": "Activities administrator"
     },
     "status": {
       "active": "Active",

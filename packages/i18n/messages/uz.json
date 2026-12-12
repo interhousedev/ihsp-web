@@ -2381,9 +2381,11 @@
       "admin": "Maʼmuriyat",
       "lms_admin": "LMS administratori",
       "lms_creator": "LMS kurs muallifi",
+      "lms_partner": "LMS hamkori",
       "counselor": "Maslahatchi",
       "mentor": "Mentor",
       "transcript_officer": "Transkript xodimi",
+      "activities_admin": "Faoliyatlar administratori",
       "librarian": "Kutubxonachi"
     },
     "cards": {

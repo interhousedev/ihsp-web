@@ -393,7 +393,7 @@ describe("keys used in the code", () => {
       "limits.editor.groups.${group}": ["assistant", "smart", "notebooks", "web_search", "lms"],
       "limits.editor.unit.${item.unit}": ["tokens", "steps", "hours", "bytes"],
       "limits.editor.period.${item.period}": ["session", "day", "week", "minute", "hour"],
-      "users.roles.${role}": [...roles, "lms_creator", "librarian"],
+      "users.roles.${role}": [...roles, "lms_creator", "lms_partner", "librarian", "activities_admin"],
       "users.status.${value}": ["active", "pending_activation", "blocked", "deactivated"],
       "logs.levels.${level}": ["fatal", "error", "warning", "info", "debug"],
       "logs.levels.${value}": ["fatal", "error", "warning", "info", "debug"],

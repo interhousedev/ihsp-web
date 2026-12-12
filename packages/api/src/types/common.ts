@@ -6,10 +6,12 @@ export type Role =
   | "admin"
   | "lms_admin"
   | "lms_creator"
+  | "lms_partner"
   | "librarian"
   | "counselor"
   | "mentor"
   | "transcript_officer"
+  | "activities_admin"
 
 export type PersonRef = { id: string; first_name: string; last_name: string }
 /** `name` is in the caller's locale with fallback uz -> ru -> en. */

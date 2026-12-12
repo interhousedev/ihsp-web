@@ -26,7 +26,7 @@ export function useNav(): { groups: NavGroup[]; bottom: BottomNavItem[] } {
       { label: t("groupLearn"), items: [catalog, my, notebooks, join, profile] },
       {
         label: t("groupManage"),
-        items: [{ title: t("admin"), url: "/admin/", icon: "add", roles: ["lms_admin", "lms_creator"] }],
+        items: [{ title: t("admin"), url: "/admin/", icon: "add", roles: ["lms_admin", "lms_creator", "lms_partner"] }],
       },
     ]
     return { groups: filterNavGroups(groups, roles ?? []), bottom: [catalog, my, join] }
