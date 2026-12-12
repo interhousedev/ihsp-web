@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-12
+
+### Fixed
+- LMS: the Edit, View and other action buttons on course cards in "My courses" were covered by the card's link and could not be clicked.
+
 ## [1.20.0] - 2026-12-12
 
 ### Added
